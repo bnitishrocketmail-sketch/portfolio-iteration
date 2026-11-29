@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { COPY, HOME04, LAB04, LINKS, NAV04 as NAV, type ViewName } from '../../lib/data';
+import { HOME04, LAB04, LINKS, NAV04 as NAV, type ViewName } from '../../lib/data';
 import { useTheme } from '../../lib/theme';
 import Island from '../../components/island/Island';
 import { PhotoStack } from '../../components/tiles/Tiles';
@@ -329,6 +329,13 @@ function usePhoneNotch(wrap: React.RefObject<HTMLDivElement | null>, key: string
 }
 
 
+/* the description under the title (29 Nov, Nitish: "I design experiences focusing on interaction design shaping product
+   usability improving discovery, lower cognitive load, clear feedback at every state… replace it with the current
+   description which is on homepage below product designer tag") — his sentence, punctuated. One text for both layouts:
+   on the desktop it was "I design feedback-rich interfaces powered by motion."; on the phone that line after COPY.lede
+   ("Interaction, state-machine motion and code-driven animation…"), as one paragraph */
+const DESC = 'I design experiences with a focus on interaction design, shaping product usability through better discovery, lower cognitive load and clear feedback at every state.';
+
 export default function Iteration04() {
   const { view: v0, pid: ppid, lid } = useParams();
   const view = v0 ?? (ppid ? 'projects' : lid ? 'lab' : undefined); /* /projects/:pid is a case study on the Projects tab, /lab/:lid one on the Lab tab (23 Oct) */
@@ -476,7 +483,7 @@ export default function Iteration04() {
               <Showcase04 open={show} />
               <div className="name4">
                 {/* the one-liner only — the "I make UI move." line went (Nitish, 13 Oct: he may bring it back later) */}
-                <p className="lede4">{COPY.lede}<span className="lede4-more"> I design feedback{'\u00a0'}rich interfaces powered by motion.</span></p> {/* the phone (24 Oct): the one-liner joins the description as one paragraph; hidden on the desktop, where it sits under the title */}
+                <p className="lede4">{DESC}</p> {/* the phone (24 Oct): the one-liner joins the description as one paragraph; hidden on the desktop, where it sits under the title */}
               </div>
             </div>
           </section>
@@ -504,7 +511,7 @@ export default function Iteration04() {
             {/* his photo in a disc beside the name (Nitish, 13 Oct); the desk photo stands in until he sends the one he means */}
             <span className="me4"><img src={desk} alt="" /></span>
             <Signature04 className="sig4" label="Product, interaction and motion designer" /> {/* his written title (22 Oct), in the rolling word's place — the word's first letter on the name's edge, as on the case study's card */}
-            <p className="sub4">I design feedback{'\u00a0'}rich interfaces powered by motion.</p>
+            <p className="sub4">{DESC}</p>
             <a className="cv4" href={LINKS.cv} target="_blank" rel="noopener" aria-label="View CV (a PDF, opens in a new tab)">View CV <Arrow04 out /></a> {/* the PDF in a new tab, the page kept behind it (27 Nov) */}
             <ThemeSwitch04 dark={isDark} toggle={toggle} /> {/* light / dark, on the CV's row: on the text's left edge, level with the CV's foot (28 Oct) */}
           </div>

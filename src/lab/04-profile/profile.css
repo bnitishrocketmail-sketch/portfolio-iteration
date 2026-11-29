@@ -522,7 +522,7 @@
    Josefin Sans, the first name light and the surname bold, uppercase with air between the letters */
 .nm4 { display: block; font: 300 var(--t-h1)/1.08 var(--f-head); font-weight: var(--name-w1); letter-spacing: .03em; color: var(--name-ink); } /* H1; in sentence case (Nitish, 22 Oct: "first letter capital, the rest small"), the caps' air between the letters eased for lowercase */
 .h2-4 { margin: 0; font: var(--h2-w) var(--t-h2)/1.1 var(--f-head); letter-spacing: -.01em; color: var(--h2-ink, var(--ink)); } /* H2: the name's size, sentence case (Nitish, 14 Oct); in light mode the name's dark ink, like the other text (21 Oct) */
-.sub4 { margin-top: .5cqw; font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); color: var(--line-ink); max-width: 30ch; } /* body: the subheading, his words (13 Oct) */
+.sub4 { margin-top: .5cqw; font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); color: var(--line-ink); text-wrap: pretty; } /* body: the description, his words (13 Oct; the longer one of 29 Nov). The card's full width, not 30ch: at 30ch the new sentence ran four lines and the card, which grows upward, came within 11px of the AI assistant's card; at full width it is three and they stay 28px apart */
 .nm4 b { font-weight: var(--name-w2); letter-spacing: .02em; }
 /* the title under the name, as decided (02 v29): the first word rolls Product → Interaction → Motion, "designer" stays */
 .role4 { display: block; margin-top: .5cqw; font: var(--role-w2) clamp(12px, 1.35cqw, 15.5px)/1.3 var(--f-copy); color: var(--role-ink2); white-space: nowrap; } /* "designer": its own colour and weight */
