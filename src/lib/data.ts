@@ -25,7 +25,7 @@ export const PROJECTS: Project[] = [
   { id: 'fintech-motion', title: 'Loan & payment journeys', client: 'MobiKwik', role: 'Product designer', year: '2025', letter: 'M', m1: '#2F55E6', m2: '#7A4DF0', wide: true,
     blurb: 'Adaptive loan-journey notifications: contextual motion for every stage of a loan.', tags: ['App feature', 'UI/UX', 'Interaction & motion'],
     cover: { comp: 'fintech' } }, /* the two phones of its hero, in small (22 Oct) */
-  { id: 'launches', title: 'Launches & campaigns', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'L', m1: '#0B2A15', m2: '#0A1230', wide: true,
+  { id: 'launches', title: 'Launches & campaigns', client: 'Lenskart', role: 'Product designer — motion & visual', year: '2025', letter: 'L', m1: '#0B2A15', m2: '#0A1230', wide: true,
     blurb: 'Landing pages, campaign visuals, a 3D product guide and GenAI characters for launches.', tags: ['Promotional', 'Visual communication', 'UI', 'Interaction & motion'],
     cover: { comp: 'launches' } }, /* the two phones of its hero, in small (22 Oct) */
   { id: 'ar-try-on', title: 'Interactive experiences', client: 'Lenskart', role: 'Product designer — interaction', year: '2025', letter: 'I', m1: '#0E6B5C', m2: '#BFEDE2',

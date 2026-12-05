@@ -212,6 +212,7 @@ Route: `/lab/04-profile` (the nav sets `/:view`; the home screen and the project
 **Open:** the other views (what each tab shows); what opens on a card click; light mode or dark only; the logo at the nav's head (later, Nitish); the phone layout is a first pass (a column: icon row, picture, lines, name, stack, Off duty).
 
 **History**
+- p401 — Launches & campaigns: role "Product designer — motion & visual" (5 Dec, Nitish), in its case study's facts and on its card.
 - p400 — Magic Scale and Interactive experiences: role "Product designer — interaction" (5 Dec, Nitish; was "— motion"), in their case studies' facts and on their cards. Launches keeps "— motion".
 - p399 — B's role: "Product designer — interaction" (5 Dec, Nitish; was "Product designer — motion" in its case study's facts), and its cards' meta line says the same (was "Motion & interaction").
 - p398 — One project, one description (5 Dec, the type audit; names chosen by Nitish): B's case-study page is titled "B — Lenskart's AI assistant" (was Lenskart Copilot) and Launches "Launches & campaigns" (was Visual design for…); B's card takes its case study's blurb and tags; the cards' tags match their case studies (Interactive experiences, Multi-store bottom nav, RideQuest); tags in one style — "UI/UX" (as the Focus row says it) and "Interaction & motion"; the Interactive experiences description out of first person; the Magic Scale subtitle ends with a full stop like the rest. Motion wording left as it is (Nitish).

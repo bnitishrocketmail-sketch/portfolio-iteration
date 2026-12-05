@@ -21,7 +21,7 @@ export const launches: Case = {
   sub: 'Landing pages, campaign visuals, a 3D product guide and GenAI characters for Lenskart’s launches.',
   chips: ['Promotional', 'Visual communication', 'UI', 'Interaction & motion'],
   facts: [
-    { k: 'Role', v: 'Product designer — motion' },
+    { k: 'Role', v: 'Product designer — motion & visual' }, /* (5 Dec, Nitish) */
     { k: 'Project type', v: 'Feature design' },
     { k: 'Team', v: 'Product design' },
     { k: 'Focus', v: 'UI/UX design collaboration, interaction & motion design ownership' },
