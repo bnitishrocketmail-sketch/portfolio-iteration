@@ -164,7 +164,7 @@
 .nt4-by { display: inline-flex; align-items: center; gap: .35em; font: 500 var(--t-meta)/1.3 var(--f-copy); opacity: .6; } .nt4-by svg { width: 1em; height: 1em; }
 .nt4-body h3 { margin: 0; min-height: 2.4em; /* room for two lines on every card, so the thumbnails match */ font: var(--h2-w) clamp(16px, 1.6cqw, 22px)/1.2 var(--f-head); letter-spacing: -.005em; }
 .nt4-body p { margin: 0; min-height: 2.9em; font: var(--copy-w) var(--t-body)/1.45 var(--f-copy); opacity: .72; }
-@media (max-width: 700px) { .nt4-grid { grid-template-columns: 1fr; gap: 12px; overflow: visible; padding: 0; } .nt4-card { gap: 12px; padding: 8px 8px 16px; } .nt4-body { padding: 0 8px; } .nt4-body h3 { font-size: var(--t-display); min-height: 0; } } /* the phone: an article's title at the display size, as a project card's (24 Oct); one card to a row, so no shared height to keep */
+@media (max-width: 1024px) { .nt4-grid { grid-template-columns: 1fr; gap: 12px; overflow: visible; padding: 0; } .nt4-card { gap: 12px; padding: 8px 8px 16px; } .nt4-body { padding: 0 8px; } .nt4-body h3 { font-size: var(--t-display); min-height: 0; } } /* the phone: an article's title at the display size, as a project card's (24 Oct); one card to a row, so no shared height to keep */
 
 /* ---- nav: the names along a bar, a travelling highlighter, the assistant below ---- */
 /* the nav column: a bar in the assistant button's colour with round tips, the column's full height; the section names run
@@ -422,7 +422,7 @@
    the top where the links sit — and the tile's shadow falls on it. The ink on the plate is the nav's on the same grey: the
    name, the signature, the line, the corner bracket (inside the plate's bottom-left corner) and the links in the notch;
    the CV pill dark with light text, the selected tile's pairing. The plate has the containers' shadow. */
-@media (min-width: 701px) {
+@media (min-width: 1025px) {
   .intro-card .picwrap4 { --plate-in: calc(var(--r) * var(--ios-k, 1) / 2 - 7px); } /* how far the plate's top and foot sit in from the tile's */
   .intro-card .picwrap4::before { content: ""; position: absolute; z-index: -1; inset: var(--plate-in) 1px var(--plate-in) calc(-.053 * var(--fw)); border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: var(--nav-bg); box-shadow: var(--shadow-el); }
   /* the foot the same (27 Oct, Nitish: "reducing the same amount of height, but from the bottom also… the padding between
@@ -624,7 +624,7 @@
    own, so the frame's type tokens shrink inside it; these take the sizes the cards resolve to, passed in from the column */
 .off4 .tile-head { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; } /* the caption at the left, the count at the right (21 Oct) */
 .off4 .tile-head .eyebrow { font: 600 var(--off-title)/1.2 var(--f-copy); letter-spacing: 0; opacity: 1; }
-.off4 .tile-head .mono-s { font: 500 var(--off-meta)/1.3 var(--f-copy); opacity: .72; }
+.off4 .tile-head .mono-s { font: 500 var(--off-meta)/1.3 var(--f-copy); opacity: .72; white-space: nowrap; flex: none; } /* the count never breaks ("1 /" over "11" at narrow desktops, 5 Dec) */
 .off4 .stack { margin-top: 4px; }
 /* the fan as ref 4 draws it (measured 13 Oct, on the tile itself): big square cards — 85% of the tile's height, so most of
    each runs past the tile's bottom and is clipped, as in ref 4 (Nitish: the size against the container) — the front one's
@@ -660,7 +660,7 @@
 @supports not (corner-shape: superellipse(1.6)) {
   .off4 .stack-bg, .off4 .stack, .pc-face, .pp4-cover { clip-path: inset(0 round calc(var(--r) * var(--ios-k, 1))); }
   .nt4-thumb { clip-path: inset(0 round calc(calc(var(--r) - .8cqw) * var(--ios-k, 1))); }
-  @media (max-width: 700px) { .pp4-vis { clip-path: inset(0 round calc(var(--r) * var(--ios-k, 1)) calc(var(--r) * var(--ios-k, 1)) 0 0); } }
+  @media (max-width: 1024px) { .pp4-vis { clip-path: inset(0 round calc(var(--r) * var(--ios-k, 1)) calc(var(--r) * var(--ios-k, 1)) 0 0); } }
 }
 .off4 .hint { display: none; }
 .off4 .stack figcaption { display: none; } /* the caption is the box's head, not written on the photo */
@@ -680,7 +680,7 @@
 .pp4-end { height: 0; } /* no fade at the right end (Nitish, 23 Oct): the half card there is cut by the frame as it is */
 .pp4-card { position: absolute; top: 0; bottom: 40px; left: 0; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); overflow: hidden; background: var(--pcard-fold); color: var(--pcard-fold-ink); box-shadow: var(--shadow-el); transition: background-color .45s, color .45s; }
 .pp4-card.open { background: var(--pcard-open); color: var(--pcard-open-ink); }
-@media (min-width: 701px) { .pp4-card.open:has(.pp4-vc) { background-color: transparent; transition: background-color 0s .5s, color .45s; } } /* a scene (the phones) covers the open card: once it has faded in (.16 + .28 s) the card's ground goes, which showed through the scene's anti-aliased corners in a pale fringe on the curves (Nitish, 26 Oct). Until then the card keeps its folded ground, dark under a dark scene */
+@media (min-width: 1025px) { .pp4-card.open:has(.pp4-vc) { background-color: transparent; transition: background-color 0s .5s, color .45s; } } /* a scene (the phones) covers the open card: once it has faded in (.16 + .28 s) the card's ground goes, which showed through the scene's anti-aliased corners in a pale fringe on the curves (Nitish, 26 Oct). Until then the card keeps its folded ground, dark under a dark scene */
 /* the cover: the project's letter only — the theme's greys, no picture yet (01's gradients went: not this theme) */
 .pp4-cover { position: absolute; inset: 0; }
 /* the open card's visual (Projects04 Visual, 23 Oct): under the letter and the open layout, with nothing over it (the
@@ -762,7 +762,13 @@
 .tw-panel select { max-width: 120px; padding: 3px 4px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .12); background: var(--g2); color: var(--ink); font: 500 11px var(--body); }
 .tw-row { display: flex; gap: 6px; margin-top: 4px; }
 
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
+  /* the page scrolls as a document up to 1024 (5 Dec: the phone layout now runs up to 1024, tablets too); the site-wide
+     rules for that stop at 700 (base.css, shell.css), so they are repeated here for this page alone */
+  html:has(.it04) { overflow: auto; height: auto; } body:has(.it04) { overflow: visible; height: auto; padding-inline: 0; } #root:has(.it04) { display: block; }
+  /* on a tablet the phone layout keeps a phone-like measure: one centred column, 720 at most, so pictures and lines don't
+     run the full 1024 */
+  .it04 .frame4 { max-width: 720px; margin-inline: auto; }
   /* The phone (Nitish, 18 Oct, second pass: "the alignment, the space hygiene … the AI button out of the bar, it looks
      cramped … not the backdrop but the blurred picture behind it as the background … the padding on the left and right
      is too much … the type is too small for a phone"). So: the frame is no longer a surface here — the page is the

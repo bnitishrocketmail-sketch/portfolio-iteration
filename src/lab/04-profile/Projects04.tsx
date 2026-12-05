@@ -73,8 +73,8 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
   /* the phone (24 Oct, Nitish: "the projects page — spacing hygiene and the layouting"): every card whole, one under
      another, as an app's content card — its visual on top in a box of its own, then the title with the arrow, the line,
      the Lab cards' parts, the meta and the tags; the card most in view plays its visual */
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches);
-  useEffect(() => { const q = matchMedia('(max-width: 700px)'), on = () => setPhone(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && matchMedia('(max-width: 1024px)').matches);
+  useEffect(() => { const q = matchMedia('(max-width: 1024px)'), on = () => setPhone(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
   const [live, setLive] = useState<string | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<{ w: number; gap: number } | null>(null);

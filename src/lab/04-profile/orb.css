@@ -12,7 +12,7 @@
 .orbl-seg button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: .5em .4em; border: 0; border-radius: 999px; background: transparent; color: var(--line-ink); font: 600 12px/1.1 var(--f-copy); cursor: pointer; opacity: .65; }
 .orbl-seg button small { font-weight: 500; font-size: 10px; opacity: .7; }
 .orbl-seg button.on { background: var(--pcard-open); color: var(--pcard-open-ink); opacity: 1; }
-@media (max-width: 700px) { .orbl-stage { width: 92vw; } .orbl-panel { left: 12px; right: 12px; width: auto; } }
+@media (max-width: 1024px) { .orbl-stage { width: 92vw; } .orbl-panel { left: 12px; right: 12px; width: auto; } }
 
 /* the Workflow page's orb field (WorkflowOrb04.tsx): a canvas under the pills, the size of the map */
 .ow4 { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--line-ink); font-family: var(--f-head); pointer-events: none; }
@@ -25,4 +25,4 @@
 .ot4-head button { padding: .35em .7em; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--line-ink) 10%, transparent); color: inherit; font: 600 11px/1 var(--f-copy); cursor: pointer; }
 .ot4-note { margin: 0; font-size: 10.5px; line-height: 1.4; opacity: .6; }
 /* the phone: the chip left of Controls at the top right, the panel clear of the nav bar at the bottom */
-@media (max-width: 700px) { .ot4-chip { left: auto; right: 90px; bottom: auto; top: calc(10px + env(safe-area-inset-top)); } .ot4.orbl-panel { bottom: calc(84px + env(safe-area-inset-bottom)); max-height: calc(100vh - 160px); } }
+@media (max-width: 1024px) { .ot4-chip { left: auto; right: 90px; bottom: auto; top: calc(10px + env(safe-area-inset-top)); } .ot4.orbl-panel { bottom: calc(84px + env(safe-area-inset-bottom)); max-height: calc(100vh - 160px); } }

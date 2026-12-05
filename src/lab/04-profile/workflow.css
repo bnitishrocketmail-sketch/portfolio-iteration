@@ -64,7 +64,7 @@
 .sm4-trig button:hover:not(:disabled) { background: color-mix(in srgb, var(--pcard-open-ink) 8%, transparent); }
 .sm4-trig button:disabled { opacity: .3; cursor: default; }
 
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   /* the phone: the map keeps a size it is legible at and scrolls sideways — a first pass */
   /* the phone: the map is tall, the page's width, laid out by POS2_PHONE (Workflow04.tsx); Variant 1's map keeps its
      desktop proportions and scrolls sideways */

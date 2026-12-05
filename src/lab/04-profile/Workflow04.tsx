@@ -136,8 +136,8 @@ export default function Workflow04() {
   /* the switch is gone from the page (21 Oct); ?v=1 still shows Variant 1 for comparison */
   const [tune, setTune] = useState<OrbTune>(TUNE0);
   /* the phone's tall map takes its own positions and the orb's smallest size, its wires kept to the minimum */
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches);
-  useEffect(() => { const mq = window.matchMedia('(max-width: 700px)'); const on = () => setPhone(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches);
+  useEffect(() => { const mq = window.matchMedia('(max-width: 1024px)'); const on = () => setPhone(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
   const pos = (n: Node) => (v2 ? (phone ? POS2_PHONE : POS2)[n.id] : n);
   const tuneUsed = phone ? { ...tune, size: Math.min(tune.size, 24), pace: Math.max(tune.pace, 1.6), drift: .5 } : tune;
   const reduce = useReducedMotion();

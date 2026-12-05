@@ -27,7 +27,7 @@ export function rimConic(W: number, H: number, R: number, la: number) {
 export function usePhoneRims(root: RefObject<HTMLElement | null>, deg: number) {
   useEffect(() => {
     const el = root.current; if (!el) return;
-    const q = matchMedia('(max-width: 700px)');
+    const q = matchMedia('(max-width: 1024px)');
     const seen = new Set<HTMLElement>();
     const paint = (b: HTMLElement) => { if (!q.matches) { b.style.removeProperty('--rim-img'); return; } const W = b.offsetWidth, H = b.offsetHeight; if (!W || !H) return; const R = parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0; b.style.setProperty('--rim-img', rimConic(W, H, R, deg)); };
     const ro = new ResizeObserver(es => es.forEach(e => paint(e.target as HTMLElement)));

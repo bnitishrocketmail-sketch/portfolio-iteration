@@ -74,8 +74,8 @@ function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
   /* the phone (24 Oct, Nitish: "the three projects in a grid with a little horizontal scroll, as apps do"): the deck
      becomes a row that scrolls sideways, a card and a quarter in view, snapping card by card; the card in view comes
      alive as a hovered one does on the desktop (its clip plays, in colour) */
-  const [rail, setRail] = useState(() => typeof window !== 'undefined' && matchMedia('(max-width: 700px)').matches);
-  useEffect(() => { const q = matchMedia('(max-width: 700px)'), on = () => setRail(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
+  const [rail, setRail] = useState(() => typeof window !== 'undefined' && matchMedia('(max-width: 1024px)').matches);
+  useEffect(() => { const q = matchMedia('(max-width: 1024px)'), on = () => setRail(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
   useEffect(() => {
     const d = deck.current; if (!d || !rail) return;
     const seen = new Map<Element, number>();

@@ -216,7 +216,7 @@
 .dt4 .cascadehint { margin-top: 1.4em; font: var(--copy-w) calc(var(--t-meta) * .92)/1.5 var(--f-copy); color: var(--dim); }
 .dt4 .cascadehint b { font-weight: 600; color: var(--mut); }
 
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   /* the phone: the document flows with the page (no scroll box inside the page's scroll), no border of its own — the page's
      container holds it; sizes from the phone's type scale, not the frame's width */
   .dt4 { flex: none; overflow: visible; border: 0; background: none; border-radius: 0; }

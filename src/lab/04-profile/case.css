@@ -75,7 +75,7 @@
 .cs4-sec.white .cs4-media { background: #fff; } .cs4-sec.white .cs4-stats, .cs4-sec.white .cs4-col { background: #f0f0f0; }
 .cs4-h { margin: 0 0 calc(var(--s2) - var(--s3)); font: var(--h2-w) var(--t-display)/1.15 var(--f-head); letter-spacing: -.01em; } /* the open card's title style; --s2 under it */
 .cs4-sub { margin: 0; font: 600 calc(var(--t-body) * 1.2)/1.3 var(--f-copy); } /* a step over the body (5 Dec, the type audit): at the body's own size a subheading read as one more bold phrase in the paragraphs, which bold several; now 16 at 1440, the phone a smaller step (below) */
-@media (max-width: 700px) { .cs4-sub { font-size: calc(var(--t-body) * 1.1); } }
+@media (max-width: 1024px) { .cs4-sub { font-size: calc(var(--t-body) * 1.1); } }
 .cs4-sub.center { text-align: center; }
 .cs4-p { margin: 0; max-width: 66ch; font: var(--copy-w) var(--t-body)/1.5 var(--f-copy); } /* body, at a readable measure: ~520 px, about 80 characters a line (80ch ran to 100; 26 Oct) */
 .cs4-p b, .cs4-ul b, .cs4-ol b { font-weight: 600; }
@@ -241,7 +241,7 @@
 .cs4-jn-card { grid-area: 1 / 1; align-self: center; opacity: 0; transform: translateY(var(--s3)); transition: opacity .45s cubic-bezier(.4, 0, 1, 1), transform .45s cubic-bezier(.4, 0, 1, 1); pointer-events: none; }
 .cs4-jn-card.up { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.16, 1, .3, 1), transform .7s cubic-bezier(.16, 1, .3, 1); pointer-events: auto; } /* with its nudge: the same curve, the same time */
 @media (prefers-reduced-motion: reduce) { .cs4-jn-nudge, .cs4-jn-nudge.up, .cs4-jn-card, .cs4-jn-card.up { transform: none; transition: opacity .4s; } .cs4-jn-nudge { opacity: 0; } .cs4-jn-nudge.up { opacity: 1; } }
-@media (max-width: 700px) { /* the phone: no room for three across — the pill over the two phones, its arrows pointing to each */
+@media (max-width: 1024px) { /* the phone: no room for three across — the pill over the two phones, its arrows pointing to each */
   .cs4-peek { grid-template-columns: repeat(2, minmax(0, var(--pw))); column-gap: var(--s3); row-gap: var(--s1); }
   .cs4-peek-mid { grid-column: 1 / -1; grid-row: 1; grid-template-rows: auto !important; } .cs4-peek-pill { grid-row: 1; }
 }
@@ -285,7 +285,7 @@
 .cs4-gap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); padding: var(--s3); border-radius: calc(calc(var(--r) - .6cqw) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: color-mix(in srgb, var(--pcard-open-ink) 5%, var(--pcard-open)); }
 .cs4-gap .cs4-p { margin: 0 0 var(--s1); } .cs4-gap .cs4-faq-label { margin-top: auto; } /* the chip at the panel's foot, at least the line's gap and a step under it */
 .cs4-gap-n { font: 500 var(--t-meta)/1 var(--f-copy); letter-spacing: .04em; opacity: .5; font-variant-numeric: tabular-nums; }
-@media (max-width: 700px) { .cs4-gaps { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } } /* one to a row on the phone */
+@media (max-width: 1024px) { .cs4-gaps { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } } /* one to a row on the phone */
 /* the toured recording (26 Oct, the third pass): the phone at the middle, a quarter bigger than the standard, a column either side for the cards.
    A card is out of sight until the recording reaches its feature: then it comes in level with the node — dark (the nav
    highlight's), one plain line in body, 21 characters wide — and goes when the
@@ -321,7 +321,7 @@
 .cs4-tour-guide .gl { right: 9px; } .cs4-tour-guide .gr { left: 9px; }
 .cs4-tour.still .cs4-tour-guide { display: none; }
 .cs4-tour.still .cs4-tour-col { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); } .cs4-tour.still .cs4-tour-col.r { align-items: flex-start; } .cs4-tour.still .cs4-tour-card { position: static; transform: none; } .cs4-tour.still .cs4-tour-svg { display: none; }
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   .cs4-tour { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; row-gap: var(--s2); justify-items: center; }
   .cs4-tour-phone { grid-area: 1 / 1; }
   .cs4-tour-col, .cs4-tour-col.l { grid-area: 2 / 1; display: grid; justify-content: center; align-items: start; width: 100%; } .cs4-tour-col > * { grid-area: 1 / 1; } /* both columns in one slot under the phone, every card in the same cell, each its own height (the slot is as tall as the tallest), so nothing below moves */
@@ -344,7 +344,7 @@
 .cs4-sync-name { font: 500 var(--t-meta)/1.3 var(--f-copy); opacity: .55; } /* meta */
 .cs4-sync-p { font: 600 var(--t-body)/1.4 var(--f-copy); text-wrap: pretty; } /* body, emphasised */
 .cs4-sync.full .cs4-sync-phone { margin-bottom: 0; -webkit-mask-image: none; mask-image: none; } /* the whole screen (the snap-on: its frame at the top, its skins in the middle, its kit at the foot) */
-@media (max-width: 700px) { .cs4-sync { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; padding: 0; } .cs4-sync-list { width: 100%; max-width: none; } .cs4-sync-item { grid-template-columns: 88px minmax(0, 1fr); } }
+@media (max-width: 1024px) { .cs4-sync { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; padding: 0; } .cs4-sync-list { width: 100%; max-width: none; } .cs4-sync-item { grid-template-columns: 88px minmax(0, 1fr); } }
 /* the SIM pick (27 Oct): the phone in the middle, the state chips over it. The sheet as his reference draws it, measured
    on it (1080 wide; the sheet from 1020 of 2280): the lower 55.3% of the screen, #EEE, its top corners 7.4% of the width,
    a faint handle 10.5% wide 3.3% down; "Select SIM Card Linked to" 15.2% down (cap height 3.15%), the number under it
@@ -355,7 +355,7 @@
 .cs4-sim-text { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s2); } .cs4-sim-text .cs4-p { margin: 0; max-width: 50ch; } .cs4-sim-text .cs4-sub { margin: 0 0 var(--s1); }
 .cs4-sim-text .cs4-sim-chips { margin-top: var(--s1); }
 .cs4-sim-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-@media (max-width: 700px) { .cs4-sim { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); padding: 0; justify-items: center; } .cs4-sim-text { justify-self: stretch; } }
+@media (max-width: 1024px) { .cs4-sim { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); padding: 0; justify-items: center; } .cs4-sim-text { justify-self: stretch; } }
 .cs4-sim-chip { all: unset; cursor: pointer; padding: .45em .9em; border-radius: 999px; background: color-mix(in srgb, var(--pcard-open-ink) 8%, var(--pcard-open)); color: var(--pcard-open-ink); font: 500 var(--t-meta)/1.2 var(--f-copy); transition: background-color .25s, color .25s; }
 .cs4-sim-chip.on { background: var(--nav-hl); color: var(--nav-hl-ink); } .cs4-sim-chip:focus-visible { outline: 2px solid var(--pcard-open-ink); outline-offset: 2px; }
 .cs4-sim-phone { width: calc(var(--ph-w) * 1.25); aspect-ratio: 9 / 19.5; container-type: inline-size; container-name: simscreen; }
@@ -388,7 +388,7 @@
 .cs4-coin-switch .track { width: 30px; height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--pcard-open-ink) 22%, var(--pcard-open)); position: relative; transition: background-color .25s; } .cs4-coin-switch .track i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
 .cs4-coin-switch input:checked + .track { background: var(--nav-hl); } .cs4-coin-switch input:checked + .track i { transform: translateX(12px); } .cs4-coin-switch input:focus-visible + .track { outline: 2px solid var(--pcard-open-ink); outline-offset: 2px; }
 .cs4-sx-item.wide .cs4-coin { width: 100%; }
-.cs4-cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 700px) { .cs4-cols.three { grid-template-columns: minmax(0, 1fr); } }
+.cs4-cols.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 1024px) { .cs4-cols.three { grid-template-columns: minmax(0, 1fr); } }
 .ft3d { position: relative; width: 100%; aspect-ratio: 2.2 / 1; overflow: hidden; border-radius: inherit; corner-shape: inherit; color: #fff; } /* the ground is the study's own (Phones3D: the brand's blue running to violet; the campaigns' green to navy) */
 .ft3d-logo { position: absolute; left: 4%; top: 7%; z-index: 4; font: 700 clamp(14px, 1.7cqw, 22px)/1 var(--f-head); letter-spacing: -.01em; }
 .ft3d-stage { position: absolute; left: 50%; top: -7.5%; transform-origin: 50% 0; }
@@ -465,7 +465,7 @@
 .brig { display: flex; flex-direction: column; gap: var(--s2); }
 .brig-frame { display: block; width: 100%; border: 0; background: transparent; opacity: 0; transition: opacity .3s; } .brig.ready .brig-frame { opacity: 1; }
 
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   /* the phone's spacing (24 Oct, Nitish: "the spacing hygiene throughout is messed up — phones and other containers could
      have been reduced to cater a healthy spacing"): one surface per section — the section's card; a grey panel inside it
      (the FAQ panel, a version, a column) had added a second inset, and its white cards a third, squeezing the text to
@@ -541,7 +541,7 @@
    its head (the frame's height less the head, the caption and air), its words from its top, as the section's title leaves them (28 Oct: top-aligned, as the Lab cards) */
 .cs4-proto.shot { --shot-w: clamp(160px, min(calc(var(--ph-w) * 1.32), calc((100svh - 330px) * 460 / 986)), 260px); grid-template-columns: minmax(0, 1fr) var(--shot-w); }
 .cs4-proto.shot > .cs4-fig.phone { width: var(--shot-w); }
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   .cs4-proto { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); }
   .cs4-proto-fig { width: calc(var(--pw) * var(--fit, 1)); justify-self: center; }
   .cs4-proto.shot { grid-template-columns: minmax(0, 1fr); } .cs4-proto.shot > .cs4-fig.phone { width: min(100%, 192px); justify-self: center; }

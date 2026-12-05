@@ -84,7 +84,7 @@
 .ms4-dots { display: flex; gap: 6px; align-items: center; }
 .ms4-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-ink); opacity: .15; }
 
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   .ms4-grid { grid-template-columns: 1fr; overflow: visible; }
   .ms4-stage { height: 560px; }
   .ms4-groups { grid-template-columns: 1fr; }
@@ -297,7 +297,7 @@
 .md4-end .md4-lede { margin-top: 0; }
 .md4-cta { padding: .8em 1.3em; border: 0; border-radius: 999px; background: var(--pcard-open); color: var(--pcard-open-ink); font: 600 var(--t-body)/1 var(--f-copy); cursor: pointer; }
 .md4-fine { margin: .4em 0 0; font: 500 calc(var(--t-meta) * .9)/1.4 var(--f-copy); opacity: .5; }
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
   .md4-col { padding: 22px 18px 30px; } .md4-sec { padding-top: 26px; margin-top: 26px; }
   .md4-index, .md4-grid.five, .md4-grid.four { grid-template-columns: 1fr 1fr; } .md4-modes, .md4-split, .md4-split.two, .md4-stages, .md4-choreo-row { grid-template-columns: 1fr; }
   .md4-lvl { grid-template-columns: 1fr; } .md4-arrow { margin-left: 0; } .md4-flow { flex-direction: column; } .md4-to { transform: rotate(90deg); }
