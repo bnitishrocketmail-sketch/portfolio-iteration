@@ -10,7 +10,7 @@
   --nav-bg: #e0e0e0; --nav-ink: #2f2e30; --nav-hl: #2f2e30; --nav-hl-ink: #c9c9c9; --ai-bg: #2f2e30; --ai-ink: #c9c9c9; --glass-bg: #000000; --glass-a: 0.2;
   --glass-ink: #c9c9cc; --name-ink: #dfdfdf; --title-ink: #e0e0e0; --line-ink: #e0e0e0; --social-ink: #a6a6a6; --cv-bg: #d6d6d6; --cv-ink: #2b2b2e;
   --card-back: #6f6f74; --card-mid: #84848a; --card-front: #c3c3c8; --card-tab: #a5a5aa; --card-front-ink: var(--frame); /* the stack's greys as ref 4 has them (112, 132, 196 and 167 of 255), in the page's cool tint; the front card's text in the frame's colour (dark) */
-  --corner-ink: #bababa; --name-font: 'Outfit'; --name-w1: 800; --name-w2: 300; --copy-font: 'Outfit'; --copy-w: 300; --h2-w: 500; --title-w: 500; --role-w2: 800; --role-ink2: #59575b;
+  --corner-ink: #bababa; --name-font: 'Outfit'; --name-w1: 800; --name-w2: 300; --copy-font: 'Outfit'; --copy-w: 400; /* body 300 → 400 on the desktop (5 Dec, the type audit): light at 12–13.5px on dark read thin on laptops; the phone was already 400 */ --h2-w: 500; --title-w: 500; --role-w2: 800; --role-ink2: #59575b;
   /* the type scale (14 Oct), for this page and the pages after it — two faces: the name's for headings, the copy's for
      everything else. H1 the name; H2 the sections' headings (Projects, Off duty): the name's face, upper case, spaced;
      titles — a card's name, a floating card's caption — the copy face, 600; body — the lines about him, the one-liner —
