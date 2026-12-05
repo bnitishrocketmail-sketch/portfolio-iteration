@@ -19,7 +19,7 @@ export const PROJECTS: Project[] = [
   { id: 'magic-scale', title: 'Magic Scale', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'M', m1: '#5B8C85', m2: '#CFE0DC',
     blurb: 'A frame (glasses) size measuring tool — patent pending.', tags: ['App feature', 'UI/UX', 'Interaction & motion'],
     cover: { video: '/cases/magic-scale/cover.mp4', poster: '/cases/magic-scale/cover-poster.webp' } }, /* the hero clip with its grey ground carried 60 px further above and below (16:10), so the cards show it 10% smaller without bars (28 Oct, Nitish: "zoom it out a little… by 10%"); the case page keeps hero.mp4 */
-  { id: 'lenskart-b', title: "B — Lenskart's AI assistant", client: 'Lenskart', role: 'Motion & interaction', year: '2026', letter: 'B', m1: '#7B7EE4', m2: '#DFB3F3', wide: true,
+  { id: 'lenskart-b', title: "B — Lenskart's AI assistant", client: 'Lenskart', role: 'Product designer — interaction', /* as its case study's Role (5 Dec, Nitish) */ year: '2026', letter: 'B', m1: '#7B7EE4', m2: '#DFB3F3', wide: true,
     blurb: 'An AI copilot for smarter eyewear decisions and an assisted flow.', tags: ['App feature', 'AI', 'UI/UX', 'Interaction & motion'], /* as its case study says it (5 Dec, the type audit: the card had its own blurb and tags) */
     cover: { lottie: 'https://lottie.host/9e427624-628c-46d0-a92d-fc7ca43e2836/VMVaaAYm3M.lottie', still: 300, bg: '#fff' } }, /* B's states back to back (LOTTIES.b), on white, held listening (Nitish, 22 Oct) */
   { id: 'fintech-motion', title: 'Loan & payment journeys', client: 'MobiKwik', role: 'Product designer', year: '2025', letter: 'M', m1: '#2F55E6', m2: '#7A4DF0', wide: true,

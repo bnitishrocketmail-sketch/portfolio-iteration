@@ -19,7 +19,7 @@ export const lenskartB: Case = {
   sub: 'An AI copilot for smarter eyewear decisions and an assisted flow.', /* one line, so the bar keeps the height Magic Scale's has (22 Oct) */
   chips: ['App feature', 'AI', 'UI/UX', 'Interaction & motion'],
   facts: [
-    { k: 'Role', v: 'Product designer — motion' },
+    { k: 'Role', v: 'Product designer — interaction' }, /* (5 Dec, Nitish) */
     { k: 'Project type', v: 'Feature design' },
     { k: 'Team', v: 'Product design' },
     { k: 'Focus', v: 'UI/UX design collaboration, interaction & motion design ownership' },
