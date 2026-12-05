@@ -212,6 +212,7 @@ Route: `/lab/04-profile` (the nav sets `/:view`; the home screen and the project
 **Open:** the other views (what each tab shows); what opens on a card click; light mode or dark only; the logo at the nav's head (later, Nitish); the phone layout is a first pass (a column: icon row, picture, lines, name, stack, Off duty).
 
 **History**
+- p397 — Phone body and title 17 → 19px (5 Dec, the type audit; Nitish chose "body a step up to ~16"): under the 85% phone scale 17 read 14.4, 19 reads 16.2; Title moves with Body so a name never sits under its text. Controls defaults follow.
 - p396 — Body line-heights down to two (5 Dec, the type audit): 1.5 for paragraphs, 1.4 for short blurbs; the 1.45s (project and next-project blurbs, page notes, the home lede, card notes, the tour lines, the workflow and motion texts) are now 1.4.
 - p395 — One-off text sizes onto the scale (5 Dec, the type audit): the Brand loader caption now matches the other floating cards (it was a step smaller); the Monetisation creatives tab and View CV at Title (they were 13.5 against the Case study button's 14.5); the tab on the phone at Meta (12px under the phone scale had read 10.2, under every label); the case study's back link at Title (at Meta, 11px, it was the smallest text on the page).
 - p394 — Title and Meta follow the Body on the desktop (5 Dec, the type audit): fixed at 14.5 and 11 while the body scaled, the steps only held from 1280 up; now Title = max(12.5, body × 1.075), Meta = max(10.5, body × .817) — 14.5 / 11 at 1440 as before, 13.6 / 10.5 at 1280.

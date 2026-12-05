@@ -23,7 +23,7 @@
      semibold, Body 17, Footnote 13; and, for a custom face with a thin weight, larger or heavier). So H1 32, H2 28,
      display 24, title 17, body 17, meta 13 — and the body a weight heavier (Outfit Light reads thin at phone size).
      Used by the phone breakpoint below; tunable on the system page like the rest */
-  --ph-t-h1: 32px; --ph-t-h2: 28px; --ph-t-display: 24px; --ph-t-title: 17px; --ph-t-body: 17px; --ph-t-meta: 13px; --ph-copy-w: 400;
+  --ph-t-h1: 32px; --ph-t-h2: 28px; --ph-t-display: 24px; --ph-t-title: 19px; --ph-t-body: 19px; /* 17 → 19 (5 Dec, the type audit, Nitish chose "body a step up to ~16"): under the 85% phone scale 17 read 14.4; 19 reads 16.2. Title moves with it, so a card's name never sits under its body */ --ph-t-meta: 13px; --ph-copy-w: 400;
   --f-head: var(--name-font), 'Outfit', sans-serif; --f-copy: var(--copy-font), 'Outfit', sans-serif;
   --c-ai-x: 11%; --c-ai-y: 35%; --c-ai-z: 3; --c-coin-x: 59%; --c-coin-y: 10%; --c-coin-z: 1; --c-loader-x: 64%; --c-loader-y: 63%; --c-loader-z: 1; --c-micro-x: 3%; --c-micro-y: 51%; --c-micro-z: 3; --c-gold-x: 18%; --c-gold-y: 12%; --c-gold-z: 3;
   --c-pers-x: 68%; --c-pers-y: 40%; --c-pers-z: 1; --c-notif-x: 66%; --c-notif-y: 22%; --c-notif-z: 1; --c-notif-v: none; --c-notif-px: 33%; --c-notif-py: 12%; --c-notif-pv: none; /* the notification card (26 Nov) */
