@@ -212,6 +212,7 @@ Route: `/lab/04-profile` (the nav sets `/:view`; the home screen and the project
 **Open:** the other views (what each tab shows); what opens on a card click; light mode or dark only; the logo at the nav's head (later, Nitish); the phone layout is a first pass (a column: icon row, picture, lines, name, stack, Off duty).
 
 **History**
+- p404 — Favicon: option 4b (5 Dec, Nitish) — his head and the hoodie shoulders inside a circle, cut out of the home illustration, in black and white (the site's own grayscale), no background. PNG at 32, 48 and 192 (favicon-*.png) linked in index.html in place of the SVG; the iPhone home-screen icon (apple-touch-icon.png, 180) is the same mark on light grey #F2F2F7, as iOS fills transparency with black. His SVG stays in public, unlinked.
 - p403 — Favicon always dark (5 Dec, Nitish: the light version on a dark browser was "unrecognizable"): the SVG's dark-mode rule removed, so the portrait is #171717 everywhere.
 - p402 — Favicon: Nitish's portrait mark (his SVG, 5 Dec) replaces the unlinked Vite placeholder in public/favicon.svg, and index.html now links it (rel="icon", image/svg+xml). It draws dark on a light browser and light on a dark one (the SVG's own prefers-color-scheme rule).
 - p401 — Launches & campaigns: role "Product designer — motion & visual" (5 Dec, Nitish), in its case study's facts and on its card.
