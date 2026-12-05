@@ -71,6 +71,26 @@
   display: grid; grid-template-columns: calc(.053 * var(--fw)) minmax(0, 1fr) calc(.21 * var(--fw)); /* the nav: ref 5's 9.7% less a quarter, less a fifth, then a touch more so the round tips fit the button (Nitish, 13 Oct) */ gap: calc(.016 * var(--fw)); padding: calc(.014 * var(--fw)); border-radius: calc(36px * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: var(--frame);
   box-shadow: var(--shadow-frame), 0 0 0 1px rgba(255, 255, 255, .06); }
 
+/* the open version (5 Dec, Nitish: "without the main container that fits everything in… the left and right spacing… as
+   standard… top and bottom spacing as well… no vertical scroll on the home page… the width is perfect for the containers on
+   the right side and the navigation bar on the left. So anything… will be in the center"). Desktop only. The page itself
+   takes the container's colour edge to edge (so the cut-outs and the notch, which are the container showing through, still
+   read); the frame stays the query container at its old size, so everything sized in its units keeps its size, and its grid
+   reaches past it to the page's margins: the nav and the right column keep their widths, the middle takes the rest, and the
+   one row the full height between the top and bottom margins */
+@media (min-width: 1025px) {
+  .it04.open4 { --mx: clamp(24px, 2.2vw, 40px); --my: clamp(16px, 2.4vh, 28px); background: var(--frame); }
+  .it04.open4 .bgclip4, .it04.it04.open4 .edge4 { display: none; }
+  .it04.open4 .frame4, .it04.open4.glassframe .frame4, .it04.open4.edgelit .frame4 { background: none; box-shadow: none; border-radius: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+    --W: calc(100vw - 2 * var(--mx)); --H: calc(100vh - 2 * var(--my));
+    grid-template-columns: calc(.053 * var(--fw)) calc(var(--W) - .295 * var(--fw)) calc(.21 * var(--fw)); grid-template-rows: var(--H);
+    justify-content: center; align-content: center; }
+  /* the column's spare height goes to Off duty first (no empty band between the two sections on a laptop), up to a box
+     1.3 × as tall as wide; past that (a tall screen) the rest opens between the sections, never less than the side margin */
+  .it04.open4 .col4 { grid-template-rows: auto max-content minmax(var(--mx), 1fr) auto minmax(0, calc(.21 * var(--fw) * 1.3)); }
+  .it04.open4 .col4 > .off4 { aspect-ratio: auto; height: auto; align-self: stretch; }
+}
+
 /* iOS corners (Nitish, 22 Oct: "all the corner radii should be the iOS curve"; a control, Corners, to compare and roll back):
    iOS's continuous corner is matched by CSS corner-shape superellipse(1.6) at 1.4 × the radius (fitted against Figma's
    iOS 60% smoothing: within 5px at a 120px radius, about a pixel at the page's sizes). Every finite radius in the profile,

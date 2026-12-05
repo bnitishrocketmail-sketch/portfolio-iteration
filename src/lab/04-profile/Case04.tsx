@@ -991,7 +991,7 @@ export default function Case04({ id, back, onOpen, items = PROJECTS04, card = 'c
        under it. None on the phone, where the head is in the flow and the frame has no corners */
     const glass = h.querySelector<HTMLElement>('.cs4-glass'), frame = h.closest('.frame4');
     const cut = () => {
-      if (!glass || !frame || matchMedia('(max-width: 1024px)').matches) { if (glass) glass.style.clipPath = ''; return; }
+      if (!glass || !frame || matchMedia('(max-width: 1024px)').matches || frame.closest('.open4')) { if (glass) glass.style.clipPath = ''; return; } /* no corner to cut in the open version (5 Dec) */
       const f = frame.getBoundingClientRect(), b = h.getBoundingClientRect(), W = h.offsetWidth, H = h.offsetHeight;
       const { K } = sysCurve(frame), R = parseFloat(getComputedStyle(frame).borderTopRightRadius) || 0;
       const x = W + (f.right - b.right), y = 0; /* the frame's top-right corner, in the head's own px: its top is the frame's by the CSS (measuring it would catch the page's 8px rise as it enters) */

@@ -355,6 +355,10 @@ export default function Iteration04() {
   const depthOn = (tweaks['--pic-depth'] ?? 'warp') === 'warp' && !(typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); /* the spatial picture (Spatial04, 23 Oct; a control) */
   const ios = (tweaks['--corners'] ?? 'ios') === 'ios'; /* iOS corners (a control, 22 Oct) */
   const glass = tweaks['--frame-v'] === 'glass'; /* the main container as glass (a control, 22 Oct) */
+  /* the open version (5 Dec): no main container — a control (Main container → Version), or ?frame=open in the address,
+     remembered for the tab so it holds as the pages change */
+  const [openUrl] = useState(() => { try { const q = new URLSearchParams(location.search).get('frame'); if (q) sessionStorage.setItem('it04-frame', q); return (q ?? sessionStorage.getItem('it04-frame')) === 'open'; } catch { return false; } });
+  const open = tweaks['--frame-v'] === 'open' || openUrl;
   const edge = tweaks['--edge-light'] ?? 'rim'; /* the container's edge light, iOS's rim or off (a control, 23 Oct) */
   const introCard = (tweaks['--intro-v'] ?? 'open') === 'card'; /* open by default (28 Oct, his desktop settings) */ /* the name area as a light card in the cut-out (a control, 27 Oct) */
   const plateDark = tweaks['--plate'] === 'dark'; /* the plate in the selection's dark, what is on it inverted (a control, 27 Oct) */
@@ -400,7 +404,7 @@ export default function Iteration04() {
   /* after the button's own click has finished bubbling — the island closes on any click outside itself */
 
   return (
-    <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
+    <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${open ? ' open4' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
       {/* the clip (5 Dec): on the phone the picture is fixed and 6% larger than the screen each way, for the blur's edges;
           its overhang let the page drift sideways under a finger. The clip holds it to the screen there; on the desktop it
           is no box at all */}

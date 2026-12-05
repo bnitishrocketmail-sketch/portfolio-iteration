@@ -139,7 +139,7 @@ export const CONTROLS: Control[] = [
      and on"; then: on the home tab too): the icons and the selection on the frame, on every tab, or the bar */
   { group: 'Nav bar', sub: 'Bar', kind: 'select', key: '--nav-bar', label: 'Version', def: 'bar', light: 'bar', options: [['Floating icons, no bar', 'float'], ['The bar', 'bar']] },
   /* the main container solid, as it was, or glass: the picture behind showing through it, blurred (22 Oct) */
-  { group: 'Main container', sub: 'Background', kind: 'select', key: '--frame-v', label: 'Version', def: 'solid', light: 'solid', options: [['Solid', 'solid'], ['Glass', 'glass']] },
+  { group: 'Main container', sub: 'Background', kind: 'select', key: '--frame-v', label: 'Version', def: 'solid', light: 'solid', options: [['Solid', 'solid'], ['Glass', 'glass'], ['No container (open)', 'open']] }, /* open (5 Dec, Nitish): the container taken away, the page its colour edge to edge, the middle taking the extra width */
   /* the container's edge lit as iOS 26 lights its cards (23 Oct): a 1pt rim on the edges facing the light's axis, measured
      on his iPhone's screenshots — or the plain hairline as before; and the axis turned, as tilting the phone turns it */
   { group: 'Main container', sub: 'Edge light', kind: 'select', key: '--edge-light', label: 'Version', def: 'rim', light: 'rim', options: [['iOS rim', 'rim'], ['Off (as before)', 'off']] },
