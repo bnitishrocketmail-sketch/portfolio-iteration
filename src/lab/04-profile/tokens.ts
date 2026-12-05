@@ -50,7 +50,7 @@ export const CONTROLS: Control[] = [
   { group: 'Type', sub: 'Faces', kind: 'select', key: '--copy-font', label: 'Copy', def: "'Outfit'", light: "'Outfit'", options: FONTS },
   w('--name-w1', 'H1 (the first name)', '800'), w('--name-w2', 'The surname, the H1 light', '300'), w('--h2-w', 'H2', '500'),
   w('--copy-w', 'Body', '300'), w('--title-w', 'Title (and the title line’s rolling word)', '500'), w('--role-w2', 'The title line’s fixed word', '800'),
-  size('--s-h1', 'H1 — the name (H2 is three-quarters of it)', '2.8'), size('--s-body', 'Body', '.94'), /* Title (13px) and Meta (11px) are fixed (21 Oct), so they have no slider; Body sits a step under Title at 1440 */
+  size('--s-h1', 'H1 — the name (H2 is three-quarters of it)', '2.8'), size('--s-body', 'Body', '1.05'), /* Title (13px) and Meta (11px) are fixed (21 Oct), so they have no slider; Body sits a step under Title at 1440 */
   /* the phone's scale (24 Oct): px, Apple's iPhone text styles as the reference; the body a weight heavier there */
   ...([['--ph-t-h1', 'H1 — the name', '32px', 24, 40], ['--ph-t-h2', 'H2 — page and section headings', '28px', 20, 34], ['--ph-t-display', 'Display — card titles, a study’s headings', '24px', 18, 30], ['--ph-t-title', 'Title', '17px', 14, 22], ['--ph-t-body', 'Body', '17px', 14, 20], ['--ph-t-meta', 'Meta', '13px', 11, 16]] as const).map(([key, label, def, min, max]): Control => ({ group: 'Type', sub: 'Phone sizes (px)', kind: 'range', key, label, def, light: def, min, max, step: 1, unit: 'px' })),
   w('--ph-copy-w', 'Body on the phone', '400', '400', 'Phone sizes (px)'),
@@ -97,7 +97,7 @@ export const CONTROLS: Control[] = [
   ...show('sale1', 'Sale banner', '31%', '30%', '82%', '82%', 'none', 'block'),
   /* the note on the work (4 Nov): the one-liner box's glass with a few lines on these pieces, their making and their weight; top right, where he made room */
   ...show('note', 'About the work', '80%', '34%', '50%', '20%', 'block', 'none'),
-  ...card('ai', 'Assistant', '11%', '38%', '3', 'block'), ...card('coin', 'Coin', '59%', '10%', '1', 'none'), ...card('micro', 'Micro', '3%', '51%', '3', 'none'),
+  ...card('ai', 'Assistant', '11%', '35%', '3', 'block'), ...card('coin', 'Coin', '59%', '10%', '1', 'none'), ...card('micro', 'Micro', '3%', '51%', '3', 'none'),
   ...card('gold', 'Success', '18%', '12%', '3', 'block'), ...card('pers', 'Persuasion', '68%', '40%', '1', 'block'), ...card('loader', 'Loader', '64%', '63%', '1', 'block'), ...card('notif', 'Notification', '66%', '22%', '1', 'none'),
   /* the name box — the one-liner on the picture (Nitish, 21 Oct: "a control to hide that tile") */
   { group: 'Intro cards', sub: 'Name box (the one-liner)', kind: 'select', key: '--name-box-v', label: 'Shown', def: 'none', light: 'none', options: [['Shown', 'flex'], ['Hidden', 'none']] },
