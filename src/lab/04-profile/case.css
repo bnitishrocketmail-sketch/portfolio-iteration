@@ -74,7 +74,8 @@
 .cs4-sec.white { background: #fff; color: #121212; } /* a clip whose phone turns on white floats on it (22 Oct) */
 .cs4-sec.white .cs4-media { background: #fff; } .cs4-sec.white .cs4-stats, .cs4-sec.white .cs4-col { background: #f0f0f0; }
 .cs4-h { margin: 0 0 calc(var(--s2) - var(--s3)); font: var(--h2-w) var(--t-display)/1.15 var(--f-head); letter-spacing: -.01em; } /* the open card's title style; --s2 under it */
-.cs4-sub { margin: 0; font: 600 var(--t-body)/1.3 var(--f-copy); } /* body, emphasised */
+.cs4-sub { margin: 0; font: 600 calc(var(--t-body) * 1.2)/1.3 var(--f-copy); } /* a step over the body (5 Dec, the type audit): at the body's own size a subheading read as one more bold phrase in the paragraphs, which bold several; now 16 at 1440, the phone a smaller step (below) */
+@media (max-width: 700px) { .cs4-sub { font-size: calc(var(--t-body) * 1.1); } }
 .cs4-sub.center { text-align: center; }
 .cs4-p { margin: 0; max-width: 66ch; font: var(--copy-w) var(--t-body)/1.5 var(--f-copy); } /* body, at a readable measure: ~520 px, about 80 characters a line (80ch ran to 100; 26 Oct) */
 .cs4-p b, .cs4-ul b, .cs4-ol b { font-weight: 600; }

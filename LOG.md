@@ -212,6 +212,7 @@ Route: `/lab/04-profile` (the nav sets `/:view`; the home screen and the project
 **Open:** the other views (what each tab shows); what opens on a card click; light mode or dark only; the logo at the nav's head (later, Nitish); the phone layout is a first pass (a column: icon row, picture, lines, name, stack, Off duty).
 
 **History**
+- p392 — Case-study subheadings a step over the body (5 Dec, the type audit): at the body's size and weight 600 they read as one more bold phrase in paragraphs that bold several; now body × 1.2 (16 at 1440), the phone body × 1.1.
 - p391 — Display headings 28 → 24 at 1440 (5 Dec, the type audit, Nitish chose "section/card headings to ~24px"): card titles, case-study section headings, the next project's name and the big numbers had out-sized the page heading (H2 26.9) over them; now clamp(16px, 1.87cqw, 24px), a step under H2 at every desktop width. Phone unchanged.
 - p390 — Body text 300 → 400 on the desktop (5 Dec, the type audit: light at 12–13.5px on dark read thin on laptops; the phone was already 400). Same size; the Controls default follows.
 - p389 — Phone: no more sideways drift (5 Dec, Nitish: on the projects page the cards "shift a little horizontally" as they scroll). The blurred background picture is fixed and 6% larger than the screen each way (for the blur's edges), so it hung 23px past both sides; it now sits in a screen-sized clip (.bgclip4: fixed, inset 0, overflow hidden). Same picture, same place; on the desktop the clip is display: contents, so nothing there changes.
