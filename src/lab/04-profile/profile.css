@@ -88,7 +88,7 @@
   /* the column's spare height goes to Off duty first (no empty band between the two sections on a laptop), up to its own
      proportion, a project card's 165 × 113 (5 Dec, Nitish: it "was not intentionally made to be looked in this proportion");
      past that (a tall screen) the rest opens between the sections, never less than the side margin */
-  .it04 .col4 { grid-template-rows: auto max-content minmax(var(--mx, 1.4cqw), 1fr) auto minmax(0, calc(.21 * var(--fw) * 113 / 165)); } /* the framed version (?frame=solid) the same, so the four-card stack fits its fixed height too */
+  .it04 .col4 { grid-template-rows: auto max-content var(--mx, 1.4cqw) auto minmax(0, 1fr); } /* 5 Dec, Nitish: "the gap matters to me" — the gap between the sections fixed at the side margin on every screen, Off duty the rest (no cap) */ /* the framed version (?frame=solid) the same, so the four-card stack fits its fixed height too */
   .it04 .col4 > .off4 { aspect-ratio: auto; height: auto; align-self: stretch; }
 }
 
