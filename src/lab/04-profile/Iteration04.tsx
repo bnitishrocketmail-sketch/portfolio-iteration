@@ -401,7 +401,10 @@ export default function Iteration04() {
 
   return (
     <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
-      <div className="bg4" aria-hidden="true" style={{ backgroundImage: `url(${picV === 'photo' ? desk : illustration})`, filter: picV === 'illo-bw' ? `blur(${glass ? 14 : 44}px) brightness(${glass && isDark ? .66 : isDark ? .45 : 1.02}) grayscale(1)` : undefined }} />
+      {/* the clip (5 Dec): on the phone the picture is fixed and 6% larger than the screen each way, for the blur's edges;
+          its overhang let the page drift sideways under a finger. The clip holds it to the screen there; on the desktop it
+          is no box at all */}
+      <div className="bgclip4" aria-hidden="true"><div className="bg4" style={{ backgroundImage: `url(${picV === 'photo' ? desk : illustration})`, filter: picV === 'illo-bw' ? `blur(${glass ? 14 : 44}px) brightness(${glass && isDark ? .66 : isDark ? .45 : 1.02}) grayscale(1)` : undefined }} /></div>
       <div className="frame4" ref={frameRef}>
         <span className="edge4" aria-hidden="true" /> {/* the edge light (profile.css, 23 Oct) */}
         {/* nav: the icons, the highlighter travels, the tiles centred on the bar's height (27 Oct, Nitish: they started from

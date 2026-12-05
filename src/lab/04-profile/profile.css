@@ -59,6 +59,7 @@
 }
 .it04.light .bg4 { filter: blur(44px) brightness(1.02); }
 
+.bgclip4 { display: contents; } /* no box on the desktop: .bg4 sits as it did; on the phone, the screen-sized clip (below) */
 .bg4 { position: absolute; inset: -10%; background-size: cover; background-position: center 30%; filter: blur(44px) brightness(.45); }
 /* the frame takes 01's device sizing (ref 1's 1000 × 590, at most 1320 wide, 24px + 10px clear of the viewport's edges, so
    there is air above and below) — Nitish, 13 Oct. Inside, ref 5's split: the nav at its 9.7% less a quarter, the right
@@ -778,7 +779,8 @@
   .it04 { --t-h1: var(--ph-t-h1); --t-h2: var(--ph-t-h2); --t-display: var(--ph-t-display); --t-title: var(--ph-t-title); --t-body: var(--ph-t-body); --t-meta: var(--ph-t-meta); --r: 20px; --gut: 16px; position: static; display: block; --sec: 40px; /* a section's room (24 Oct): see the home's rhythm below */ padding: var(--gut) var(--gut) calc(80px + var(--sec) * var(--ph-zoom, .85) + env(safe-area-inset-bottom)); /* the top the sides' gutter (was 12); the foot: the bar's 80px (16 off the bottom + 64) and a section's room, so the last box ends that far over the bar (was 12px over it) */ overflow: visible; background: var(--bg); }
   /* the gutter, 16px, as apps keep it; the body's own 16px went (base.css) — it had boxed the picture in and left a strip of
      the body's colour down each side, "one more container" (Nitish, 18 Oct) */
-  .bg4 { position: fixed; inset: -6%; filter: blur(34px) brightness(.5); }
+  .bgclip4 { display: block; position: fixed; inset: 0; overflow: hidden; } /* the picture's 6% overhang held to the screen (5 Dec, Nitish: the page "shifts a little horizontally" as the cards scroll) */
+  .bg4 { position: absolute; inset: -6%; filter: blur(34px) brightness(.5); }
   .it04.light .bg4 { filter: blur(34px) brightness(1.02); opacity: .3; }
   /* the desktop's container and nav versions do not reach the phone (24 Oct, Nitish: "the nav bar still weirdly aligned,
      a big shape in the middle of the screen"): the signature version's padding had made the bar a tall pill mid-screen,
