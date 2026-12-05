@@ -279,7 +279,7 @@
 .coin-card .cap { text-align: center; }
 .loader-card .fl4-in { align-items: center; gap: .4cqw; padding: .9cqw 1.1cqw; }
 .fl4 .lk { width: 5.4cqw; aspect-ratio: 72 / 34; } .fl4 .lk svg { display: block; }
-.loader-card .cap { white-space: nowrap; font-size: clamp(10px, .85cqw, 12px); }
+.loader-card .cap { white-space: nowrap; } /* the cards' one caption size (5 Dec, the type audit: this one had been a step smaller) */
 /* the micro-interactions card: a wide Lottie (1920 × 300) that paints its own background, so its corners are rounded —
    at half the standard radius; the name below it, left-aligned like the others' */
 .micro-card .fl4-in { gap: .8cqw; }
@@ -313,7 +313,7 @@
    of the picture's height (a control; 5 Nov — it was centred there, at 42%, and sat "a lot towards the middle"). "Monetisation motion"
    (5 Nov, Nitish: "something about monetization" — it was "Promotional motion", 4 Nov: the cards round his drawing are the functional
    animations — feedback, loaders, states; these are the ones that sell); "Close" while open */
-.sc4-tag { position: absolute; right: 0; top: var(--sc-tag-y); z-index: 6; display: inline-flex; align-items: center; padding: 14px 7px 14px 8px; border: 0; border-radius: calc(16px * var(--ios-k, 1)) 0 0 calc(16px * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: none; color: var(--social-ink); font: 600 clamp(11.5px, 1.15cqw, 13.5px) var(--body); line-height: 1.1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s; }
+.sc4-tag { position: absolute; right: 0; top: var(--sc-tag-y); z-index: 6; display: inline-flex; align-items: center; padding: 14px 7px 14px 8px; border: 0; border-radius: calc(16px * var(--ios-k, 1)) 0 0 calc(16px * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: none; color: var(--social-ink); font: 600 var(--t-title) var(--body); /* Title (5 Dec, the type audit) */ line-height: 1.1; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s; }
 .sc4-tag:active { color: color-mix(in srgb, var(--social-ink) 55%, transparent); } /* the press (23 Nov, Nitish: the phone's tap flash "is a rectangle, not exactly the shape"): iOS's own highlight paints the button's box, and this button has no ground — so no OS highlight; the word's ink dims for the press instead, as the nav's icons change ink */
 /* the swap (4 Nov, Nitish: "the resizing of that nudge… should be smoother… the word fading in and fading out should also
    be smooth… sliding from the left or towards the right… with fade"): both words sit in the tab, centred on it, each
@@ -527,7 +527,7 @@
 .nm4 b { font-weight: var(--name-w2); letter-spacing: .02em; }
 /* the title under the name, as decided (02 v29): the first word rolls Product → Interaction → Motion, "designer" stays */
 .role4 { display: block; margin-top: .5cqw; font: var(--role-w2) clamp(12px, 1.35cqw, 15.5px)/1.3 var(--f-copy); color: var(--role-ink2); white-space: nowrap; } /* "designer": its own colour and weight */
-.cv4 { margin-top: .9cqw; display: inline-flex; align-items: center; gap: 6px; padding: .55em 1em; border-radius: 999px; background: var(--cv-bg); color: var(--cv-ink); font: 600 clamp(11.5px, 1.15cqw, 13.5px) var(--body); text-decoration: none; transition: transform .2s; }
+.cv4 { margin-top: .9cqw; display: inline-flex; align-items: center; gap: 6px; padding: .55em 1em; border-radius: 999px; background: var(--cv-bg); color: var(--cv-ink); font: 600 var(--t-title) var(--body); /* Title, as the case study's Case study button (5 Dec, the type audit: 13.5 against its 14.5) */ text-decoration: none; transition: transform .2s; }
 .cv4:hover { transform: translateY(-1px); }
 /* the light / dark switch (ThemeSwitch04, 28 Oct): in the CV's row, on the text's left edge, its foot level with the CV's
    (the two share the row's cell; each sits at the foot). Sized in the CV's type, so it scales as the CV does.
@@ -895,7 +895,7 @@
      tab lying along the picture's bottom edge, centred, in its own pocket of the picture (usePhoneNotch draws it); the words
      upright, the tab's width running from one word's length to the other's, the words scrolling up and in from below as on
      the desktop's tab */
-  .sc4-tag { position: relative; grid-area: pic; align-self: end; justify-self: start; inset: auto; margin: 0 0 0 var(--sc-tag-px); translate: -50% 0; padding: 10px 20px 11px; z-index: 6; font-size: 12px; border-radius: calc(16px * var(--ios-k, 1)) calc(16px * var(--ios-k, 1)) 0 0; } /* the word's room (13 Nov, Nitish: "too cramped up in that cavity"): 20px to the pocket's curves at the sides, 10 above and 11 below */
+  .sc4-tag { position: relative; grid-area: pic; align-self: end; justify-self: start; inset: auto; margin: 0 0 0 var(--sc-tag-px); translate: -50% 0; padding: 10px 20px 11px; z-index: 6; font-size: var(--t-meta); /* Meta (5 Dec, the type audit: 12px under the phone scale was 10.2, under every label) */ border-radius: calc(16px * var(--ios-k, 1)) calc(16px * var(--ios-k, 1)) 0 0; } /* the word's room (13 Nov, Nitish: "too cramped up in that cavity"): 20px to the pocket's curves at the sides, 10 above and 11 below */
   .sc4-tag-in { width: var(--tag-w0, auto); height: var(--tag-h, auto); transition: width .55s cubic-bezier(.4, 0, .2, 1); }
   .sc4-tag[aria-expanded="true"] .sc4-tag-in { width: var(--tag-w1, auto); height: var(--tag-h, auto); }
   .sc4-tag .w { writing-mode: horizontal-tb; transform: translate(-50%, -50%); }
