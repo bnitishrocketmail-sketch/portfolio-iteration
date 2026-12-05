@@ -163,7 +163,7 @@
 .nt4-body { flex: none; display: flex; flex-direction: column; gap: .5em; padding: 0 1cqw; }
 .nt4-by { display: inline-flex; align-items: center; gap: .35em; font: 500 var(--t-meta)/1.3 var(--f-copy); opacity: .6; } .nt4-by svg { width: 1em; height: 1em; }
 .nt4-body h3 { margin: 0; min-height: 2.4em; /* room for two lines on every card, so the thumbnails match */ font: var(--h2-w) clamp(16px, 1.6cqw, 22px)/1.2 var(--f-head); letter-spacing: -.005em; }
-.nt4-body p { margin: 0; min-height: 2.9em; font: var(--copy-w) var(--t-body)/1.45 var(--f-copy); opacity: .72; }
+.nt4-body p { margin: 0; min-height: 2.9em; font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); opacity: .72; }
 @media (max-width: 1024px) { .nt4-grid { grid-template-columns: 1fr; gap: 12px; overflow: visible; padding: 0; } .nt4-card { gap: 12px; padding: 8px 8px 16px; } .nt4-body { padding: 0 8px; } .nt4-body h3 { font-size: var(--t-display); min-height: 0; } } /* the phone: an article's title at the display size, as a project card's (24 Oct); one card to a row, so no shared height to keep */
 
 /* ---- nav: the names along a bar, a travelling highlighter, the assistant below ---- */
@@ -367,7 +367,7 @@
 .sc4-flo .cap { display: block; font: 600 clamp(10.5px, .95cqw, 13px)/1.25 var(--f-copy); white-space: nowrap; } /* a long name breaks where its label says (the T20 page's, as the assistant's does) */
 .sc4-note { width: 264px; padding: 1.4cqw 1.6cqw 1.5cqw; border-radius: calc(calc(var(--r) * .8) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); color: var(--glass-ink);
   background: color-mix(in srgb, var(--glass-bg) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6); } /* the one-liner box's recipe (.name4), as a showcase card (4 Nov: "the text container will be like the one that we had on the home page initially"); its ground the campaign card's, the glass at 80% rather than the box's 20, and a tenth wider — 264px, where the 240px minimum had been its width (the 30% resolved against its own shrink-to-fit box, so never bit) (4 Nov, Nitish: "solid dark color, the same color that is the background of the campaign banners container… the width of it can be increased by 10%") */
-.sc4-note p { margin: 0; font: var(--copy-w) var(--t-body)/1.45 var(--f-copy); text-wrap: pretty; }
+.sc4-note p { margin: 0; font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); text-wrap: pretty; }
 .sc4-flo.note { left: var(--sc-note-x); top: var(--sc-note-y); display: var(--sc-note-v); }
 .sc4-flo.splash { left: var(--sc-splash-x); top: var(--sc-splash-y); display: var(--sc-splash-v); } .sc4-flo.t20 { left: var(--sc-t20-x); top: var(--sc-t20-y); display: var(--sc-t20-v); } .sc4-flo.avatars { left: var(--sc-avatars-x); top: var(--sc-avatars-y); display: var(--sc-avatars-v); } .sc4-flo.insta { left: var(--sc-insta-x); top: var(--sc-insta-y); display: var(--sc-insta-v); } .sc4-flo.view360 { left: var(--sc-view360-x); top: var(--sc-view360-y); display: var(--sc-view360-v); } .sc4-flo.sale1 { left: var(--sc-sale1-x); top: var(--sc-sale1-y); display: var(--sc-sale1-v); } /* the card and its two stages share these; the faint stage sits behind the card (4 Nov, Nitish: "let's keep them behind the container"), the window and the edge in it */
 .sc4-camp { position: relative; width: 100%; padding: calc(var(--sh) * (var(--gone) - 1 + var(--in)) + 1cqw) 1.3cqw 1.1cqw; border-radius: calc(calc(var(--r) * .7) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); color: var(--glass-ink);
@@ -515,7 +515,7 @@
 /* his photo in a disc in the space beside the name (Nitish, 13 Oct), as tall as the name and the title together */
 .me4 { grid-area: me; align-self: start; width: clamp(60px, 7cqw, 96px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; position: relative; background: var(--g2); box-shadow: 0 0 0 2px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .18), var(--shadow-el); } /* the ring 2px (from 1) and the page's soft shadow under the disc (4 Nov, Nitish: "there is no shadow of the ellipse… give it stroke… increase that a bit by 1 point") */
 .me4 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; transform: scale(2.2); transform-origin: 50% 60%; display: block; } /* the stand-in desk photo, zoomed to his face */
-.lede4 { color: var(--glass-ink); font: var(--copy-w) var(--t-body)/1.45 var(--f-copy); max-width: 36ch; } /* body */ .lede4-more { display: none; }
+.lede4 { color: var(--glass-ink); font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); max-width: 36ch; } /* body */ .lede4-more { display: none; }
 /* the name box: the reference's glass box at the bottom-right, the name in the marker lettering (ref 6) */
 .name4 { position: absolute; right: 1.8cqw; bottom: 7.2cqw; width: 36%; min-width: 230px; padding: 1.4cqw 1.6cqw 1.5cqw; border-radius: calc(calc(var(--r) * .8) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); z-index: 3; display: var(--name-box-v, flex); flex-direction: column; gap: .5cqw; /* lifted: four times its earlier clearance from the bottom (Nitish, 13 Oct) */
   background: color-mix(in srgb, var(--glass-bg) calc(var(--glass-a) * 100%), transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 18px 40px -18px rgba(0, 0, 0, .6); }
@@ -670,7 +670,7 @@
 .pp4 { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.6cqw; padding: .6cqw .2cqw 0; }
 .pp4-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 2cqw; padding: 0 .4cqw; }
 .pp4-right { display: flex; flex-direction: column; align-items: flex-start; gap: .8cqw; max-width: 34ch; }
-.pp4-note { margin: 0; font: var(--copy-w) var(--t-body)/1.45 var(--f-copy); color: var(--line-ink); } /* body */
+.pp4-note { margin: 0; font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); color: var(--line-ink); } /* body */
 .soon4 { flex: 1; min-height: 0; display: grid; place-items: center; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); border: 1px dashed color-mix(in srgb, var(--line-ink) 22%, transparent); font: 500 var(--t-meta)/1 var(--f-copy); letter-spacing: .06em; text-transform: uppercase; color: var(--line-ink); opacity: .5; } /* a tab not built yet */
 /* the row: every card the row's height; the half card at the end fades out under the mask there; the cards before the
    open one are clipped at the left edge (a fade there would dim the open card's own edge) (Nitish, 14 Oct). The clip box
@@ -725,7 +725,7 @@
 .pp4-card.open .pp4-arrow { pointer-events: auto; }
 .pp4-top { position: absolute; left: 2cqw; top: 1.8cqw; right: 34%; display: flex; flex-direction: column; gap: .7cqw; }
 .pp4-title { margin: 0; font: var(--h2-w) var(--t-display)/1.15 var(--f-head); letter-spacing: -.01em; color: var(--pcard-open-ink); } /* a display title, the name's face */
-.pp4-blurb { margin: 0; font: var(--copy-w) var(--t-body)/1.45 var(--f-copy); color: var(--pcard-open-ink); opacity: .82; max-width: 36ch; }
+.pp4-blurb { margin: 0; font: var(--copy-w) var(--t-body)/1.4 var(--f-copy); color: var(--pcard-open-ink); opacity: .82; max-width: 36ch; }
 .pp4-chips { position: relative; margin: 0; padding: 1cqw; list-style: none; display: flex; flex-wrap: wrap; gap: .6cqw; max-width: 100%; border-radius: calc(calc(var(--r) * .7) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round);
   background: color-mix(in srgb, var(--pcard-open-ink) 7%, transparent); border: 1px solid color-mix(in srgb, var(--pcard-open-ink) 10%, transparent); } /* a panel of the card's own ink, faint */
 .pp4-chips li { padding: .45em .9em; border-radius: 999px; background: color-mix(in srgb, var(--pcard-open-ink) 10%, transparent); font: 500 var(--t-meta)/1.2 var(--f-copy); color: var(--pcard-open-ink); } /* meta */
