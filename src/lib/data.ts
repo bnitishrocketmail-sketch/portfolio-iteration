@@ -16,7 +16,7 @@ export type Project = {
 /* the order is the stack's and the row's: Magic Scale in front, B behind it, Coin Rig at the back for now (Nitish, 22 Oct;
    the other company projects to come) */
 export const PROJECTS: Project[] = [
-  { id: 'magic-scale', title: 'Magic Scale', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'M', m1: '#5B8C85', m2: '#CFE0DC',
+  { id: 'magic-scale', title: 'Magic Scale', client: 'Lenskart', role: 'Product designer — interaction', year: '2025', letter: 'M', m1: '#5B8C85', m2: '#CFE0DC',
     blurb: 'A frame (glasses) size measuring tool — patent pending.', tags: ['App feature', 'UI/UX', 'Interaction & motion'],
     cover: { video: '/cases/magic-scale/cover.mp4', poster: '/cases/magic-scale/cover-poster.webp' } }, /* the hero clip with its grey ground carried 60 px further above and below (16:10), so the cards show it 10% smaller without bars (28 Oct, Nitish: "zoom it out a little… by 10%"); the case page keeps hero.mp4 */
   { id: 'lenskart-b', title: "B — Lenskart's AI assistant", client: 'Lenskart', role: 'Product designer — interaction', /* as its case study's Role (5 Dec, Nitish) */ year: '2026', letter: 'B', m1: '#7B7EE4', m2: '#DFB3F3', wide: true,
@@ -28,7 +28,7 @@ export const PROJECTS: Project[] = [
   { id: 'launches', title: 'Launches & campaigns', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'L', m1: '#0B2A15', m2: '#0A1230', wide: true,
     blurb: 'Landing pages, campaign visuals, a 3D product guide and GenAI characters for launches.', tags: ['Promotional', 'Visual communication', 'UI', 'Interaction & motion'],
     cover: { comp: 'launches' } }, /* the two phones of its hero, in small (22 Oct) */
-  { id: 'ar-try-on', title: 'Interactive experiences', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'I', m1: '#0E6B5C', m2: '#BFEDE2',
+  { id: 'ar-try-on', title: 'Interactive experiences', client: 'Lenskart', role: 'Product designer — interaction', year: '2025', letter: 'I', m1: '#0E6B5C', m2: '#BFEDE2',
     blurb: 'Interactive features for Lenskart, starting with the AR try-on: a contact-lens try-on with a slider, and frame removal.', tags: ['App feature', 'AR', 'UI/UX', 'Interaction & motion'], /* the year to confirm */
     /* its thumbnail (28 Oct, Nitish: "the animation that we are using for contact lens try on with the slider… we can use that in our thumbnail"): the try-on's recording — the slider and its nudge, zoom, the praise, the colours — in a phone */
     cover: { video: '/cases/ar-try-on/lens-tour.mp4', poster: '/cases/ar-try-on/lens-tour-poster.webp', phone: true } },

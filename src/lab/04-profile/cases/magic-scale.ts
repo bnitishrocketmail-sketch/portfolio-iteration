@@ -12,7 +12,7 @@ const magicScale: Case = {
   sub: 'A frame (glasses) size measuring tool — patent pending.',
   chips: ['App feature', 'UI/UX', 'Interaction & motion'],
   facts: [
-    { k: 'Role', v: 'Product designer — motion' },
+    { k: 'Role', v: 'Product designer — interaction' }, /* (5 Dec, Nitish) */
     { k: 'Project type', v: 'Feature design' },
     { k: 'Team', v: 'Product design' },
     { k: 'Focus', v: 'UI/UX design collaboration, interaction & motion design ownership' },

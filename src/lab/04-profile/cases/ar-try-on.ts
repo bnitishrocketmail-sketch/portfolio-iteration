@@ -27,7 +27,7 @@ export const arTryOn: Case = {
   sub: 'Interactive features for Lenskart, starting with the AR try-on: a contact-lens try-on with a slider, and frame removal for people already wearing glasses.', /* the other descriptions' voice, not first person (5 Dec, the type audit) */
   chips: ['App feature', 'AR', 'UI/UX', 'Interaction & motion'],
   facts: [
-    { k: 'Role', v: 'Product designer — motion' },
+    { k: 'Role', v: 'Product designer — interaction' }, /* (5 Dec, Nitish) */
     { k: 'Project type', v: 'Feature design' },
     { k: 'Team', v: 'Product design' },
     { k: 'Focus', v: 'UI/UX design collaboration, interaction & motion design ownership' },
