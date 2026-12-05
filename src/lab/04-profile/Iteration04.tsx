@@ -357,8 +357,9 @@ export default function Iteration04() {
   const glass = tweaks['--frame-v'] === 'glass'; /* the main container as glass (a control, 22 Oct) */
   /* the open version (5 Dec): no main container — a control (Main container → Version), or ?frame=open in the address,
      remembered for the tab so it holds as the pages change */
-  const [openUrl] = useState(() => { try { const q = new URLSearchParams(location.search).get('frame'); if (q) sessionStorage.setItem('it04-frame', q); return (q ?? sessionStorage.getItem('it04-frame')) === 'open'; } catch { return false; } });
-  const open = tweaks['--frame-v'] === 'open' || openUrl;
+  /* the open version is the default (5 Dec, Nitish: "make it default on the older link because that link is shared everywhere"); ?frame=solid shows the framed one for the visit (?frame=open back), then the Controls choice, then open */
+  const [frameUrl] = useState<string | null>(() => { try { const q = new URLSearchParams(location.search).get('frame'); if (q) sessionStorage.setItem('it04-frame', q); return q ?? sessionStorage.getItem('it04-frame'); } catch { return null; } });
+  const open = (frameUrl ?? tweaks['--frame-v'] ?? 'open') === 'open';
   const edge = tweaks['--edge-light'] ?? 'rim'; /* the container's edge light, iOS's rim or off (a control, 23 Oct) */
   const introCard = (tweaks['--intro-v'] ?? 'open') === 'card'; /* open by default (28 Oct, his desktop settings) */ /* the name area as a light card in the cut-out (a control, 27 Oct) */
   const plateDark = tweaks['--plate'] === 'dark'; /* the plate in the selection's dark, what is on it inverted (a control, 27 Oct) */
