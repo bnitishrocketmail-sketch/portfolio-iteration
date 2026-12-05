@@ -17,19 +17,19 @@ export type Project = {
    the other company projects to come) */
 export const PROJECTS: Project[] = [
   { id: 'magic-scale', title: 'Magic Scale', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'M', m1: '#5B8C85', m2: '#CFE0DC',
-    blurb: 'A frame (glasses) size measuring tool — patent pending.', tags: ['App feature', 'UX/UI', 'Interaction/Motion'],
+    blurb: 'A frame (glasses) size measuring tool — patent pending.', tags: ['App feature', 'UI/UX', 'Interaction & motion'],
     cover: { video: '/cases/magic-scale/cover.mp4', poster: '/cases/magic-scale/cover-poster.webp' } }, /* the hero clip with its grey ground carried 60 px further above and below (16:10), so the cards show it 10% smaller without bars (28 Oct, Nitish: "zoom it out a little… by 10%"); the case page keeps hero.mp4 */
   { id: 'lenskart-b', title: "B — Lenskart's AI assistant", client: 'Lenskart', role: 'Motion & interaction', year: '2026', letter: 'B', m1: '#7B7EE4', m2: '#DFB3F3', wide: true,
-    blurb: 'State Lotties for an AI-assisted eyeglass-buying journey, with the transitions recorded end to end.', tags: ['Lottie', 'State machine', 'Product'],
+    blurb: 'An AI copilot for smarter eyewear decisions and an assisted flow.', tags: ['App feature', 'AI', 'UI/UX', 'Interaction & motion'], /* as its case study says it (5 Dec, the type audit: the card had its own blurb and tags) */
     cover: { lottie: 'https://lottie.host/9e427624-628c-46d0-a92d-fc7ca43e2836/VMVaaAYm3M.lottie', still: 300, bg: '#fff' } }, /* B's states back to back (LOTTIES.b), on white, held listening (Nitish, 22 Oct) */
   { id: 'fintech-motion', title: 'Loan & payment journeys', client: 'MobiKwik', role: 'Product designer', year: '2025', letter: 'M', m1: '#2F55E6', m2: '#7A4DF0', wide: true,
-    blurb: 'Adaptive loan-journey notifications: contextual motion for every stage of a loan.', tags: ['App feature', 'UX/UI', 'Interaction/Motion'],
+    blurb: 'Adaptive loan-journey notifications: contextual motion for every stage of a loan.', tags: ['App feature', 'UI/UX', 'Interaction & motion'],
     cover: { comp: 'fintech' } }, /* the two phones of its hero, in small (22 Oct) */
   { id: 'launches', title: 'Launches & campaigns', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'L', m1: '#0B2A15', m2: '#0A1230', wide: true,
-    blurb: 'Landing pages, campaign visuals, a 3D product guide and GenAI characters for launches.', tags: ['Promotional', 'Visual communication', 'UI', 'Interaction/Motion'],
+    blurb: 'Landing pages, campaign visuals, a 3D product guide and GenAI characters for launches.', tags: ['Promotional', 'Visual communication', 'UI', 'Interaction & motion'],
     cover: { comp: 'launches' } }, /* the two phones of its hero, in small (22 Oct) */
   { id: 'ar-try-on', title: 'Interactive experiences', client: 'Lenskart', role: 'Product designer — motion', year: '2025', letter: 'I', m1: '#0E6B5C', m2: '#BFEDE2',
-    blurb: 'Interactions I worked on and built — starting with the AR try-on: a contact-lens try-on with a slider, and frame removal.', tags: ['App feature', 'AR', 'Interaction/Motion'], /* the year to confirm */
+    blurb: 'Interactive features for Lenskart, starting with the AR try-on: a contact-lens try-on with a slider, and frame removal.', tags: ['App feature', 'AR', 'UI/UX', 'Interaction & motion'], /* the year to confirm */
     /* its thumbnail (28 Oct, Nitish: "the animation that we are using for contact lens try on with the slider… we can use that in our thumbnail"): the try-on's recording — the slider and its nudge, zoom, the praise, the colours — in a phone */
     cover: { video: '/cases/ar-try-on/lens-tour.mp4', poster: '/cases/ar-try-on/lens-tour-poster.webp', phone: true } },
   { id: 'coin-rig', title: 'Coin Rig', client: 'Lottie Creator plugin', role: 'Design & build', year: '2026', letter: 'C', m1: '#F5BD56', m2: '#C94A3A', /* the plugin named where the client was (23 Oct: "mention it is a Lottie Creator plugin") */
@@ -40,7 +40,7 @@ export const PROJECTS: Project[] = [
     featuresTitle: 'A Lottie Creator plugin',
     features: ['A live preview drawn with the projection the build uses', 'Any viewing angle: front, isometric, below', 'Spin or tumble, from any start to any end', 'Timing: once or ping-pong, duration and easing', 'Builds native, editable Creator layers; nothing is baked'] },
   { id: 'ridequest', title: 'RideQuest', client: 'Concept', role: 'Interaction & prototype', year: '2026', letter: 'R', m1: '#2E5E8E', m2: '#9A82D6',
-    blurb: 'A gamified in-ride experience for a rideshare app, prototyped as a playable concept.', tags: ['Concept', 'Prototype'],
+    blurb: 'A gamified in-ride experience for a rideshare app, prototyped as a playable concept.', tags: ['Concept', 'Prototype', 'Gamification'],
     cover: { video: '/cases/ridequest/thumb.mp4', poster: '/cases/ridequest/thumb-poster.webp', side: true, bg: '#fff' }, /* his screen recording of the prototype, cropped to the phone on white at its true proportion (the recording's pixels are not square: 27:32) (23 Oct) */
     /* its five parts, as he set them out for the case study (Aug) */
     featuresTitle: 'Gamified Uber ride experience', /* his heading for the list (23 Oct) */
@@ -49,7 +49,7 @@ export const PROJECTS: Project[] = [
      happens to be of Swiggy… add Swiggy somewhere, but it shouldn't be starting with Swiggy"); its letter N, for the nav
      (M is the Motion system's, the card beside it in the Lab) */
   { id: 'swiggy-nav', title: 'Multi-store bottom nav', client: 'Swiggy', role: 'Interaction design', year: '2026', letter: 'N', m1: '#4A4C56', m2: '#F5BD56',
-    blurb: 'The interaction hygiene of a bottom nav that changes with every store, fixed through motion, for Swiggy’s super app.', tags: ['Interaction', 'Navigation'],
+    blurb: 'The interaction hygiene of a bottom nav that changes with every store, fixed through motion, for Swiggy’s super app.', tags: ['Interaction', 'Navigation', 'Motion system'],
     /* his recording of the case study's A1 card shuffle prototype, cropped to the phone on its frame's ground (23 Oct) */
     cover: { video: '/cases/swiggy-nav/nav.mp4', poster: '/cases/swiggy-nav/nav-poster.webp', side: true, bg: '#f3f5f9', size: .69 }, /* a quarter smaller (28 Oct, Nitish: "make the phone 1.5x smaller… it's too big") */
     /* the case study's heading and its pieces: the hygiene base and the four explorations (A1, A2, B1, B2) */

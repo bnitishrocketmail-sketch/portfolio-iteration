@@ -9,8 +9,8 @@ const A = '/cases/magic-scale'; /* public/cases/magic-scale — his page's media
 const magicScale: Case = {
   id: 'magic-scale',
   title: 'Magic Scale',
-  sub: 'A frame (glasses) size measuring tool — patent pending',
-  chips: ['App feature', 'UX/UI', 'Interaction/Motion'],
+  sub: 'A frame (glasses) size measuring tool — patent pending.',
+  chips: ['App feature', 'UI/UX', 'Interaction & motion'],
   facts: [
     { k: 'Role', v: 'Product designer — motion' },
     { k: 'Project type', v: 'Feature design' },

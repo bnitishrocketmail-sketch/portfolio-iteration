@@ -15,9 +15,9 @@ const help = phone('help-lens.webp', 'The help menu over the lens package', { la
 
 export const lenskartB: Case = {
   id: 'lenskart-b',
-  title: 'Lenskart Copilot',
+  title: "B — Lenskart's AI assistant", /* the card's name here too (5 Dec, Nitish: one name for the project; the page still tells Copilot's story into B) */
   sub: 'An AI copilot for smarter eyewear decisions and an assisted flow.', /* one line, so the bar keeps the height Magic Scale's has (22 Oct) */
-  chips: ['App feature', 'AI', 'UX/UI', 'Interaction/Motion'],
+  chips: ['App feature', 'AI', 'UI/UX', 'Interaction & motion'],
   facts: [
     { k: 'Role', v: 'Product designer — motion' },
     { k: 'Project type', v: 'Feature design' },

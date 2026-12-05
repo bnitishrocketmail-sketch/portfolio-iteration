@@ -24,8 +24,8 @@ const LENS_HANDLE: [number, number][] = [[1.7, 0.87], [1.73, 0.87], [1.77, 0.854
 export const arTryOn: Case = {
   id: 'ar-try-on',
   title: 'Interactive experiences', /* (26 Oct, Nitish: a name for the interactions he worked on and built, so more can join the AR try-on here; was Revolutionising AR try-on) */
-  sub: 'Interactions I worked on and built at Lenskart — starting with the AR try-on: a contact-lens try-on with a slider, and frame removal for people already wearing glasses.',
-  chips: ['App feature', 'AR', 'UX/UI', 'Interaction/Motion'],
+  sub: 'Interactive features for Lenskart, starting with the AR try-on: a contact-lens try-on with a slider, and frame removal for people already wearing glasses.', /* the other descriptions' voice, not first person (5 Dec, the type audit) */
+  chips: ['App feature', 'AR', 'UI/UX', 'Interaction & motion'],
   facts: [
     { k: 'Role', v: 'Product designer — motion' },
     { k: 'Project type', v: 'Feature design' },

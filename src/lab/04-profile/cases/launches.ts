@@ -17,9 +17,9 @@ const clip = (name: string, label: string, more: Partial<Media> = {}): Media => 
 
 export const launches: Case = {
   id: 'launches',
-  title: 'Visual design for launches & campaigns',
+  title: 'Launches & campaigns', /* the card's name here too (5 Dec, Nitish) */
   sub: 'Landing pages, campaign visuals, a 3D product guide and GenAI characters for Lenskart’s launches.',
-  chips: ['Promotional', 'Visual communication', 'UI', 'Interaction/Motion'],
+  chips: ['Promotional', 'Visual communication', 'UI', 'Interaction & motion'],
   facts: [
     { k: 'Role', v: 'Product designer — motion' },
     { k: 'Project type', v: 'Feature design' },
