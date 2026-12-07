@@ -43,6 +43,14 @@
     box-shadow: var(--phone-shadow);
   }
   .phone.flat { border-radius: 0; box-shadow: none; }
+  /* the status bar (7 Dec, Nitish: "the network, Wi-Fi, battery and time … clipped by the phone outlines"): the one in
+     the screenshot sat in the corners' curve, so it is covered and drawn again inside the screen's safe area — its row
+     a little lower and in from each side by about 60% of the corner's radius (the embed hands the radius in) */
+  .phone { --R: 28px; }
+  .sbar { position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 25; /* under the device edge (z 30), over the screens */ background: #F8F8F8; display: flex; align-items: center; justify-content: space-between;
+    padding: 4px calc(max(16px, var(--R) * .62)) 0; font: 600 13px/1 "DM Sans", system-ui, sans-serif; color: #1A1A1A; letter-spacing: .01em; pointer-events: none; }
+  .sbar .ic { display: flex; align-items: center; gap: 5px; }
+  .sbar svg { display: block; height: 12px; width: auto; }
   .greet-text {
     position: absolute; left: 60px; top: 515px; width: 240px; height: 60px;
     background: url("greet.webp") 0 0 / 240px 60px no-repeat;
@@ -167,18 +175,20 @@
      for the buttons and keys, the page's inner radius on the editor and the status), the rig's colours kept; the
      script and the status keep their monospace ("we will not touch the font of these"). Nothing scrolls inside. */
   .embed body { background: transparent; padding: 0; font-family: 'Outfit', system-ui, sans-serif; }
-  .embed .stage { display: grid; grid-template-columns: minmax(0, 1fr) var(--phw, 156px) minmax(0, 1fr); grid-template-areas: "c1 c2 c3"; gap: 32px 40px; align-items: stretch; justify-content: stretch; min-height: 100vh; } /* fills the frame, which the page sizes to its panel (the framework's height) */
+  .embed body { min-height: 100vh; display: grid; align-content: center; } /* the rig centred in the frame the page sizes to its panel (the framework's height) */
+  .embed .stage { display: grid; grid-template-columns: minmax(0, 1fr) var(--phw, 156px) minmax(0, 1fr); grid-template-areas: "c1 c2 c3"; gap: 32px 40px; align-items: stretch; justify-content: stretch; } /* 7 Dec: the three columns share one top line — each heading on it, the phone and the first buttons and the script under it — and the script ends where the controls under the phone end */
   .embed .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-  .embed .c1 { grid-area: c1; } .embed .c2 { grid-area: c2; justify-content: center; } .embed .c3 { grid-area: c3; }
+  .embed .c1 { grid-area: c1; } .embed .c2 { grid-area: c2; justify-content: flex-start; padding-top: calc(13.2px + 10px); gap: 20px; } .embed .c3 { grid-area: c3; } /* the phone's top on the first row of buttons: past a heading (11px × 1.2) and its gap */
+  .embed .c2 .g-play { align-items: center; } .embed .c2 .g-play .row { justify-content: center; } /* under the phone, centred on it */
   .embed .panel, .embed .g-scale, .embed .g-opts { display: none; }
   .embed .phone-wrap { width: var(--phw, 156px); height: calc(var(--phw, 156px) * 800 / 360); }
-  .embed .phone { zoom: var(--pz, .4333); border-radius: calc(var(--pr, 28px) / var(--pz, .4333)); corner-shape: var(--pshape, round); box-shadow: 0 calc(10px / var(--pz, .4333)) calc(26px / var(--pz, .4333)) calc(-14px / var(--pz, .4333)) rgba(0, 0, 0, .35); }
+  .embed .phone { --R: calc(var(--pr, 28px) / var(--pz, .4333)); zoom: var(--pz, .4333); border-radius: calc(var(--pr, 28px) / var(--pz, .4333)); corner-shape: var(--pshape, round); box-shadow: 0 calc(10px / var(--pz, .4333)) calc(26px / var(--pz, .4333)) calc(-14px / var(--pz, .4333)) rgba(0, 0, 0, .35); }
   .embed .phone::after { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 calc(3px / var(--pz, .4333)) color-mix(in srgb, var(--pink, #121212) 72%, transparent); pointer-events: none; z-index: 30; } /* the study's device edge: 3px on screen */
   .embed .group { gap: 10px; }
   .embed .group h2 { font: 500 11px/1.2 'Outfit', system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink-2); margin: 0; } /* the page's Meta, sentence case */
   .embed button { font: 500 11px/1.2 'Outfit', system-ui, sans-serif; padding: .45em .9em; border-radius: 999px; gap: 6px; } /* the page's label: its Meta (11px, 500) and its chip's padding, in its pill (25 Oct, Nitish: "the label variant … so they take less space") */
   .embed button kbd { font: 500 9px/1 'Outfit', system-ui, sans-serif; border-radius: 999px; padding: 1px 5px; }
-  .embed .scenario { flex: 1; } .embed .scenario textarea { flex: 1; min-height: 200px; height: auto; border-radius: var(--pri, 20px); padding: 12px 14px; }
+  .embed .scenario { flex: 1; } .embed .scenario textarea { flex: 1; min-height: 200px; height: auto; border-radius: var(--pri, 20px); padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; overflow-y: auto; resize: none; line-height: 1.3; } /* 7 Dec (Nitish: the text box "is not responsive as per the frame"): a long line wraps at the box's width at every size — the script reads one beat per typed line, so the wrap is only how it shows; the box fills its column and the phone's height, so it doesn't take a drag handle */
   .embed .status { border-radius: var(--pri, 20px); padding: 12px 14px; }
   .embed .scenario .hint { display: none; } /* 29 Oct (Nitish): the script's grammar line goes */
   .embed .scenario textarea, .embed .status, .embed .hint code { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
@@ -198,6 +208,7 @@
 <div class="stage">
   <div class="phone-wrap">
     <div class="phone" id="phone">
+      <div class="sbar" aria-hidden="true"><span>9:30</span><span class="ic"><svg viewBox="0 0 16 12"><path d="M8 11.5 .6 3.4a10.6 10.6 0 0 1 14.8 0Z" fill="#1A1A1A" opacity=".25"/></svg><svg viewBox="0 0 12 12"><path d="M11.5 .5v11H.5Z" fill="#1A1A1A"/></svg><svg viewBox="0 0 7 12"><rect x="2" y="0" width="3" height="1.4" rx=".4" fill="#1A1A1A" opacity=".45"/><rect x=".5" y="1.2" width="6" height="10.3" rx="1.2" fill="#1A1A1A" opacity=".3"/><rect x=".5" y="6" width="6" height="5.5" rx="1" fill="#1A1A1A"/></svg></span></div>
       <div class="greet-text"></div>
       <div class="state-label" id="label"></div>
       <div class="caption hide" id="caption"></div>
@@ -256,17 +267,24 @@
         <button id="scn-play" class="accent">Play <kbd>P</kbd></button>
         <button id="scn-stop">Stop / reset <kbd>Esc</kbd></button>
       </div>
-      <textarea id="script" spellcheck="false">connecting 1400
+      <textarea id="script" spellcheck="false"># connecting: B searches (loop)
+# connected: B flips in, cut
+connecting 1400
 connected
 wait 900
+# user: Listening, rings expand
 user: Show me black full-rim frames under three thousand rupees
+# think: ring blends in, 750 ms
 think 2000
+# b: Talking, 200 ms dissolve
 b: Sure! Here are black full-rim frames that fit your face — all under ₹3,000.
+# sheet: slides up, B to the foot
 sheet products
 wait 1600
 user: Open the first one
 think 2000
 b: Here's the John Jacobs Rhapsody — ₹2,500 after 37% off, with free anti-glare lenses.
+# next sheet: pushes in, 420 ms
 sheet card
 wait 1600
 user: Add it to my cart
@@ -408,7 +426,8 @@ if (q.has('embed')) { document.documentElement.classList.add('embed');
     const play = document.createElement('div'); play.className = 'group g-play'; const ph = document.createElement('h2'); ph.textContent = 'Scripted conversation'; play.append(ph, scenario.querySelector('.row'));
     scenario.querySelector('h2').textContent = 'Script';
     const col = (cls, ...els) => { const d = document.createElement('div'); d.className = 'col ' + cls; els.forEach(e => e && d.appendChild(e)); st.appendChild(d); return d; };
-    col('c1', state, sheet, play); col('c2', pw); col('c3', scenario);
+    const c1 = col('c1', state, sheet), c2 = col('c2', pw, play); col('c3', scenario);
+    const narrow = matchMedia('(max-width: 620px)'), placePlay = () => (narrow.matches ? c1 : c2).appendChild(play); placePlay(); narrow.addEventListener('change', placePlay); /* a narrow frame (the phone) keeps every button on the one side of the phone, as on 29 Oct */ /* 7 Dec (Nitish: "play, stop, reset … should be near the prototype … probably below it"): the conversation's controls under the phone */
     const tell = () => { st.style.minHeight = '0px'; const n = st.getBoundingClientRect().height; st.style.minHeight = ''; parent.postMessage({ rigHeight: Math.ceil(n) + 4 }, location.origin); }; /* its own height, not the frame's it fills */ new ResizeObserver(tell).observe(st); addEventListener('resize', tell); tell(); }); if (q.get('theme') === 'dark' || q.get('theme') === 'light') document.documentElement.dataset.theme = q.get('theme'); if (q.get('theme') === 'light') document.documentElement.dataset.theme = 'light'; }
 addEventListener('message', e => { const f = e.data && e.data.phone; if (f && typeof f.w === 'number' && f.w > 60 && f.w < 600) { const k = 1.25, w = f.w * k, r = document.documentElement.style;
   /* the page's zoom round the frame (its phone layout draws at .85): Chromium carries it into the frame, Safari does not
@@ -982,7 +1001,7 @@ addEventListener('message', e => { const t = e.data && e.data.tokens; if (!t || 
       to.animate([{ transform: 'translateX(100%)', opacity: 1 }, { transform: 'translateX(0)', opacity: 1 }], PUSH);
       const back = from.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-30%)', opacity: 0 }], PUSH);
       back.onfinish = () => { from.classList.remove('on'); from.style.zIndex = ''; };
-      titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }).onfinish = () => { titleEl.textContent = SHEET_TITLES[which]; titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); };
+      const tOut = titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' }); tOut.onfinish = () => { titleEl.textContent = SHEET_TITLES[which]; titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); tOut.cancel(); }; /* 7 Dec: the fade-out's held 0 is let go once the fade-in starts — it had kept the new screen's title hidden */
       paneShown = which;
     }
     document.querySelectorAll('[data-sheet]').forEach(b => b.classList.toggle('on', b.dataset.sheet === which && which !== 'none'));
