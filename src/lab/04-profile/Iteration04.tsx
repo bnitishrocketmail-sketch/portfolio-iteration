@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { HOME04, LAB04, LINKS, NAV04 as NAV, type ViewName } from '../../lib/data';
+import { CLAUDE, FIGMA, LOTTIE, RIVE } from './toolmarks';
 import { useTheme } from '../../lib/theme';
 import Island from '../../components/island/Island';
 import { PhotoStack } from '../../components/tiles/Tiles';
@@ -63,13 +64,17 @@ const PILL = { x: 165 * .036, w: 165 * .097, h: 113 * .252 };
    fraction of the card's width); on the front card at the card's middle, on the ones behind at the middle of the strip
    they show under their name — from the name's foot (measured: the name's lines are fixed sizes, so where it ends moves
    with the frame) to where the next card begins (OFFSET of the height) */
-const holeMask = (back: boolean, nx = .036, nb = .24) => { const r = PILL.w / 2, cy = 113 * (back ? (nb + OFFSET) / 2 : .5), top = cy - PILL.h / 2 + r, x = 165 * nx; const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 113'><path fill-rule='evenodd' d='M0 0H165V113H0Z M${x.toFixed(2)} ${top.toFixed(2)} a${r} ${r} 0 0 1 ${PILL.w} 0 v${(PILL.h - 2 * r).toFixed(2)} a${r} ${r} 0 0 1 -${PILL.w} 0 z'/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
+const holeMask = (back: boolean, nx = .036, nb = .24, off = OFFSET) => { const r = PILL.w / 2, cy = 113 * (back ? (nb + off) / 2 : .5), top = cy - PILL.h / 2 + r, x = 165 * nx; const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 113'><path fill-rule='evenodd' d='M0 0H165V113H0Z M${x.toFixed(2)} ${top.toFixed(2)} a${r} ${r} 0 0 1 ${PILL.w} 0 v${(PILL.h - 2 * r).toFixed(2)} a${r} ${r} 0 0 1 -${PILL.w} 0 z'/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
 /* the hover (Nitish, 22 Oct), by a card's place: the front one stays put and only comes alive — its clip plays and turns from
    black and white to colour; the middle one rises by half of what the front card hides of it; the back one cannot rise, so
    the middle one sinks instead, by 40% of what it shows, and more of the back card is seen */
-const RISE = -(1 - OFFSET) * .5 * 100, SINK = OFFSET * .4 * 100;
 function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
   const [hov, setHov] = useState<number | null>(null);
+  /* how far each card peeks, read off the deck (7 Dec): the stack's own shape gives OFFSET as before; in the test version
+     (?test=on) the stack is as tall as the column leaves it, and the cards close up or spread to fill it. The rise is
+     capped so a tightly stacked card does not climb over the name behind it more than it must */
+  const [off, setOff] = useState(OFFSET);
+  const RISE = -Math.min((1 - off) * .5, off * .6) * 100, SINK = off * .4 * 100;
   const reduce = useReducedMotion();
   /* the phone (24 Oct, Nitish: "the three projects in a grid with a little horizontal scroll, as apps do"): the deck
      becomes a row that scrolls sideways, a card and a quarter in view, snapping card by card; the card in view comes
@@ -92,6 +97,7 @@ function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
       const cards = d.querySelectorAll<HTMLElement>('.pcard4');
       cards.forEach(c => { const n = c.querySelector<HTMLElement>('.pc-name'); if (n) c.style.setProperty('--name-b', `${n.offsetTop + n.offsetHeight}px`); });
       const c = cards[0], n = c?.querySelector<HTMLElement>('.pc-name'); if (c && n && c.offsetWidth) setNm({ x: n.offsetLeft / c.offsetWidth, b: (n.offsetTop + n.offsetHeight) / c.offsetHeight });
+      if (c && c.offsetHeight && d.offsetHeight > c.offsetHeight && !d.classList.contains('rail')) { const o = (d.offsetHeight / c.offsetHeight - 1) / (SHOWN - 1); setOff(Math.abs(o - OFFSET) < .004 ? OFFSET : Math.max(.2, Math.min(.7, o))); }
     };
     set(); const ro = new ResizeObserver(set); ro.observe(d); return () => ro.disconnect();
   }, []);
@@ -102,10 +108,10 @@ function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
           const r = k; /* 0 = front (bottom), 2 = back (top): the list's first is the front card, as it is the row's first (22 Oct) */
           const y = rail ? '0%' : hov === r && r > 0 && r < SHOWN - 1 ? `${RISE}%` : hov === SHOWN - 1 && r === SHOWN - 2 ? `${SINK}%` : '0%'; /* a middle card rises when hovered; the back one cannot, so the card in front of it sinks */
           return (
-            <motion.button key={p.id} type="button" className={`pcard4${r ? ' back' : ''}${hov === r ? ' hov' : ''}${p.cover && 'bg' in p.cover ? ' lit' : ''}`} style={rail ? undefined : { bottom: `calc(${r * OFFSET} * ${100 / (1 + (SHOWN - 1) * OFFSET)}%)`, zIndex: 10 - r }}
+            <motion.button key={p.id} type="button" className={`pcard4${r ? ' back' : ''}${hov === r ? ' hov' : ''}${p.cover && 'bg' in p.cover ? ' lit' : ''}`} style={rail ? undefined : { bottom: `calc(${r * off} * ${100 / (1 + (SHOWN - 1) * off)}%)`, zIndex: 10 - r }}
               animate={{ y }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
               onPointerEnter={e => { if (e.pointerType !== 'touch' && !rail) setHov(r); }} onClick={() => onOpen(p.id)}>
-              <span className="pc-face" style={{ background: `var(--card-${r === 0 ? 'front' : r === SHOWN - 1 ? 'back' : 'mid'})`, ...(HOLE && !rail ? { WebkitMaskImage: holeMask(r > 0, nm.x, nm.b), maskImage: holeMask(r > 0, nm.x, nm.b) } : {}) /* no hole on the phone (24 Oct, Nitish) */ }} aria-hidden="true">
+              <span className="pc-face" style={{ background: `var(--card-${r === 0 ? 'front' : r === SHOWN - 1 ? 'back' : 'mid'})`, ...(HOLE && !rail && !(r > 0 && (off - nm.b) * 113 < PILL.h + 4) /* a back card's strip too short for the pill (a tight stack): no hole there */ ? { WebkitMaskImage: holeMask(r > 0, nm.x, nm.b, off), maskImage: holeMask(r > 0, nm.x, nm.b, off) } : {}) /* no hole on the phone (24 Oct, Nitish) */ }} aria-hidden="true">
                 {p.cover && ('video' in p.cover ? (p.cover.phone ? <span className="pc-ph"><Cover src={p.cover.video} poster={p.cover.poster} on={hov === r} /></span> /* a screen recording (the try-on's, 27 Nov): whole in a phone at the card's right on the card's own ground, as its Projects card shows it */ : <Cover src={p.cover.video} poster={p.cover.poster} on={hov === r} />) : 'lottie' in p.cover ? <span className="pc-video pc-lot" style={{ background: p.cover.bg }}><Lottie className="pc-lot-in" src={p.cover.lottie} still={p.cover.still} playing={hov === r} /></span> : <span className="pc-video pc-comp">{p.cover.comp === 'fintech' ? <Fintech3D mini on={hov === r} /> : <Launches3D mini on={hov === r} />}</span>)}
               </span>
               {!HOLE && !rail && <i className="tab4" aria-hidden="true" />}
@@ -114,6 +120,25 @@ function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+/* on test (7 Dec, Nitish): two square tiles side by side under the project stack, no heading. Left, on the system's
+   light ground, the tool stack — Claude, Lottie, Rive, Figma, their marks in their own colours (toolmarks.ts; its open
+   state with the other tools comes later). Right, on the dark ground, the companies in his order — MobiKwik, Lenskart,
+   Blinkit, Milkbasket: their names in the page's type until he supplies the logo files (not drawn here) */
+function HomeTiles() {
+  return (
+    <div className="tiles4">
+      <div className="tile4 kit4" role="img" aria-label="Tools: Claude, Lottie, Rive, Figma">
+        <span><svg viewBox="0 0 24 24"><path d={CLAUDE.path} fill={CLAUDE.hex} /></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d={LOTTIE.path} fill={LOTTIE.hex} /></svg></span>
+        <span><svg viewBox="0 0 24 24"><path d={RIVE.path} fill="currentColor" /></svg></span>
+        <span><svg viewBox={`0 0 ${FIGMA.w} ${FIGMA.h}`} dangerouslySetInnerHTML={{ __html: FIGMA.body }} /></span>
+      </div>
+      <ul className="tile4 firms4" aria-label="Companies">
+        {['MobiKwik', 'Lenskart', 'Blinkit', 'Milkbasket'].map(n => <li key={n}>{n}</li>)}
+      </ul>
     </div>
   );
 }
@@ -360,6 +385,8 @@ export default function Iteration04() {
   /* the open version is the default (5 Dec, Nitish: "make it default on the older link because that link is shared everywhere"); ?frame=solid shows the framed one for the visit (?frame=open back), then the Controls choice, then open */
   const [frameUrl] = useState<string | null>(() => { try { const q = new URLSearchParams(location.search).get('frame'); if (q) sessionStorage.setItem('it04-frame', q); return q ?? sessionStorage.getItem('it04-frame'); } catch { return null; } });
   const open = (frameUrl ?? tweaks['--frame-v'] ?? 'open') === 'open';
+  /* the test version (7 Dec, Nitish: "we will not make it in the live version. We'll test it in the other version… we can keep for testing"): ?test=on shows what is being tried, for the visit (sessionStorage); ?test=off ends it. Now on test: the two square tiles under the home's project stack */
+  const [test] = useState(() => { try { const q = new URLSearchParams(location.search).get('test'); if (q) sessionStorage.setItem('it04-test', q); return (q ?? sessionStorage.getItem('it04-test')) === 'on'; } catch { return false; } });
   const edge = tweaks['--edge-light'] ?? 'rim'; /* the container's edge light, iOS's rim or off (a control, 23 Oct) */
   const introCard = (tweaks['--intro-v'] ?? 'open') === 'card'; /* open by default (28 Oct, his desktop settings) */ /* the name area as a light card in the cut-out (a control, 27 Oct) */
   const plateDark = tweaks['--plate'] === 'dark'; /* the plate in the selection's dark, what is on it inverted (a control, 27 Oct) */
@@ -405,7 +432,7 @@ export default function Iteration04() {
   /* after the button's own click has finished bubbling — the island closes on any click outside itself */
 
   return (
-    <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${open ? ' open4' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
+    <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${open ? ' open4' : ''}${test ? ' test4' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
       {/* the clip (5 Dec): on the phone the picture is fixed and 6% larger than the screen each way, for the blur's edges;
           its overhang let the page drift sideways under a finger. The clip holds it to the screen there; on the desktop it
           is no box at all */}
@@ -532,6 +559,7 @@ export default function Iteration04() {
             <i className="corner4 tr" aria-hidden="true" /> {/* the bracket's mirror at the top right (Nitish, 21 Oct): its top leg on the picture's top line, its right leg on the column's right edge, the cards' */}
           </div>
           <ProjectStack onOpen={id => go('project', id)} />
+          {test && <HomeTiles />}
           <i className="sep4" aria-hidden="true" /> {/* the separation between the two sections: whatever the column has left */}
           <div className="pill4 off"><h2 className="h2-4">Off duty</h2></div> {/* the heading outside the box, an H2 like Projects (Nitish, 21 Oct) */}
           <section className="off4"><PhotoStack fan tints={GREYS} caption /></section>
