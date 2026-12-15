@@ -55,8 +55,8 @@ const GREYS: [string, string][] = [['var(--g5)', 'var(--g3)'], ['var(--g5)', 'va
    pill 3.6% in from the left on every card, centred on the front card and higher (28% from the top) on the ones behind,
    so it shows whole above the card in front; ref 4's greys (dark at the back, light in front) and its soft shadow. Static
    for now — scrolling and the dots come later. ---- */
-const SHOWN = 4; /* four since 5 Dec (Nitish: Launches & campaigns between Loan & payment journeys and B, so the Off duty box below gets back its own proportion) */
-const OFFSET = .5175; /* each card peeks 51.75% of a card above the one in front (ref 4 had 58%; compressed to 50% on 21 Oct, then spread 15% the same day to 57.5%; 10% less on 5 Dec with the fourth card) */
+/* the live home shows four since 5 Dec (Nitish: Launches & campaigns between Loan & payment journeys and B, so the Off duty box below gets back its own proportion) */
+const OFFSET4 = .5175; /* each card peeks 51.75% of a card above the one in front (ref 4 had 58%; compressed to 50% on 21 Oct, then spread 15% the same day to 57.5%; 10% less on 5 Dec with the fourth card) */
 const HOLE = true; /* the pill as a hole punched through the card (Nitish, 22 Oct: "not sure — if it looks good we keep it"); false draws it as a shape */
 /* the pill's geometry, in the card's 165 × 113: 3.6% in, 9.7% wide (12.1% less a fifth, 22 Oct), 25.2% tall, at the middle of the
    front card and 28% down the ones behind. As a hole it is a mask on the card's face: everything but the pill */
@@ -65,11 +65,13 @@ const PILL = { x: 165 * .036, w: 165 * .097, h: 113 * .252 };
    fraction of the card's width); on the front card at the card's middle, on the ones behind at the middle of the strip
    they show under their name — from the name's foot (measured: the name's lines are fixed sizes, so where it ends moves
    with the frame) to where the next card begins (OFFSET of the height) */
-const holeMask = (back: boolean, nx = .036, nb = .24, off = OFFSET) => { const r = PILL.w / 2, cy = 113 * (back ? (nb + off) / 2 : .5), top = cy - PILL.h / 2 + r, x = 165 * nx; const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 113'><path fill-rule='evenodd' d='M0 0H165V113H0Z M${x.toFixed(2)} ${top.toFixed(2)} a${r} ${r} 0 0 1 ${PILL.w} 0 v${(PILL.h - 2 * r).toFixed(2)} a${r} ${r} 0 0 1 -${PILL.w} 0 z'/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
+const holeMask = (back: boolean, nx = .036, nb = .24, off = OFFSET4) => { const r = PILL.w / 2, cy = 113 * (back ? (nb + off) / 2 : .5), top = cy - PILL.h / 2 + r, x = 165 * nx; const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 113'><path fill-rule='evenodd' d='M0 0H165V113H0Z M${x.toFixed(2)} ${top.toFixed(2)} a${r} ${r} 0 0 1 ${PILL.w} 0 v${(PILL.h - 2 * r).toFixed(2)} a${r} ${r} 0 0 1 -${PILL.w} 0 z'/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
 /* the hover (Nitish, 22 Oct), by a card's place: the front one stays put and only comes alive — its clip plays and turns from
    black and white to colour; the middle one rises by half of what the front card hides of it; the back one cannot rise, so
    the middle one sinks instead, by 40% of what it shows, and more of the back card is seen */
-function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
+function ProjectStack({ onOpen, items = HOME04 }: { onOpen: (id: string) => void; items?: typeof HOME04 }) {
+  /* the cards it is given (15 Dec): the live home its four; the test version three (Nitish: "3 cards are enough… remove the launch and campaigns"), at the three-card stack's own 57.5% peek, where the pill has its room on every card */
+  const SHOWN = items.length, OFFSET = SHOWN === 3 ? .575 : OFFSET4;
   const [hov, setHov] = useState<number | null>(null);
   /* how far each card peeks, read off the deck (7 Dec): the stack's own shape gives OFFSET as before; in the test version
      (?test=on) the stack is as tall as the column leaves it, and the cards close up or spread to fill it. The rise is
@@ -105,14 +107,14 @@ function ProjectStack({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <div className="stack4">
       <div className={`deck4${rail ? ' rail' : ''}`} ref={deck} onPointerLeave={() => { if (!rail) setHov(null); }}>
-        {HOME04.slice(0, SHOWN).map((p, k) => {
+        {items.map((p, k) => {
           const r = k; /* 0 = front (bottom), 2 = back (top): the list's first is the front card, as it is the row's first (22 Oct) */
           const y = rail ? '0%' : hov === r && r > 0 && r < SHOWN - 1 ? `${RISE}%` : hov === SHOWN - 1 && r === SHOWN - 2 ? `${SINK}%` : '0%'; /* a middle card rises when hovered; the back one cannot, so the card in front of it sinks */
           return (
             <motion.button key={p.id} type="button" className={`pcard4${r ? ' back' : ''}${hov === r ? ' hov' : ''}${p.cover && 'bg' in p.cover ? ' lit' : ''}`} style={rail ? undefined : { bottom: `calc(${r * off} * ${100 / (1 + (SHOWN - 1) * off)}%)`, zIndex: 10 - r }}
               animate={{ y }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
               onPointerEnter={e => { if (e.pointerType !== 'touch' && !rail) setHov(r); }} onClick={() => onOpen(p.id)}>
-              <span className="pc-face" style={{ background: `var(--card-${r === 0 ? 'front' : r === SHOWN - 1 ? 'back' : 'mid'})`, ...(HOLE && !rail && !(r > 0 && (off - nm.b) * 113 < PILL.h + 4) /* a back card's strip too short for the pill (a tight stack): no hole there */ ? { WebkitMaskImage: holeMask(r > 0, nm.x, nm.b, off), maskImage: holeMask(r > 0, nm.x, nm.b, off) } : {}) /* no hole on the phone (24 Oct, Nitish) */ }} aria-hidden="true">
+              <span className="pc-face" style={{ background: `var(--card-${r === 0 ? 'front' : r === SHOWN - 1 ? 'back' : 'mid'})`, ...(HOLE && !rail && !(r > 0 && (off - nm.b) * 113 < PILL.h - 6) /* a back card's strip far too short for the pill (a squeezed stack): no hole there. 15 Dec: the margin had been + 4, which took the hole off the back cards on the live home too (its strip is the pill's own height) — Nitish: "just the magic scale card has the punch hole" */ ? { WebkitMaskImage: holeMask(r > 0, nm.x, nm.b, off), maskImage: holeMask(r > 0, nm.x, nm.b, off) } : {}) /* no hole on the phone (24 Oct, Nitish) */ }} aria-hidden="true">
                 {p.cover && ('video' in p.cover ? (p.cover.phone ? <span className="pc-ph"><Cover src={p.cover.video} poster={p.cover.poster} on={hov === r} /></span> /* a screen recording (the try-on's, 27 Nov): whole in a phone at the card's right on the card's own ground, as its Projects card shows it */ : <Cover src={p.cover.video} poster={p.cover.poster} on={hov === r} />) : 'lottie' in p.cover ? <span className="pc-video pc-lot" style={{ background: p.cover.bg }}><Lottie className="pc-lot-in" src={p.cover.lottie} still={p.cover.still} playing={hov === r} /></span> : <span className="pc-video pc-comp">{p.cover.comp === 'fintech' ? <Fintech3D mini on={hov === r} /> : <Launches3D mini on={hov === r} />}</span>)}
               </span>
               {!HOLE && !rail && <i className="tab4" aria-hidden="true" />}
@@ -559,7 +561,7 @@ export default function Iteration04() {
             <button type="button" className="seeall4" onClick={() => go('projects')}>See all <span aria-hidden="true">→</span></button> {/* the phone only (24 Oct): a row that scrolls sideways gets an app's "See all", to the Projects tab */}
             <i className="corner4 tr" aria-hidden="true" /> {/* the bracket's mirror at the top right (Nitish, 21 Oct): its top leg on the picture's top line, its right leg on the column's right edge, the cards' */}
           </div>
-          <ProjectStack onOpen={id => go('project', id)} />
+          <ProjectStack onOpen={id => go('project', id)} items={test ? HOME04.filter(p => p.id !== 'launches') : HOME04} />
           {test && <HomeTiles />}
           <i className="sep4" aria-hidden="true" /> {/* the separation between the two sections: whatever the column has left */}
           {test ? <StackWidget04 onOpen={id => go('lab', id)} /> /* on test (15 Dec): the stack widget in Off duty's place, without a heading */ : <>

@@ -95,8 +95,8 @@
      Off duty. The tiles and the gaps are fixed */
   .it04.test4 .col4 { display: flex; flex-direction: column; --ch: calc(.21 * var(--fw) * 113 / 165); --tile-g: calc(.012 * var(--fw)); }
   .it04.test4 .col4 > .pill4 { flex: none; }
-  .it04.test4 .col4 > .stack4 { aspect-ratio: auto; flex: 0 1000 calc(var(--ch) * 2.5525); min-height: calc(var(--ch) * 1.9); }
-  .it04.test4 .col4 > .sep4 { flex: none; height: var(--mx, 1.4cqw); }
+  .it04.test4 .col4 > .stack4 { aspect-ratio: 165 / 243; flex: none; } /* 15 Dec: three cards at their own 57.5% peek (113 × (1 + 2 × .575) = 243), the pill on each; the stack no longer closes up */
+  .it04.test4 .col4 > .sep4 { flex: none; height: var(--tile-g); } /* 15 Dec (Nitish: the space above the widget and above the tiles "not equally distributed"): one gap, the tiles' own, between the stack, the tiles and the widget */
   .it04.test4 .col4 > .off4 { flex: 1 1 var(--ch); min-height: 0; }
   .it04.test4 .col4 > .stackw4 { aspect-ratio: auto; flex: 1 1 var(--ch); min-height: 0; } /* the widget takes what Off duty and its heading took */
 }
