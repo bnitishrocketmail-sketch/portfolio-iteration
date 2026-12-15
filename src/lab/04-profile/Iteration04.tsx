@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { HOME04, LAB04, LINKS, NAV04 as NAV, type ViewName } from '../../lib/data';
-import { CLAUDE, FIGMA, LOTTIE, RIVE } from './toolmarks';
 import { useTheme } from '../../lib/theme';
 import Island from '../../components/island/Island';
 import { PhotoStack } from '../../components/tiles/Tiles';
@@ -127,23 +126,22 @@ function ProjectStack({ onOpen, items = HOME04 }: { onOpen: (id: string) => void
   );
 }
 /* on test (7 Dec, Nitish): two square tiles side by side under the project stack, no heading. Left, on the system's
-   light ground, the tool stack — Claude, Lottie, Rive, Figma, their marks in their own colours (toolmarks.ts; its open
-   state with the other tools comes later). Right, on the dark ground, the companies in his order — MobiKwik, Lenskart,
-   Blinkit, Milkbasket: their names in the page's type until he supplies the logo files (not drawn here) */
+   light ground, the tool stack — Claude, Lottie, Rive, Figma (its open state with the other tools comes later). Right,
+   on the dark ground, the companies in his order — MobiKwik, Lenskart, Blinkit, Milkbasket.
+   15 Dec (Nitish: "I meant these icons to be in their own square containers, not floating … the app icons generally we
+   see on our phone screen … sizing and alignment equal"): every one is its app icon, a full square picture, all eight
+   clipped to one shape at one size on one 2 × 2 grid. The pictures are the apps' own, not drawn here (public/tiles,
+   192 px): the App Store's for Claude, LottieFiles, Figma, MobiKwik, Lenskart and Milkbasket; Blinkit's from Google Play
+   (its App Store icon carried Christmas decoration that week); Rive's, which has no store app, from rive.app's own icon */
+const KIT4 = [['claude', 'Claude'], ['lottie', 'Lottie'], ['rive', 'Rive'], ['figma', 'Figma']];
+const FIRMS4 = [['mobikwik', 'MobiKwik'], ['lenskart', 'Lenskart'], ['blinkit', 'Blinkit'], ['milkbasket', 'Milkbasket']];
 function HomeTiles() {
-  return (
-    <div className="tiles4">
-      <div className="tile4 kit4" role="img" aria-label="Tools: Claude, Lottie, Rive, Figma">
-        <span><svg viewBox="0 0 24 24"><path d={CLAUDE.path} fill={CLAUDE.hex} /></svg></span>
-        <span><svg viewBox="0 0 24 24"><path d={LOTTIE.path} fill={LOTTIE.hex} /></svg></span>
-        <span><svg viewBox="0 0 24 24"><path d={RIVE.path} fill="currentColor" /></svg></span>
-        <span><svg viewBox={`0 0 ${FIGMA.w} ${FIGMA.h}`} dangerouslySetInnerHTML={{ __html: FIGMA.body }} /></span>
-      </div>
-      <ul className="tile4 firms4" aria-label="Companies">
-        {['MobiKwik', 'Lenskart', 'Blinkit', 'Milkbasket'].map(n => <li key={n}>{n}</li>)}
-      </ul>
-    </div>
+  const grid = (cls: string, label: string, items: string[][]) => (
+    <ul className={`tile4 ${cls}`} aria-label={label}>
+      {items.map(([f, n]) => <li key={f}><img src={`/tiles/${f}.webp`} alt={n} width={192} height={192} decoding="async" draggable={false} /></li>)}
+    </ul>
   );
+  return <div className="tiles4">{grid('kit4', 'Tools', KIT4)}{grid('firms4', 'Companies', FIRMS4)}</div>;
 }
 /* a floating Lottie card (28 Oct, Nitish: "the homepage of the phone layout has become a little laggy since we have added
    these Lotties"): its Lottie plays only while the card is on screen — not once the page is scrolled past the picture, and
