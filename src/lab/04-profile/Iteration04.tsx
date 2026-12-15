@@ -20,7 +20,7 @@ import Notes04 from './Notes04';
 import StackWidget04 from './StackWidget04';
 import { DEPTH_K, DepthImg, useTilt, V147 } from './Spatial04';
 import { usePhoneRims } from './PhoneRim04';
-import { sCorner, sysCurve } from './curve';
+import { sCorner, sysCurve, type P2 } from './curve';
 import Case04 from './Case04';
 import Signature04 from './Signature04';
 import { NavIcon } from './NavIcons04';
@@ -270,22 +270,49 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
     const tile = () => w.querySelector<HTMLElement>('.pic4-in'); /* the path goes straight onto the tile, not through state: the tag's pocket follows its height frame by frame as the tab resizes (4 Nov), and a render of the whole home for each frame is not wanted */
     const measure = () => {
       const el = tile(); if (!el) return;
-      if (getComputedStyle(c).position !== 'absolute') { el.style.clipPath = ''; return; }
+      if (getComputedStyle(c).position !== 'absolute') { el.style.clipPath = ''; el.querySelector(':scope > .rim4')?.remove(); return; }
       const W = w.clientWidth, H = w.clientHeight, cw = c.offsetLeft + c.offsetWidth, ch = H - c.offsetTop, r = parseFloat(getComputedStyle(c).borderTopRightRadius) || 0; /* the cut runs from the tile's left edge and foot to the box's right and top: the box may sit in from both (the light plate version lifts it with the plate's own edges, 27 Oct) */
       const wr = w.getBoundingClientRect(), lr = l.getBoundingClientRect(); const nx = lr.left - wr.left, nw = lr.width, nh = lr.height, rn = parseFloat(getComputedStyle(l).borderBottomLeftRadius) || 0;
       const t = tag.current, tr = t && getComputedStyle(t).position === 'absolute' ? t.getBoundingClientRect() : null; const ty = tr ? tr.top - wr.top : 0, th = tr ? tr.height : 0, tw = tr ? tr.width : 0, rt = t ? parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0 : 0;
       const { K } = sysCurve(w); /* the radii are already the system's (× --ios-k, computed); the curve too (24 Oct: they were round arcs) */
-      const d = [
-        `M ${r} 0`,
-        sCorner([nx, 0], [1, 0], [0, 1], rn, K), sCorner([nx, nh], [0, 1], [1, 0], rn, K), /* the top edge to the notch, down its left side */
-        sCorner([nx + nw, nh], [1, 0], [0, -1], rn, K), sCorner([nx + nw, 0], [0, -1], [1, 0], rn, K), /* along its bottom, up its right side */
-        sCorner([W, 0], [1, 0], [0, 1], r, K), /* the top-right corner */
-        ...(tr ? [sCorner([W, ty], [0, 1], [-1, 0], rt, K), sCorner([W - tw, ty], [-1, 0], [0, 1], rt, K), sCorner([W - tw, ty + th], [0, 1], [1, 0], rt, K), sCorner([W, ty + th], [1, 0], [0, 1], rt, K)] : []), /* down the right edge, in round the tag and out again */
-        sCorner([W, H], [0, 1], [-1, 0], r, K), /* the bottom-right corner */
-        sCorner([cw, H], [-1, 0], [0, -1], r, K), sCorner([cw, H - ch], [0, -1], [-1, 0], r, K), sCorner([0, H - ch], [-1, 0], [0, -1], r, K), /* the cut-out */
-        sCorner([0, 0], [0, -1], [1, 0], r, K), 'Z',
-      ].join(' ');
+      type Cn = [P2, P2, P2, number]; /* a corner: where its two lines meet, the way in, the way out, its radius */
+      const cs: Cn[] = [
+        [[nx, 0], [1, 0], [0, 1], rn], [[nx, nh], [0, 1], [1, 0], rn], /* the top edge to the notch, down its left side */
+        [[nx + nw, nh], [1, 0], [0, -1], rn], [[nx + nw, 0], [0, -1], [1, 0], rn], /* along its bottom, up its right side */
+        [[W, 0], [1, 0], [0, 1], r], /* the top-right corner */
+        ...(tr ? [[[W, ty], [0, 1], [-1, 0], rt], [[W - tw, ty], [-1, 0], [0, 1], rt], [[W - tw, ty + th], [0, 1], [1, 0], rt], [[W, ty + th], [1, 0], [0, 1], rt]] as Cn[] : []), /* down the right edge, in round the tag and out again */
+        [[W, H], [0, 1], [-1, 0], r], /* the bottom-right corner */
+        [[cw, H], [-1, 0], [0, -1], r], [[cw, H - ch], [0, -1], [-1, 0], r], [[0, H - ch], [-1, 0], [0, -1], r], /* the cut-out */
+        [[0, 0], [0, -1], [1, 0], r],
+      ];
+      const d = [`M ${r} 0`, ...cs.map(([V, d1, d2, R]) => sCorner(V, d1, d2, R, K)), 'Z'].join(' ');
       el.style.clipPath = `path("${d}")`;
+      /* on test (15 Dec, Nitish: the iOS rim on "the main illustration container"): the tile's shape is this path, not a
+         box, so its rim is drawn along the same path — a 2px line, the outer half cut by the clip, so 1px inside the
+         edge — and lit as the system's rim is, by each point's facing: cos(2 × its angle off the light's axis),
+         clamped, to the power 1.5 (profile.css, the edge light). A straight edge is one value; through a corner the
+         facing is the curve's own normal at each sample, laid as a gradient along the corner's chord */
+      let rim = el.querySelector<SVGSVGElement>(':scope > .rim4');
+      if (!w.closest('.test4.edgelit') || !matchMedia('(min-width: 1025px)').matches) { rim?.remove(); return; } /* the desktop only: the phone's tile has its box rim already */
+      const la = (parseFloat(getComputedStyle(w).getPropertyValue('--la')) || 0) * Math.PI / 180, f = (nx: number, ny: number) => Math.max(0, Math.cos(2 * (Math.atan2(nx, -ny) - la))) ** 1.5; /* a facing (the outward normal; the path runs clockwise, so it is the way's left) */
+      const n = 2 ** K, m = 2 / n, S = 14, fx = (v: number) => v.toFixed(2); let defs = '', body = '';
+      cs.forEach(([V, d1, d2, R], i) => {
+        const [pV, , pd2, pR] = cs[(i + cs.length - 1) % cs.length];
+        const e0 = f(d1[1], -d1[0]); if (e0 > .004) body += `<path d="M ${fx(pV[0] + pR * pd2[0])} ${fx(pV[1] + pR * pd2[1])} L ${fx(V[0] - R * d1[0])} ${fx(V[1] - R * d1[1])}" stroke="#fff" stroke-opacity="${e0.toFixed(3)}"/>`; /* the straight edge into this corner */
+        const C: P2 = [V[0] - R * d1[0] + R * d2[0], V[1] - R * d1[1] + R * d2[1]]; let pts = '', stops = '', lit = false;
+        for (let j = 0; j <= S; j++) {
+          const t = (j / S) * Math.PI / 2, c = Math.cos(t), sn = Math.sin(t), a = c ** m, b = sn ** m;
+          pts += `${j ? ' L' : 'M'} ${fx(C[0] + R * (-a * d2[0] + b * d1[0]))} ${fx(C[1] + R * (-a * d2[1] + b * d1[1]))}`;
+          const k1 = j === S ? 0 : c * sn ** (m - 1), k2 = j === 0 ? 0 : sn * c ** (m - 1), tx = j === 0 ? d1[0] : k1 * d1[0] + k2 * d2[0], ty2 = j === 0 ? d1[1] : k1 * d1[1] + k2 * d2[1]; /* the curve's tangent there */
+          const v = f(ty2, -tx); if (v > .004) lit = true;
+          stops += `<stop offset="${(((b - a) + 1) / 2).toFixed(4)}" stop-color="#fff" stop-opacity="${v.toFixed(3)}"/>`;
+        }
+        if (!lit) return;
+        defs += `<linearGradient id="rim4g${i}" gradientUnits="userSpaceOnUse" x1="${fx(V[0] - R * d1[0])}" y1="${fx(V[1] - R * d1[1])}" x2="${fx(V[0] + R * d2[0])}" y2="${fx(V[1] + R * d2[1])}">${stops}</linearGradient>`;
+        body += `<path d="${pts}" stroke="url(#rim4g${i})"/>`;
+      });
+      if (!rim) { rim = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); rim.setAttribute('class', 'rim4'); rim.setAttribute('aria-hidden', 'true'); el.appendChild(rim); }
+      rim.setAttribute('viewBox', `0 0 ${W} ${H}`); rim.innerHTML = `<defs>${defs}</defs>${body}`;
     };
     measure();
     const ro = new ResizeObserver(measure); ro.observe(w); ro.observe(c); ro.observe(l); if (tag.current) ro.observe(tag.current); return () => { ro.disconnect(); const el = tile(); if (el) el.style.clipPath = ''; };

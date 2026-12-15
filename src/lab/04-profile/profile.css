@@ -101,6 +101,24 @@
   .it04.test4 .col4 > .sep4 { flex: none; height: var(--tile-g); } /* 15 Dec (Nitish: the space above the widget and above the tiles "not equally distributed"): one gap, the tiles' own, between the stack, the tiles and the widget */
   .it04.test4 .col4 > .off4 { flex: 1 1 var(--ch); min-height: 0; }
   .it04.test4 .col4 > .stackw4 { aspect-ratio: auto; flex: 1 1 var(--ch); min-height: 0; } /* the widget takes what Off duty and its heading took */
+  /* the iOS rim on the test home's boxes (15 Dec, Nitish: "the containers' corners that we have used, the iOS glass ones …
+     for project cards, these two square widgets, the card below it as well, and the main illustration container for
+     now … then we'll adapt the same to the navigation bar"). The open layout has no main container, so its rim (the
+     edge light above: 1px, lit by each point's facing — cos(2 × the angle off the light's axis), clamped, ^1.5 — the
+     axis at the desktop's 20°) had nothing to sit on; here it goes onto the boxes themselves. A box's top edge faces
+     one way, so it is one value; round a corner the facing is a function of x alone (x = R(1 + sin θ) from the side),
+     so each half of a box is one horizontal gradient — the top half's, and the bottom half's, which is its mirror
+     (the light's axis runs through both). White at .52, .75 on the project cards, as the phone's rims are.
+     The picture tile's shape is a drawn path, so its rim is drawn along that path (.rim4, useNotchClip) */
+  .it04.test4.edgelit { --f0: pow(clamp(0, cos(2 * (0deg - var(--la))), 1), 1.5); --f15: pow(clamp(0, cos(2 * (15deg - var(--la))), 1), 1.5); --f30: pow(clamp(0, cos(2 * (30deg - var(--la))), 1), 1.5); --f45: pow(clamp(0, cos(2 * (45deg - var(--la))), 1), 1.5); --f60: pow(clamp(0, cos(2 * (60deg - var(--la))), 1), 1.5); --f75: pow(clamp(0, cos(2 * (75deg - var(--la))), 1), 1.5); --f90: pow(clamp(0, cos(2 * (90deg - var(--la))), 1), 1.5); --f105: pow(clamp(0, cos(2 * (105deg - var(--la))), 1), 1.5); --f120: pow(clamp(0, cos(2 * (120deg - var(--la))), 1), 1.5); --f135: pow(clamp(0, cos(2 * (135deg - var(--la))), 1), 1.5); --f150: pow(clamp(0, cos(2 * (150deg - var(--la))), 1), 1.5); --f165: pow(clamp(0, cos(2 * (165deg - var(--la))), 1), 1.5); }
+  .it04.test4.edgelit :is(.stack4 .pcard4, .tile4, .stackw4) { --rim-a: .52; --rr: calc(var(--r) * var(--ios-k, 1)); }
+  .it04.test4.edgelit .stack4 .pcard4 { --rim-a: .75; }
+  .it04.test4.edgelit .tile4 { position: relative; }
+  .it04.test4.edgelit :is(.stack4 .pcard4, .tile4, .stackw4)::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit; corner-shape: inherit; padding: 1px;
+    background: linear-gradient(90deg, rgb(255 255 255 / calc(var(--rim-a) * var(--f90))) calc(var(--rr) * 0), rgb(255 255 255 / calc(var(--rim-a) * var(--f105))) calc(var(--rr) * 0.0341), rgb(255 255 255 / calc(var(--rim-a) * var(--f120))) calc(var(--rr) * 0.134), rgb(255 255 255 / calc(var(--rim-a) * var(--f135))) calc(var(--rr) * 0.2929), rgb(255 255 255 / calc(var(--rim-a) * var(--f150))) calc(var(--rr) * 0.5), rgb(255 255 255 / calc(var(--rim-a) * var(--f165))) calc(var(--rr) * 0.7412), rgb(255 255 255 / calc(var(--rim-a) * var(--f0))) calc(var(--rr) * 1), rgb(255 255 255 / calc(var(--rim-a) * var(--f0))) calc(100% - var(--rr) * 1), rgb(255 255 255 / calc(var(--rim-a) * var(--f15))) calc(100% - var(--rr) * 0.7412), rgb(255 255 255 / calc(var(--rim-a) * var(--f30))) calc(100% - var(--rr) * 0.5), rgb(255 255 255 / calc(var(--rim-a) * var(--f45))) calc(100% - var(--rr) * 0.2929), rgb(255 255 255 / calc(var(--rim-a) * var(--f60))) calc(100% - var(--rr) * 0.134), rgb(255 255 255 / calc(var(--rim-a) * var(--f75))) calc(100% - var(--rr) * 0.0341), rgb(255 255 255 / calc(var(--rim-a) * var(--f90))) calc(100% - var(--rr) * 0)) top / 100% 50% no-repeat,
+      linear-gradient(90deg, rgb(255 255 255 / calc(var(--rim-a) * var(--f90))) calc(var(--rr) * 0), rgb(255 255 255 / calc(var(--rim-a) * var(--f75))) calc(var(--rr) * 0.0341), rgb(255 255 255 / calc(var(--rim-a) * var(--f60))) calc(var(--rr) * 0.134), rgb(255 255 255 / calc(var(--rim-a) * var(--f45))) calc(var(--rr) * 0.2929), rgb(255 255 255 / calc(var(--rim-a) * var(--f30))) calc(var(--rr) * 0.5), rgb(255 255 255 / calc(var(--rim-a) * var(--f15))) calc(var(--rr) * 0.7412), rgb(255 255 255 / calc(var(--rim-a) * var(--f0))) calc(var(--rr) * 1), rgb(255 255 255 / calc(var(--rim-a) * var(--f0))) calc(100% - var(--rr) * 1), rgb(255 255 255 / calc(var(--rim-a) * var(--f165))) calc(100% - var(--rr) * 0.7412), rgb(255 255 255 / calc(var(--rim-a) * var(--f150))) calc(100% - var(--rr) * 0.5), rgb(255 255 255 / calc(var(--rim-a) * var(--f135))) calc(100% - var(--rr) * 0.2929), rgb(255 255 255 / calc(var(--rim-a) * var(--f120))) calc(100% - var(--rr) * 0.134), rgb(255 255 255 / calc(var(--rim-a) * var(--f105))) calc(100% - var(--rr) * 0.0341), rgb(255 255 255 / calc(var(--rim-a) * var(--f90))) calc(100% - var(--rr) * 0)) bottom / 100% 50% no-repeat;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .it04.test4.edgelit .rim4 { display: block; position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; pointer-events: none; fill: none; stroke-width: 2; opacity: .52; }
 }
 
 /* iOS corners (Nitish, 22 Oct: "all the corner radii should be the iOS curve"; a control, Corners, to compare and roll back):
@@ -646,6 +664,7 @@ button.sw4-hit { cursor: pointer; }
 .sw4-dots button[aria-selected="true"] i { opacity: 1; }
 .col4 > .stackw4 { width: 100%; aspect-ratio: 165 / 113; flex: none; }
 /* on test (?test=on, 7 Dec): two square tiles under the stack — the tools on the light ground, the companies on the dark */
+.rim4 { display: none; } /* the picture tile's drawn rim: shown by the desktop's test rule only */
 .tiles4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tile-g, 12px); margin-top: var(--tile-g, 12px); flex: none; }
 .tile4 { aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; list-style: none; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); box-shadow: var(--shadow-el); overflow: hidden; }
 /* the tiles' app icons (15 Dec): one 2 × 2 grid in both tiles, every icon the same square, clipped to iOS's icon corner
