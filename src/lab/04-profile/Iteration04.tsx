@@ -295,12 +295,12 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
       const wr = w.getBoundingClientRect(), lr = l.getBoundingClientRect(); const nx = lr.left - wr.left, nw = lr.width, nh = lr.height, rn = parseFloat(getComputedStyle(l).borderBottomLeftRadius) || 0;
       const t = tag.current, tr = t && getComputedStyle(t).position === 'absolute' ? t.getBoundingClientRect() : null; const ty = tr ? tr.top - wr.top : 0, th = tr ? tr.height : 0, tw = tr ? tr.width : 0, rt = t ? parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0 : 0;
       const { K } = sysCurve(w); /* the radii are already the system's (× --ios-k, computed); the curve too (24 Oct: they were round arcs) */
-      type Cn = [P2, P2, P2, number]; /* a corner: where its two lines meet, the way in, the way out, its radius */
+      type Cn = [P2, P2, P2, number, boolean?]; /* a corner: where its two lines meet, the way in, the way out, its radius; and whether the rim leaves it out */
       const cs: Cn[] = [
         [[nx, 0], [1, 0], [0, 1], rn], [[nx, nh], [0, 1], [1, 0], rn], /* the top edge to the notch, down its left side */
         [[nx + nw, nh], [1, 0], [0, -1], rn], [[nx + nw, 0], [0, -1], [1, 0], rn], /* along its bottom, up its right side */
         [[W, 0], [1, 0], [0, 1], r], /* the top-right corner */
-        ...(tr ? [[[W, ty], [0, 1], [-1, 0], rt], [[W - tw, ty], [-1, 0], [0, 1], rt], [[W - tw, ty + th], [0, 1], [1, 0], rt], [[W, ty + th], [1, 0], [0, 1], rt]] as Cn[] : []), /* down the right edge, in round the tag and out again */
+        ...(tr ? [[[W, ty], [0, 1], [-1, 0], rt, true], [[W - tw, ty], [-1, 0], [0, 1], rt, true], [[W - tw, ty + th], [0, 1], [1, 0], rt, true], [[W, ty + th], [1, 0], [0, 1], rt, true]] as Cn[] : []), /* down the right edge, in round the tag and out again */
         [[W, H], [0, 1], [-1, 0], r], /* the bottom-right corner */
         [[cw, H], [-1, 0], [0, -1], r], [[cw, H - ch], [0, -1], [-1, 0], r], [[0, H - ch], [-1, 0], [0, -1], r], /* the cut-out */
         [[0, 0], [0, -1], [1, 0], r],
@@ -316,9 +316,11 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
       if (!w.closest('.test4.edgelit') || !matchMedia('(min-width: 1025px)').matches) { rim?.remove(); return; } /* the desktop only: the phone's tile has its box rim already */
       const la = (parseFloat(getComputedStyle(w).getPropertyValue('--la')) || 0) * Math.PI / 180, f = (nx: number, ny: number) => Math.max(0, Math.cos(2 * (Math.atan2(nx, -ny) - la))) ** 1.5; /* a facing (the outward normal; the path runs clockwise, so it is the way's left) */
       const n = 2 ** K, m = 2 / n, S = 14, fx = (v: number) => v.toFixed(2); let defs = '', body = '';
-      cs.forEach(([V, d1, d2, R], i) => {
-        const [pV, , pd2, pR] = cs[(i + cs.length - 1) % cs.length];
-        const e0 = f(d1[1], -d1[0]); if (e0 > .004) body += `<path d="M ${fx(pV[0] + pR * pd2[0])} ${fx(pV[1] + pR * pd2[1])} L ${fx(V[0] - R * d1[0])} ${fx(V[1] - R * d1[1])}" stroke="#fff" stroke-opacity="${e0.toFixed(3)}"/>`; /* the straight edge into this corner */
+      cs.forEach(([V, d1, d2, R, off], i) => {
+        /* no rim round the tag's pocket (15 Dec, Nitish: "some weird shape at the corners … poking out … on both sides"): the pocket is narrower than its two corners together, so their curves cross, and the rim drew both whole — a bright sliver past each join. The pocket is the frame showing through, and its long side is unlit anyway */
+        if (off) return;
+        const [pV, , pd2, pR, pOff] = cs[(i + cs.length - 1) % cs.length];
+        const e0 = pOff ? 0 : f(d1[1], -d1[0]); if (e0 > .004) body += `<path d="M ${fx(pV[0] + pR * pd2[0])} ${fx(pV[1] + pR * pd2[1])} L ${fx(V[0] - R * d1[0])} ${fx(V[1] - R * d1[1])}" stroke="#fff" stroke-opacity="${e0.toFixed(3)}"/>`; /* the straight edge into this corner */
         const C: P2 = [V[0] - R * d1[0] + R * d2[0], V[1] - R * d1[1] + R * d2[1]]; let pts = '', stops = '', lit = false;
         for (let j = 0; j <= S; j++) {
           const t = (j / S) * Math.PI / 2, c = Math.cos(t), sn = Math.sin(t), a = c ** m, b = sn ** m;
