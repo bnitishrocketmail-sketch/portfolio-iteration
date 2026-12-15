@@ -21,6 +21,7 @@ import StackWidget04 from './StackWidget04';
 import { DEPTH_K, DepthImg, useTilt, V147 } from './Spatial04';
 import { usePhoneRims } from './PhoneRim04';
 import { sCorner, sysCurve, type P2 } from './curve';
+import { CLAUDE, FIGMA, LOTTIE_CURVE, RIVE_R } from './toolmarks';
 import Case04 from './Case04';
 import Signature04 from './Signature04';
 import { NavIcon } from './NavIcons04';
@@ -133,15 +134,34 @@ function ProjectStack({ onOpen, items = HOME04 }: { onOpen: (id: string) => void
    clipped to one shape at one size on one 2 × 2 grid. The pictures are the apps' own, not drawn here (public/tiles,
    192 px): the App Store's for Claude, LottieFiles, Figma, MobiKwik, Lenskart and Milkbasket; Blinkit's from Google Play
    (its App Store icon carried Christmas decoration that week); Rive's, which has no store app, from rive.app's own icon */
-const KIT4 = [['claude', 'Claude'], ['lottie', 'Lottie'], ['rive', 'Rive'], ['figma', 'Figma']];
-const FIRMS4 = [['mobikwik', 'MobiKwik'], ['lenskart', 'Lenskart'], ['blinkit', 'Blinkit'], ['milkbasket', 'Milkbasket']];
+/* later that day (Nitish: "make the tool stack icons and the company icons 20% smaller … they look a little low
+   resolution … I thought you would be using vector. And even the inside icons … I know you've used taking reference
+   how they look inside the phone, but they should also be 20% smaller"): the containers are 20% smaller, and what is
+   inside each is 20% smaller again against its container (--ic-in, profile.css), the container's ground carrying on
+   round it. The tools are vectors now (toolmarks.ts), each placed in a 100 × 100 box as it sits in its app's icon —
+   Claude's mark 72% wide on its clay, LottieFiles' curve on its green, Rive's R 66% wide on black, Figma's mark 68%
+   tall on white. The companies' app icons exist only as pictures (no vector of them is published), so they stay the
+   stores' own files, but sharp: cut from the full-size originals without loss, in six sizes, the browser taking the
+   one nearest the pixels it needs (192 px scaled down 2× by the browser was the softness) */
+const KIT4: [string, string, React.ReactNode][] = [
+  ['Claude', '#D97757', <path key="m" transform="translate(13.85 13.85) scale(3.0125)" d={CLAUDE.path} fill="#FAF9F5" />],
+  ['Lottie', '#00DDB3', <path key="m" transform="scale(4.1667)" d={LOTTIE_CURVE.path} fill="#fff" />],
+  ['Rive', '#000', <path key="m" transform="translate(16.75 20.45) scale(2.9546)" d={RIVE_R.path} fill="#fff" />],
+  ['Figma', '#fff', <g key="m" transform="translate(27.33 16) scale(.17708)" dangerouslySetInnerHTML={{ __html: FIGMA.body }} />],
+];
+const FIRMS4 = [['mobikwik', 'MobiKwik', '#0A4BFF'], ['lenskart', 'Lenskart', '#010045'], ['blinkit', 'Blinkit', '#F8CB46'], ['milkbasket', 'Milkbasket', '#fff']];
+const TILE_W = [32, 48, 64, 96, 128, 192];
 function HomeTiles() {
-  const grid = (cls: string, label: string, items: string[][]) => (
-    <ul className={`tile4 ${cls}`} aria-label={label}>
-      {items.map(([f, n]) => <li key={f}><img src={`/tiles/${f}.webp`} alt={n} width={192} height={192} decoding="async" draggable={false} /></li>)}
-    </ul>
+  return (
+    <div className="tiles4">
+      <ul className="tile4 kit4" aria-label="Tools">
+        {KIT4.map(([n, bg, mark]) => <li key={n} style={{ background: bg }}><svg viewBox="0 0 100 100" role="img" aria-label={n}>{mark}</svg></li>)}
+      </ul>
+      <ul className="tile4 firms4" aria-label="Companies">
+        {FIRMS4.map(([f, n, bg]) => <li key={f} style={{ background: bg }}><img src={`/tiles/${f}-96.webp`} srcSet={TILE_W.map(w => `/tiles/${f}-${w}.webp ${w}w`).join(', ')} sizes="(min-width: 1025px) 29px, 38px" alt={n} width={96} height={96} decoding="async" draggable={false} /></li>)}
+      </ul>
+    </div>
   );
-  return <div className="tiles4">{grid('kit4', 'Tools', KIT4)}{grid('firms4', 'Companies', FIRMS4)}</div>;
 }
 /* a floating Lottie card (28 Oct, Nitish: "the homepage of the phone layout has become a little laggy since we have added
    these Lotties"): its Lottie plays only while the card is on screen — not once the page is scrolled past the picture, and

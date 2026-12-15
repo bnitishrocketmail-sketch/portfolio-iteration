@@ -669,12 +669,12 @@ button.sw4-hit { cursor: pointer; }
 .tile4 { aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; list-style: none; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); box-shadow: var(--shadow-el); overflow: hidden; }
 /* the tiles' app icons (15 Dec): one 2 × 2 grid in both tiles, every icon the same square, clipped to iOS's icon corner
    (22.37% of its side, the system's continuous curve) with a hairline so a white icon holds its edge on either ground */
-.tile4.kit4, .tile4.firms4 { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 9%; padding: 12.5%; }
+.tile4.kit4, .tile4.firms4 { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 15%; padding: 17.9%; } /* 15 Dec, later: the icons 20% smaller (44.6 px to 35.7 at 1440), the room shared between the gap and the inset in their old proportion (a grid gap in % is of the content box) */
 .tile4.kit4 { background: var(--nav-bg); } /* the system's light container (the nav's) */
 .tile4.firms4 { background: var(--g2); }
-.tile4 li { position: relative; min-width: 0; min-height: 0; aspect-ratio: 1; border-radius: calc(22.37% * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
+.tile4 li { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; aspect-ratio: 1; border-radius: calc(22.37% * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
 .tile4 li::after { content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); pointer-events: none; }
-.tile4 img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+.tile4 :is(img, svg) { display: block; width: calc(100% * var(--ic-in, .8)); height: calc(100% * var(--ic-in, .8)); -webkit-user-drag: none; user-select: none; } /* what is inside, 20% smaller against its container; the container's own colour (set per icon) fills the rest */
 .pcard4 { position: absolute; left: 0; width: 100%; aspect-ratio: 165 / 113; /* 21 Oct: a card and the Off duty box one size, between the old card (165 × 127) and the old box (165 × 69) */ display: block; padding: 0; border: 0; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); color: var(--card-front-ink); font: inherit; text-align: left; cursor: pointer; overflow: visible;
   box-shadow: 0 0 16px rgba(0, 0, 0, .3); } /* ref 4's: a soft halo about 16px out, darkest at the edge, seen on the card behind above each card's top (Nitish, 13 Oct — copied as it is, spill above included) */
 .pcard4.back { color: var(--ink); }
