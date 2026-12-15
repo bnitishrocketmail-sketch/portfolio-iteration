@@ -313,13 +313,13 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
       ];
       const d = [`M ${r} 0`, ...cs.map(([V, d1, d2, R]) => sCorner(V, d1, d2, R, K)), 'Z'].join(' ');
       el.style.clipPath = `path("${d}")`;
-      /* on test (15 Dec, Nitish: the iOS rim on "the main illustration container"): the tile's shape is this path, not a
+      /* the open layout (15 Dec, Nitish: the iOS rim on "the main illustration container"; on test first, live since p423): the tile's shape is this path, not a
          box, so its rim is drawn along the same path — a 2px line, the outer half cut by the clip, so 1px inside the
          edge — and lit as the system's rim is, by each point's facing: cos(2 × its angle off the light's axis),
          clamped, to the power 1.5 (profile.css, the edge light). A straight edge is one value; through a corner the
          facing is the curve's own normal at each sample, laid as a gradient along the corner's chord */
       let rim = el.querySelector<SVGSVGElement>(':scope > .rim4');
-      if (!w.closest('.test4.edgelit') || !matchMedia('(min-width: 1025px)').matches) { rim?.remove(); return; } /* the desktop only: the phone's tile has its box rim already */
+      if (!w.closest('.open4.edgelit') || !matchMedia('(min-width: 1025px)').matches) { rim?.remove(); return; } /* the desktop only: the phone's tile has its box rim already */
       const la = (parseFloat(getComputedStyle(w).getPropertyValue('--la')) || 0) * Math.PI / 180, f = (nx: number, ny: number) => Math.max(0, Math.cos(2 * (Math.atan2(nx, -ny) - la))) ** 1.5; /* a facing (the outward normal; the path runs clockwise, so it is the way's left) */
       const n = 2 ** K, m = 2 / n, S = 14, fx = (v: number) => v.toFixed(2); let defs = '', body = '';
       cs.forEach(([V, d1, d2, R, off], i) => {
