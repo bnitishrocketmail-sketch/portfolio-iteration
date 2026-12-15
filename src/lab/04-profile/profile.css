@@ -239,7 +239,7 @@
 .nav4.icons ul button:hover { color: var(--nav-ink); }
 .nav4.icons ul button.on { color: var(--nav-hl-ink); }
 .navico4 { width: 46%; height: 46%; display: block; }
-.hl4.tile { border-radius: calc(var(--tile-r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); transform: translateX(-50%); }
+.hl4.tile { padding: 0; border-radius: calc(var(--tile-r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); transform: translateX(-50%); } /* padding 0 (15 Dec): base.css's .tile padded it, which made it larger than its size and off its icon's centre (Nav, HL_K) */
 .nav4.icons:not(.cav) ul button:not(.on) { opacity: .78; } .nav4.icons:not(.cav) ul button:not(.on):hover { opacity: 1; }
 .nav4.icons.cav ul button { color: color-mix(in srgb, var(--nav-ink) 50%, transparent); } .nav4.icons.cav ul button.on, .nav4.icons.cav ul button:hover { color: var(--nav-ink); }
 .navtag4 { position: absolute; left: calc(100% + var(--tile-w) * .55); top: 50%; translate: 0 -50%; padding: .5em .9em; border-radius: 999px; background: var(--nav-hl); color: var(--nav-hl-ink); font: 500 var(--t-meta)/1.2 var(--f-copy); white-space: nowrap; pointer-events: none; z-index: 5; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
@@ -256,7 +256,7 @@
 /* the first tab is his photo: a disc the pill's width; inside the pill it is a little smaller, the pill showing round it */
 .nav4 ul button.navme { padding: 0; width: var(--me-w); height: var(--me-w); }
 .nav4 .navme4, .hl4 .navme4 { grid-area: auto; width: var(--me-w); height: var(--me-w); box-shadow: none; background: var(--nav-bg); } /* the disc's own width (--me-w, navcol4), over .me4's own size and grid place */
-.nav4:not(.sig) li[data-id="home"] + li { margin-top: max(0px, calc(50% - var(--pill-w) / 2)); } /* the word after the disc as far from it as the words are from each other: the disc has no padding of its own, so the next button's is not taken off (22 Oct) */
+.nav4:not(.sig):not(.icons) li[data-id="home"] + li { margin-top: max(0px, calc(50% - var(--pill-w) / 2)); } /* the word after the disc as far from it as the words are from each other: the disc has no padding of its own, so the next button's is not taken off (22 Oct) */ /* not the icon bar (15 Dec): this rule, from the words' bar, had left the icon bar's Home 5.4 px further from Projects than the other tiles are from each other */
 /* the signature version of the first tab (22 Oct): his cursive "Nitish" turned to run up the bar like the names, about a
    name's length, in the names' colour; in the pill, in the pill's ink */
 /* its pill the names' width (33: the 15px signature and 9px either side), and the bar's top as far from the pill as its

@@ -232,6 +232,7 @@ function CavityBar({ w, h, x, y, cy }: { w: number; h: number; x: number; y: num
    reference's 14. The selection: the tile in the nav highlight's colour, sliding to the tab on the spring the pill had.
    On hover a tag with the tab's name slides in from the bar's right edge and fades, as his page's does. The words and
    the signature are gone from the bar. The cavity version keeps its ball, the icons stepping back when not selected */
+const HL_K = 1.135;
 function Nav({ tab, go, cav }: { tab: Tab; go: (v: ViewName) => void; cav?: boolean }) {
   const reduce = useReducedMotion();
   const ulRef = useRef<HTMLUListElement>(null);
@@ -251,7 +252,12 @@ function Nav({ tab, go, cav }: { tab: Tab; go: (v: ViewName) => void; cav?: bool
     const ro = new ResizeObserver(measure); ro.observe(ul); const col = ul.closest('.navcol4'); if (col) ro.observe(col); return () => ro.disconnect();
   }, []);
   const box = boxes?.[tab] ?? null;
-  const tile = box ? { top: box.top, height: box.height, width: box.width } : null;
+  /* the highlight is centred on its icon's tile (15 Dec, Nitish: "the navigation bar icons are not centrally aligned with
+     the container they are in … the top padding is not equal to the bottom padding"). It never was: the class "tile" also
+     matches base.css's .tile, whose padding (1.7cqw a side) forced the highlight 13.5% larger than the tile it was
+     given, and it grew downward only — so every icon sat 2.7 px above the highlight's middle. The padding is off now
+     (profile.css) and the size he has been looking at is kept on purpose, HL_K, spread evenly round the tile */
+  const tile = box ? { top: box.top - box.height * (HL_K - 1) / 2, height: box.height * HL_K, width: box.width * HL_K } : null;
   const tr = reduce ? { duration: 0 } : cav ? { duration: .34, ease: [.22, 1, .36, 1] as const } : NAV_SPRING;
   const tag = reduce ? { duration: 0 } : { duration: .28, ease: [.22, 1, .36, 1] as const };
   return (
