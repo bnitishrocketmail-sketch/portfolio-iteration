@@ -81,6 +81,8 @@
 @media (min-width: 1025px) {
   .it04.open4 { --lw: 1408px; --mx: clamp(24px, 2.2vw, 40px); --my: clamp(40px, 6vh, 64px); background: var(--frame); } /* a standard desktop layout width (5 Dec, Nitish: "the standard layout width of the overall layout on desktop"), centred; the side margin only matters on screens narrower than it plus two margins */
   .it04.open4 .bgclip4, .it04.it04.open4 .edge4 { display: none; }
+  .it04.open4.test4 .bgclip4 { display: contents; } /* on test (15 Dec, Nitish: "we used to have a blurred image in the background… let's bring that back"; asked which — the one behind the whole page): the picture blurred past recognition behind the open layout, as it was behind the frame */
+  .it04.open4.test4.light .bg4 { opacity: .2; } /* light: the frame used to cover the picture and carry the words; with no frame the words sit on the page, so the picture is only a tint of it (the page's light ground shows through) */
   .it04.open4 .frame4, .it04.open4.glassframe .frame4, .it04.open4.edgelit .frame4 { background: none; box-shadow: none; border-radius: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
     --W: min(var(--lw), calc(100vw - 2 * var(--mx))); --H: calc(100vh - 2 * var(--my));
     grid-template-columns: calc(.053 * var(--fw)) calc(var(--W) - .295 * var(--fw)) calc(.21 * var(--fw)); grid-template-rows: var(--H);
