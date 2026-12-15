@@ -18,6 +18,7 @@ import { Lottie } from '../../components/micro/Lottie';
 import Projects04 from './Projects04';
 import Workflow04 from './Workflow04';
 import Notes04 from './Notes04';
+import StackWidget04 from './StackWidget04';
 import { DEPTH_K, DepthImg, useTilt, V147 } from './Spatial04';
 import { usePhoneRims } from './PhoneRim04';
 import { sCorner, sysCurve } from './curve';
@@ -561,8 +562,10 @@ export default function Iteration04() {
           <ProjectStack onOpen={id => go('project', id)} />
           {test && <HomeTiles />}
           <i className="sep4" aria-hidden="true" /> {/* the separation between the two sections: whatever the column has left */}
+          {test ? <StackWidget04 onOpen={id => go('lab', id)} /> /* on test (15 Dec): the stack widget in Off duty's place, without a heading */ : <>
           <div className="pill4 off"><h2 className="h2-4">Off duty</h2></div> {/* the heading outside the box, an H2 like Projects (Nitish, 21 Oct) */}
           <section className="off4"><PhotoStack fan tints={GREYS} caption /></section>
+          </>}
         </motion.aside>
         </>)}
       </div>

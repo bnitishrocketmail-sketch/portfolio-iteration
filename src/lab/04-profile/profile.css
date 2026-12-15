@@ -98,6 +98,7 @@
   .it04.test4 .col4 > .stack4 { aspect-ratio: auto; flex: 0 1000 calc(var(--ch) * 2.5525); min-height: calc(var(--ch) * 1.9); }
   .it04.test4 .col4 > .sep4 { flex: none; height: var(--mx, 1.4cqw); }
   .it04.test4 .col4 > .off4 { flex: 1 1 var(--ch); min-height: 0; }
+  .it04.test4 .col4 > .stackw4 { aspect-ratio: auto; flex: 1 1 var(--ch); min-height: 0; } /* the widget takes what Off duty and its heading took */
 }
 
 /* iOS corners (Nitish, 22 Oct: "all the corner radii should be the iOS curve"; a control, Corners, to compare and roll back):
@@ -623,6 +624,25 @@
    mid grey on every card; centred on the front card, 28% from the top on the ones behind (whole above the card in front). */
 .stack4 { position: relative; min-height: 0; aspect-ratio: 165 / 288.43; width: 100%; } /* a card 165 × 113, each of the three behind peeking 51.75% of a card: 113 × (1 + 3 × .5175) = 288.43 (5 Dec; was three cards at 57.5%, 243) */
 .deck4 { position: absolute; inset: 0; }
+/* on test (15 Dec): the stack widget in Off duty's place — one box, its pages travelling vertically, dots at the right.
+   The box is the tray (the system's dark ground) the pages shrink on while they travel; each page a photo or a clip,
+   filled, with its title at the foot the way a memory is titled: the name in bold, a small-caps line under it */
+.stackw4 { position: relative; overflow: hidden; isolation: isolate; min-height: 0; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: var(--g2); box-shadow: var(--shadow-el); -webkit-mask-image: linear-gradient(#000 0 0); }
+.sw4-track { position: absolute; inset: 0; will-change: transform; }
+.sw4-page { position: absolute; left: 0; width: 100%; height: 100%; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); overflow: hidden; background: #101014; -webkit-mask-image: linear-gradient(#000 0 0); }
+.sw4-hit { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.sw4-hit { cursor: pointer; }
+.sw4-page img, .sw4-page video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sw4-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: .3em; padding: 28% 2.2em .95em 1.05em; color: #fff; pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, .62), rgba(0, 0, 0, .34) 38%, rgba(0, 0, 0, 0)); font: 600 var(--t-meta)/1.2 var(--f-copy); }
+.sw4-cap b { font: 700 calc(var(--t-title) * 1.22)/1.18 var(--f-copy); letter-spacing: -.005em; text-wrap: balance; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
+.sw4-cap i { font-style: normal; text-transform: uppercase; letter-spacing: .07em; opacity: .86; }
+.sw4-dots { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; opacity: 0; transition: opacity .35s ease; z-index: 3; padding: 4px 2px; }
+.stackw4.sw4-on .sw4-dots, .sw4-dots:focus-within { opacity: 1; transition-duration: .15s; }
+.sw4-dots button { display: grid; place-items: center; width: 18px; height: 12px; padding: 0; border: 0; background: none; cursor: pointer; }
+.sw4-dots i { width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .4; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 1px 3px rgba(0, 0, 0, .4); transition: opacity .25s ease; }
+.sw4-dots button[aria-selected="true"] i { opacity: 1; }
+.col4 > .stackw4 { width: 100%; aspect-ratio: 165 / 113; flex: none; }
 /* on test (?test=on, 7 Dec): two square tiles under the stack — the tools on the light ground, the companies on the dark */
 .tiles4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tile-g, 12px); margin-top: var(--tile-g, 12px); flex: none; }
 .tile4 { aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; list-style: none; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); box-shadow: var(--shadow-el); overflow: hidden; }
@@ -1089,6 +1109,7 @@
      (were 14 / 12), so every box's text starts on one line down the page. A title's capitals start .2em under its
      line (Title, 17px, 1.2) */
   .off4 { padding: calc(24px - .2 * var(--t-title)) 24px; }
+  .col4 > .stackw4 { margin-top: var(--tile-g, 12px); min-height: 220px; } /* on test: the widget a tile's gap under the tiles */
   .seeall4 { display: inline-flex; align-items: center; gap: .35em; padding: .45em 0 .45em .8em; margin: -.45em 0; /* its tap padding kept out of the heading row's height */ border: 0; background: none; color: var(--line-ink); font: 500 var(--t-meta)/1.2 var(--f-copy); opacity: .8; cursor: pointer; }
   .stack4 { aspect-ratio: auto; width: auto; margin: 0 calc(-1 * var(--gut)); } /* edge to edge: the gutter as the row's inset */
   .deck4.rail { position: static; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); padding: 6px var(--gut) 32px; margin: -6px 0 -28px; scrollbar-width: none; } .deck4.rail::-webkit-scrollbar { display: none; } /* room for the cards' whole shadow (24 Oct: a scroller clips its overflow, and the 4px foot cut the shadow — it reaches 32px under a card, 4 over it), given back with the negative margins so the spacing stays */
