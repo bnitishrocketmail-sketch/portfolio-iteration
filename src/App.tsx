@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LabIndex from './lab/LabIndex';
 import Iteration01 from './lab/01-sheet/Iteration01';
@@ -6,6 +7,7 @@ import System04 from './lab/04-profile/System04';
 import OrbLab04 from './lab/04-profile/OrbLab04';
 import Iteration02 from './lab/02-field/Iteration02';
 import Iteration03 from './lab/03-console/Iteration03';
+const Cards04 = lazy(() => import('./lab/04-profile/DataCards04')); /* its own chunk: not part of the portfolio */
 
 /* Routes. `/` points at the current iteration until one is adopted as the site. */
 export default function App() {
@@ -23,6 +25,7 @@ export default function App() {
         <Route path="/lab/04-profile/:view?" element={<Iteration04 />} />
         <Route path="/lab/04-profile/projects/:pid" element={<Iteration04 />} />
         <Route path="/lab/04-profile/lab/:lid" element={<Iteration04 />} /> {/* a Lab project's page, on the Lab tab (23 Oct) */} {/* a case study, on the Projects tab */} {/* one route for home and the sections, so a tab change never remounts the screen */}
+        <Route path="/lab/04-cards" element={<Suspense fallback={null}><Cards04 /></Suspense>} /> {/* the home's data-card examples (17 Dec), unlinked */}
         <Route path="/lab/04-orb" element={<OrbLab04 />} /> {/* the Workflow page's orb, on its own while it is tuned */}
         <Route path="/lab/04-system" element={<System04 />} /> {/* 04's design system — not a page of the portfolio */}
         <Route path="/lab/02-field" element={<Iteration02 />} />

@@ -38,7 +38,8 @@ const STACK: Record<State, LayerSpec[]> = {
   thinking: [{ n: 'gradient', loop: true, cls: 'bg' }, { n: 'thinking', loop: true }, { n: 'default', loop: false, cls: 'b held' }],
   talking: [{ n: 'gradient', loop: true, cls: 'bg' }, { n: 'talking', loop: true, cls: 'b swell' }],
 };
-function BCell({ state, on }: { state: State; on: boolean }) {
+export type BState = State;
+export function BCell({ state, on }: { state: State; on: boolean }) { /* exported (17 Dec): the home's data-card examples play the same cells */
   const ref = useRef<HTMLDivElement>(null);
   const anims = useRef<AnimationItem[]>([]);
   const onRef = useRef(on); onRef.current = on;

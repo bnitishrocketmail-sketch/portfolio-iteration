@@ -1,0 +1,100 @@
+/* The home's data-card examples (17 Dec; DataCards04.tsx). One card is the two tiles and their gap: 277.33 × 130.67 at
+   1440. Its container is the tiles' (the system's dark ground, corner, curve, shadow, rim); its type the project
+   cards' (title 600 --t-title, meta 500 --t-meta at .72); its insets theirs (1.4cqw sides, 1.1cqw top). */
+.dc4 { --px: 1.4cqw; --py: 1.2cqw; position: relative; box-sizing: border-box; display: flex; margin: 0; padding: var(--py) var(--px); list-style: none; aspect-ratio: 277.33 / 130.67; min-width: 0; overflow: hidden; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: var(--g2); box-shadow: var(--shadow-el); color: #fff; font-family: var(--f-copy); text-align: left; }
+.dc4 :is(dl, dd, dt) { margin: 0; }
+.dc-k { display: flex; align-items: center; gap: .5em; font: 500 var(--t-meta)/1.3 var(--f-copy); opacity: .72; white-space: nowrap; }
+.dc-k svg { width: 1.05em; height: 1.05em; flex: none; }
+.dc-t { font: 600 var(--t-title)/1.2 var(--f-copy); }
+.dc-m { font: 500 var(--t-meta)/1.3 var(--f-copy); opacity: .72; }
+.dc-col { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+.dc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.dc-go { display: grid; place-items: center; width: calc(var(--t-title) * 1.75); aspect-ratio: 1; border-radius: 50%; background: var(--nav-bg); color: var(--nav-ink); flex: none; }
+.dc-go .arrow4 { width: 52%; height: 52%; }
+
+/* P1: three figures */
+.dc-num { flex-direction: column; justify-content: space-between; }
+.dc-num dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--px); }
+.dc-num dt { font: 600 var(--t-h2)/1 var(--f-head); letter-spacing: -.01em; }
+.dc-num dd { margin-top: .5em; font: 500 var(--t-meta)/1.25 var(--f-copy); opacity: .72; }
+
+/* P2: three lines */
+.dc-rec { flex-direction: column; justify-content: center; padding-block: 0; }
+.dc-rec li { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; padding: .62em 0; }
+.dc-rec li + li { border-top: 1px solid rgb(255 255 255 / .1); }
+.dc-rec b { font: 600 var(--t-title)/1.2 var(--f-copy); white-space: nowrap; }
+.dc-rec i { font: 500 var(--t-meta)/1.3 var(--f-copy); font-style: normal; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* S1: availability */
+.dc-av { flex-direction: column; gap: 2px; }
+.dc-av .dc-t { margin-top: .5em; }
+.dc-dot { width: .62em; height: .62em; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 .28em rgb(255 255 255 / .22); margin-right: .2em; }
+
+/* S2: now building */
+.dc-now { gap: var(--px); padding: calc(var(--py) * .7); align-items: stretch; }
+.dc-thumb { height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc((var(--r) - var(--py) * .7) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); flex: none; background: #101014; }
+.dc-now .dc-col { justify-content: center; }
+.dc-now .dc-t { font: 600 var(--t-h2)/1.1 var(--f-head); letter-spacing: -.01em; margin: .15em 0 .2em; }
+
+/* S3: latest post */
+.dc-post { flex-direction: column; gap: .5em; }
+.dc-post .dc-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* M1, M2: the B beside its figures */
+.dc-spec, .dc-sm, .dc-ease { gap: calc(var(--px) * .7); padding-left: calc(var(--px) * .5); align-items: center; }
+.dc-spec, .dc-sm { padding-block: calc(var(--py) * .35); } /* the B nearly the card's height: its rings are most of its canvas */
+.dc-b { position: relative; height: 100%; aspect-ratio: 460 / 500; flex: none; }
+.dc-b .bst { width: 100%; }
+.dc-spec dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55em var(--px); margin-top: .6em; }
+.dc-spec dt { font: 600 var(--t-title)/1.15 var(--f-copy); white-space: nowrap; }
+.dc-spec dd { font: 500 var(--t-meta)/1.25 var(--f-copy); opacity: .72; white-space: nowrap; }
+.dc-bs > span { position: absolute; inset: 0; opacity: 0; transition: opacity 250ms linear; } /* the rig's dissolve */
+.dc-bs > span.on { opacity: 1; }
+.dc-chips { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .65em; }
+.dc-chips i { padding: .28em .7em; border-radius: 999px; background: rgb(255 255 255 / .1); font: 500 var(--t-meta)/1.3 var(--f-copy); font-style: normal; color: rgb(255 255 255 / .72); transition: background-color 250ms linear, color 250ms linear; }
+.dc-chips i.on { background: var(--nav-bg); color: var(--nav-ink); }
+
+/* M3: the curve */
+.dc-ease { padding-left: var(--px); gap: var(--px); }
+.dc-graph { position: relative; height: 84%; aspect-ratio: 1; flex: none; border-left: 1px solid rgb(255 255 255 / .22); border-bottom: 1px solid rgb(255 255 255 / .22); }
+.dc-graph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dc-graph path { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.dc-gx, .dc-gy { position: absolute; inset: 0; }
+.dc-gy::after { content: ""; position: absolute; left: 0; bottom: 0; width: 9px; height: 9px; margin: 0 0 -4.5px -4.5px; border-radius: 50%; background: var(--nav-bg); box-shadow: 0 0 0 3px rgb(255 255 255 / .2); }
+.dc-ease .dc-t { font: 600 var(--t-h2)/1.1 var(--f-head); letter-spacing: -.01em; margin-top: .15em; }
+.dc-track { position: relative; height: 6px; margin-top: auto; border-radius: 3px; background: rgb(255 255 255 / .1); }
+.dc-track i { position: absolute; left: 0; top: 0; width: 22%; height: 100%; border-radius: 3px; background: #fff; }
+/* one 1.9 s cycle: the move takes the sheet's 420 ms (22.1%) on the sheet's curve, then rests and fades back. The dot
+   crosses the graph at a constant rate while it rises on the curve, so it traces the line exactly */
+@media (prefers-reduced-motion: no-preference) {
+  .dc-gx { animation: dc-x 1.9s linear infinite; } .dc-gy { animation: dc-y 1.9s linear infinite; } .dc-track i { animation: dc-p 1.9s linear infinite; }
+}
+@keyframes dc-x { 0% { transform: translateX(0); opacity: 1; } 22.1% { transform: translateX(100%); } 80% { transform: translateX(100%); opacity: 1; } 90% { transform: translateX(100%); opacity: 0; } 91% { transform: translateX(0); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@keyframes dc-y { 0% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 22.1%, 90% { transform: translateY(-100%); } 91%, 100% { transform: translateY(0); } }
+@keyframes dc-p { 0% { left: 0; opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 22.1% { left: 78%; } 80% { left: 78%; opacity: 1; } 90% { left: 78%; opacity: 0; } 91% { left: 0; opacity: 0; } 100% { left: 0; opacity: 1; } }
+
+/* in the tiles' place on the test home */
+.col4 > .dc4 { width: 100%; margin-top: var(--tile-g, 12px); flex: none; }
+
+/* the examples' page: 04's ground and tokens, a container the home's frame's width so the cqw tokens read as they do at
+   home, the cards at the right column's width */
+.it04.cg4 { display: block; overflow: hidden auto; padding: 48px 0 96px; } /* 04's screen is fixed to the window (the app's body centres and clips), so this page scrolls inside it */
+.cg4-frame { container-type: inline-size; width: min(1333px, calc(100vw - 64px)); margin: 0 auto; }
+.cg4-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.cg4-head p { margin: 10px 0 0; max-width: 56ch; font: 400 var(--t-body)/1.45 var(--f-copy); color: var(--h2-ink, var(--ink)); opacity: .72; }
+.cg4-theme { padding: .5em 1.1em; border: 0; border-radius: 999px; background: var(--nav-bg); color: var(--nav-ink); font: 500 var(--t-meta)/1.3 var(--f-copy); cursor: pointer; }
+.cg4-sec { margin-top: 56px; }
+.cg4-grid { display: grid; grid-template-columns: repeat(auto-fill, 20.8cqw); gap: 40px 3.2cqw; margin-top: 20px; }
+.cg4-grid figure { margin: 0; min-width: 0; }
+.cg4-grid figcaption { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; color: var(--h2-ink, var(--ink)); }
+.cg4-grid figcaption b { font: 600 var(--t-title)/1.2 var(--f-copy); }
+.cg4-grid figcaption span { font: 400 var(--t-meta)/1.45 var(--f-copy); opacity: .72; }
+.cg4-grid figcaption a { display: inline-flex; align-items: center; gap: .4em; margin-top: 2px; font: 500 var(--t-meta)/1.3 var(--f-copy); color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cg4-grid figcaption .arrow4 { width: 1em; height: 1em; }
+@media (max-width: 1024px) {
+  .dc4 { --px: 24px; --py: 20px; }
+  .it04.cg4 { padding: var(--gut) var(--gut) 120px; }
+  .cg4-frame { --ph-zoom: .85; width: 100%; zoom: .85; } /* the phone's pages are drawn at 85%: the same here, so a card is the size it is on the home */
+  .cg4-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cg4-sec { margin-top: 44px; }
+}
