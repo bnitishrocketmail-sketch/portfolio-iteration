@@ -25,6 +25,15 @@ import './datacards.css';
    figure or a title only he has — not invented here. The motion in these is his own animations and his own values; the
    only timings picked here are the rests between loops (the state card's 2.6 s a state, the curve's 1.9 s cycle). */
 
+/* One skeleton for the four cards of the multi-purpose card (17 Dec, Nitish: "At a few places, padding and spacing is
+   inconsistent in the card. The layouting specifically with the CTA button. So analyze and fix it"). What was uneven,
+   measured: the round button sat top right on two cards and bottom right on the other two, so it jumped corner as the
+   card turned; where it sat in the foot, the foot's text was centred on it and so stood 31 px off the bottom while the
+   other cards' last line stood 22; under it on the numbers card the "16" had 3 px of air; the Lottie Squad's headline
+   was a size larger than the other cards' titles and alone had a rule under it; and the label-to-title gap was three
+   different values. Now every card is: a head row — its label at the left, its button at the right, both starting on
+   the inset, the row as tall as the button; the body one fixed gap under that row; the last line's baseline on the
+   inset at the foot. Same button place, same title size, same gaps, card after card */
 export const CARD_IDS = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 export type CardId = (typeof CARD_IDS)[number];
 
@@ -37,8 +46,7 @@ export type CardId = (typeof CARD_IDS)[number];
 function Numbers() {
   return (
     <div className="dc4 dc-num">
-      <span className="dc-k">In numbers</span>
-      <a className="dc-go" href={LINKS.cv} target="_blank" rel="noopener" aria-label="View CV (a PDF, opens in a new tab)"><Arrow04 out /></a>
+      <span className="dc-head"><span className="dc-k">In numbers</span><a className="dc-go" href={LINKS.cv} target="_blank" rel="noopener" aria-label="View CV (a PDF, opens in a new tab)"><Arrow04 out /></a></span>
       <dl>
         <div><dt>7</dt><dd>years in design</dd></div>
         <div><dt>4</dt><dd>companies</dd></div>
@@ -71,8 +79,7 @@ function Squad() {
   const lf = SOCIAL[2];
   return (
     <div className="dc4 dc-sq">
-      <span className="dc-k"><svg viewBox={lf.box} aria-hidden="true"><path d={lf.path} fill="currentColor" /></svg>LottieFiles</span>
-      <a className="dc-go" href={SQUAD_URL} target="_blank" rel="noreferrer" aria-label="The Lottie Squad on LottieFiles"><Arrow04 out /></a>
+      <span className="dc-head"><span className="dc-k"><svg viewBox={lf.box} aria-hidden="true"><path d={lf.path} fill="currentColor" /></svg>LottieFiles</span><a className="dc-go" href={SQUAD_URL} target="_blank" rel="noreferrer" aria-label="The Lottie Squad on LottieFiles"><Arrow04 out /></a></span>
       <b className="dc-t">Lottie Squad member</b>
       <dl className="dc-foot">
         <div><dt>278</dt><dd>published Lotties</dd></div>
@@ -88,10 +95,10 @@ function Available() {
   useEffect(() => { const i = window.setInterval(() => setT(delhi()), 20000); return () => clearInterval(i); }, []);
   return (
     <div className="dc4 dc-av">
-      <span className="dc-k"><i className="dc-dot" />Available</span>
+      <span className="dc-head"><span className="dc-k"><i className="dc-dot" />Available</span><a className="dc-go" href={MAIL} aria-label="Email Nitish"><Arrow04 out /></a></span>
       <b className="dc-t">Open to product design roles</b>
       <span className="dc-m">Delhi NCR · Remote</span>
-      <span className="dc-foot"><span className="dc-m">{t} in Delhi</span><a className="dc-go" href={MAIL} aria-label="Email Nitish"><Arrow04 out /></a></span>
+      <span className="dc-foot"><span className="dc-m">{t} in Delhi</span></span>
     </div>
   );
 }
@@ -121,9 +128,9 @@ function Post() {
   const li = SOCIAL[0];
   return (
     <div className="dc4 dc-post">
-      <span className="dc-k"><svg viewBox={li.box} aria-hidden="true"><path d={li.path} fill="currentColor" /></svg>Latest post</span>
+      <span className="dc-head"><span className="dc-k"><svg viewBox={li.box} aria-hidden="true"><path d={li.path} fill="currentColor" /></svg>Latest post</span><a className="dc-go" href={POST.href} target="_blank" rel="noreferrer" aria-label="Open the post on LinkedIn"><Arrow04 out /></a></span>
       <b className="dc-t">{POST.line}</b>
-      <span className="dc-foot"><span className="dc-m">{POST.date}</span><a className="dc-go" href={POST.href} target="_blank" rel="noreferrer" aria-label="Open the post on LinkedIn"><Arrow04 out /></a></span>
+      <span className="dc-foot"><span className="dc-m">{POST.date}</span></span>
     </div>
   );
 }
@@ -245,7 +252,6 @@ const SLIDES: [string, string][] = [
   ['Photo', 'One of your photos with its caption, a different one each time round. This is the old Off duty card\'s content.'],
   ['Dew', 'A six-second clip of Dew from its prototype.'],
   ['Vela', 'A six-second clip of Vela from its prototype.'],
-  ['Where I am', 'The globe, New Delhi, From West Delhi and the live time. One turn every 48 seconds.'],
 ];
 export default function Cards04() {
   const [light, setLight] = useState(() => { try { return localStorage.getItem('imakeuimove-theme') === 'light'; } catch { return false; } });
@@ -284,7 +290,7 @@ export default function Cards04() {
 
         <section className="cg4-sec">
           <h2 className="h2-4">Card 2: the multi-purpose card</h2>
-          <h3 className="cg4-kind">Its four slides, each held still</h3>
+          <h3 className="cg4-kind">Its three slides, each held still</h3>
           <div className="cg4-grid">
             {SLIDES.map(([n, note], i) => (
               <figure key={n}><StackWidget04 onOpen={open} pin={i} /><figcaption><b>W{i + 1} · {n}</b><span>{note}</span></figcaption></figure>
@@ -292,7 +298,7 @@ export default function Cards04() {
           </div>
           <h3 className="cg4-kind">As it runs on the home page</h3>
           <div className="cg4-grid">
-            <figure><StackWidget04 onOpen={open} /><figcaption><b>W · All four, turning</b><span>A new slide every five to six seconds; the dots on the right jump to one. It waits while the pointer is on it.</span><Link to="/lab/04-profile?test=on">See it on the home page<Arrow04 /></Link></figcaption></figure>
+            <figure><StackWidget04 onOpen={open} /><figcaption><b>W · All three, turning</b><span>A new slide every five to six seconds; the dots on the right jump to one. It waits while the pointer is on it.</span><Link to="/lab/04-profile?test=on">See it on the home page<Arrow04 /></Link></figcaption></figure>
           </div>
         </section>
       </div>

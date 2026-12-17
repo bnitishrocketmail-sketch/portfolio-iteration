@@ -24,8 +24,11 @@ const CLIPS: Clip[] = [
    am from … the local time as well … don't clutter it too much"): a last page, where he is — the globe (Globe04), and in
    the caption's place three lines: New Delhi, India; From West Delhi (both his answers); the time there, live, with its
    offset from UTC for someone reading from another country */
-const N = CLIPS.length + 2;                       /* the photo, the clips, then where he is */
-const GLOBE = N - 1;
+/* the globe's page is set aside (17 Dec, later, Nitish: "remove the globe card from the second multi-purpose card. We'll
+   add it if we need it later"): WITH_GLOBE brings it back as the last page; Globe04 and its dots stay in the code */
+const WITH_GLOBE = false;
+const N = CLIPS.length + 1 + (WITH_GLOBE ? 1 : 0); /* the photo, the clips (and, when it is on, where he is) */
+const GLOBE = WITH_GLOBE ? N - 1 : -1;
 const DWELL = [5500, 6000, 6000, 6000];           /* ms each page stays: the clips their own length */
 /* RideQuest's clip is out (17 Dec, Nitish: "let's remove the RideQuest from this multi-purpose card"): four pages —
    the photo, Dew, Vela, where he is. A clip that opens a Lab page is still supported (`open`), none has one now */
