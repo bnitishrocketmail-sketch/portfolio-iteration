@@ -101,6 +101,7 @@
   .it04.test4 .col4 > .sep4 { flex: none; height: var(--tile-g); } /* 15 Dec (Nitish: the space above the widget and above the tiles "not equally distributed"): one gap, the tiles' own, between the stack, the tiles and the widget */
   .it04.test4 .col4 > .off4 { flex: 1 1 var(--ch); min-height: 0; }
   .it04.test4 .col4 > .stackw4 { aspect-ratio: auto; flex: 1 1 var(--ch); min-height: 0; } /* the widget takes what Off duty and its heading took */
+  .it04.test4 .stack4 .pc-name { --ci: calc(var(--r) * .8); left: var(--ci); right: var(--ci); top: calc(var(--ci) - .25 * var(--t-title)); } /* on test (17 Dec): the project cards' names on the same inset as the two cards under them (80% of the radius, to the capitals' top), so the column's text keeps one left edge; the pill is placed from the name, so it follows. The live home keeps 1.4cqw / 1.1cqw until he says */
   /* live since p423 (15 Dec, Nitish: "the iOS rim, we will bring that … to the live build … and we'll also add the iOS rim to the navigation bar"): every rule below is on the open layout (.open4), not the test class, and takes in Off duty and the nav bar. */
   /* the iOS rim on the test home's boxes (15 Dec, Nitish: "the containers' corners that we have used, the iOS glass ones …
      for project cards, these two square widgets, the card below it as well, and the main illustration container for
@@ -656,7 +657,7 @@
 button.sw4-hit { cursor: pointer; }
 .sw4-page img, .sw4-page video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sw4-globe { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } /* the "where I am" page's globe (Globe04): drawn to the page's own size, its centre right of the middle so the caption has the left */
-.sw4-cap { position: absolute; left: 1.4cqw; right: calc(1.2cqw + 14px); bottom: 1.1cqw; z-index: 1; display: flex; flex-direction: column; gap: 2px; color: #fff; pointer-events: none; } /* 15 Dec (Nitish: "use the same ones which we have used in the project cards… the padding inside the card"): a project card's name and meta — the same two styles, the same gap, the same insets, here from the foot (the right keeps clear of the dots) */
+.sw4-cap { --ci: calc(var(--r) * .8); position: absolute; left: var(--ci); right: calc(var(--ci) + 10px); bottom: calc(var(--ci) - .3 * var(--t-meta)); /* 17 Dec: the cards' text inset, 80% of the radius, to the last line's baseline (see datacards.css); was 1.4cqw and 1.1cqw */ z-index: 1; display: flex; flex-direction: column; gap: 2px; color: #fff; pointer-events: none; } /* 15 Dec (Nitish: "use the same ones which we have used in the project cards… the padding inside the card"): a project card's name and meta — the same two styles, the same gap, the same insets, here from the foot (the right keeps clear of the dots) */
 .sw4-cap b { font: 600 var(--t-title)/1.2 var(--f-copy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* title */
 .sw4-cap i { font: 500 var(--t-meta)/1.3 var(--f-copy); font-style: normal; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* meta */
 .sw4-hit::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 58%; pointer-events: none; background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, .3) 42%, rgba(0, 0, 0, 0)); } /* the photo or the clip darkened under the words */
@@ -1137,7 +1138,7 @@ button.sw4-hit { cursor: pointer; }
      line (Title, 17px, 1.2) */
   .off4 { padding: calc(24px - .2 * var(--t-title)) 24px; }
   .col4 > .stackw4 { margin-top: var(--tile-g, 12px); min-height: 220px; } /* on test: the widget a tile's gap under the tiles */
-  .sw4-cap { left: 24px; right: 38px; bottom: calc(24px - .2 * var(--t-meta)); gap: calc(4px / var(--ph-zoom, .85)); } /* the phone's card insets: 24, and 4 between a name and its meta */
+  .sw4-cap { gap: calc(4px / var(--ph-zoom, .85)); } /* the phone's card insets: 24, and 4 between a name and its meta */
   .seeall4 { display: inline-flex; align-items: center; gap: .35em; padding: .45em 0 .45em .8em; margin: -.45em 0; /* its tap padding kept out of the heading row's height */ border: 0; background: none; color: var(--line-ink); font: 500 var(--t-meta)/1.2 var(--f-copy); opacity: .8; cursor: pointer; }
   .stack4 { aspect-ratio: auto; width: auto; margin: 0 calc(-1 * var(--gut)); } /* edge to edge: the gutter as the row's inset */
   .deck4.rail { position: static; display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); padding: 6px var(--gut) 32px; margin: -6px 0 -28px; scrollbar-width: none; } .deck4.rail::-webkit-scrollbar { display: none; } /* room for the cards' whole shadow (24 Oct: a scroller clips its overflow, and the 4px foot cut the shadow — it reaches 32px under a card, 4 over it), given back with the negative margins so the spacing stays */
@@ -1153,6 +1154,7 @@ button.sw4-hit { cursor: pointer; }
   .it04 { --gut: clamp(22px, 6.5vw, 30px); --wg: clamp(18px, 5.4vw, 24px); --r: calc(clamp(24px, 7.2vw, 32px) / var(--ph-zoom, .85)); }
   .it04 .col4 { --tile-g: calc(var(--wg) / var(--ph-zoom, .85)); }
   .it04 .deck4.rail { gap: var(--tile-g); }
+  .it04.test4 .deck4.rail .pc-name { --ci: calc(var(--r) * .8); left: var(--ci); right: var(--ci); top: calc(var(--ci) - .25 * var(--t-title)); } /* on test (17 Dec): the same inset on the phone's project cards */
   .it04 .tiles4 { margin-top: calc(var(--tile-g) - 4px); } /* the rail keeps 4px of its own under the cards (its shadow's room, less the margin that gives it back): taken off, so cards-to-tiles is the same gap as tiles-to-widget */
   .it04.it04.it04.it04.it04 .navcol4 { width: min(calc(100vw - 2 * var(--gut)), 380px); } /* the bar's sides on the boxes' sides (it stood 16 from the screen, the boxes now 25); the class repeated to outweigh the bar's own rule, which the build folds into one :is() at its heaviest selector's weight */
 

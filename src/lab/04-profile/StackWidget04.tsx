@@ -18,7 +18,7 @@ import Globe04 from './Globe04';
 type Clip = { id: string; title: string; sub: string; src: string; poster: string; at?: string; open?: string };
 const CLIPS: Clip[] = [
   { id: 'dew', title: 'Dew', sub: 'AI companion · Concept', src: '/widget/dew.mp4', poster: '/widget/dew.webp' },
-  { id: 'vela', title: 'Vela', sub: 'Fox-spirit assistant · Concept', src: '/widget/vela.mp4', poster: '/widget/vela.webp', at: '50% 58%' },
+  { id: 'vela', title: 'Vela', sub: 'Fox-spirit assistant · Concept', src: '/widget/vela.mp4', poster: '/widget/vela.webp', at: '50% 88%' }, /* 17 Dec (Nitish: "zoom out Vela a little more in that card. It's too close"): the clip taken again from the prototype over a 700 px square of the scene (was 540), so Vela is about three-quarters the size she was; placed so she sits whole above the caption's foot */
 ];
 /* 17 Dec (Nitish: "I want to add one more thing … a globe … rotating, and the data related to my location and where I
    am from … the local time as well … don't clutter it too much"): a last page, where he is — the globe (Globe04), and in
@@ -36,6 +36,14 @@ function Where({ active, still }: { active: boolean; still: boolean }) {
   return <><Globe04 on={active} still={still} /><span className="sw4-cap"><b>New Delhi, India</b><i>From West Delhi</i><i>{t} · UTC+5:30</i></span></>;
 }
 const mod = (a: number, n: number) => ((a % n) + n) % n;
+/* The turn's motion, shared by both of the home's multi-purpose cards. 17 Dec (Nitish: "the transition is too fast … for
+   both of the cards. It should be smooth, and a little slower. And we can actually do the transition one by one"). He
+   gave the direction, not numbers, so these are picked here and are his to change: the travel a spring of .8 s with a
+   .1 bounce (was .5 s, .14); the pages' shrink to .9 a spring of .45 s, held for 380 ms (was .32 s, 250 ms); and the two
+   cards one after the other — the card above first, this one STACK_LAG later (they turned in the same frame at first) */
+export const STACK_TRACK = { type: 'spring', duration: .8, bounce: .1 } as const;
+export const STACK_SHRINK = { type: 'spring', duration: .45, bounce: 0 } as const;
+export const STACK_MOVE_MS = 380, STACK_LAG = 600;
 
 function ClipPage({ clip, active, still }: { clip: Clip; active: boolean; still: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -60,21 +68,23 @@ export default function StackWidget04({ onOpen, pin, onAuto, hold = false }: { o
   const [dots, setDots] = useState(false);
   const [hover, setHover] = useState(false);
   const [seen, setSeen] = useState(() => typeof document === 'undefined' || !document.hidden);
-  const box = useRef<HTMLElement>(null), tMove = useRef(0), tDots = useRef(0), lock = useRef(0), absRef = useRef(0);
+  const box = useRef<HTMLElement>(null), tMove = useRef(0), tDots = useRef(0), tLag = useRef(0), lock = useRef(0), absRef = useRef(0);
   absRef.current = abs;
   const autoRef = useRef(onAuto); autoRef.current = onAuto;
 
   const turn = (to: number) => {
     if (to === absRef.current) return;
     setAbs(to);
-    if (!reduce) { setMoving(true); window.clearTimeout(tMove.current); tMove.current = window.setTimeout(() => setMoving(false), 250); }
+    if (!reduce) { setMoving(true); window.clearTimeout(tMove.current); tMove.current = window.setTimeout(() => setMoving(false), STACK_MOVE_MS); }
     setDots(true); window.clearTimeout(tDots.current); tDots.current = window.setTimeout(() => setDots(false), 1900);
   };
 
   useEffect(() => { const f = () => setSeen(!document.hidden); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   useEffect(() => {                                /* by itself, every five to six seconds */
     if (held || hold || reduce || hover || !seen) return;
-    const t = window.setTimeout(() => { turn(absRef.current + 1); autoRef.current?.(); }, DWELL[mod(abs, N)]);
+    const t = window.setTimeout(() => { /* with a card above keeping step: that one now, this one a beat later */
+      if (autoRef.current) { autoRef.current(); window.clearTimeout(tLag.current); tLag.current = window.setTimeout(() => turn(absRef.current + 1), STACK_LAG); } else turn(absRef.current + 1);
+    }, DWELL[mod(abs, N)]);
     return () => window.clearTimeout(t);
   }, [abs, hover, hold, seen, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {                                /* the wheel over it turns one page a gesture; the page behind doesn't scroll */
@@ -87,7 +97,7 @@ export default function StackWidget04({ onOpen, pin, onAuto, hold = false }: { o
     };
     el.addEventListener('wheel', f, { passive: false }); return () => el.removeEventListener('wheel', f);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { window.clearTimeout(tMove.current); window.clearTimeout(tDots.current); }, []);
+  useEffect(() => () => { window.clearTimeout(tMove.current); window.clearTimeout(tDots.current); window.clearTimeout(tLag.current); }, []);
 
   const cur = mod(abs, N);
   const page = (k: number) => {
@@ -99,7 +109,7 @@ export default function StackWidget04({ onOpen, pin, onAuto, hold = false }: { o
     const open = i > 0 && i < GLOBE ? CLIPS[i - 1].open : undefined;
     return (
       <motion.div key={k} className="sw4-page" style={{ top: `${k * 100}%` }} aria-hidden={!on} initial={false}
-        animate={{ scale: moving ? .9 : 1 }} transition={{ type: 'spring', duration: .32, bounce: 0 }}>
+        animate={{ scale: moving ? .9 : 1 }} transition={STACK_SHRINK}>
         {open ? <button type="button" className="sw4-hit" tabIndex={on ? 0 : -1} onClick={() => onOpen(open)} aria-label={`${CLIPS[i - 1].title}: open it in the Lab`}>{body}</button> : <div className="sw4-hit">{body}</div>}
       </motion.div>
     );
@@ -108,7 +118,7 @@ export default function StackWidget04({ onOpen, pin, onAuto, hold = false }: { o
   return (
     <section className={`stackw4${dots || hover ? ' sw4-on' : ''}`} ref={box} aria-roledescription="carousel" aria-label="A few things, one at a time"
       onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}>
-      <motion.div className="sw4-track" initial={false} animate={{ y: `${-abs * 100}%` }} transition={reduce ? { duration: 0 } : { type: 'spring', duration: .5, bounce: .14 }}>
+      <motion.div className="sw4-track" initial={false} animate={{ y: `${-abs * 100}%` }} transition={reduce ? { duration: 0 } : STACK_TRACK}>
         {[abs - 1, abs, abs + 1].map(page)}
       </motion.div>
       {!held && <div className="sw4-dots" role="tablist" aria-label="Pages">

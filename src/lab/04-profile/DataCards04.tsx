@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BCell, type BState } from './BMachine';
 import { Arrow04 } from './Arrow04';
 import { MAIL, SOCIAL } from './social';
-import StackWidget04 from './StackWidget04';
+import { LINKS } from '../../lib/data';
+import StackWidget04, { STACK_MOVE_MS, STACK_SHRINK, STACK_TRACK } from './StackWidget04';
 import { HomeTiles } from './Iteration04';
 import './profile.css';
 import './case.css';
@@ -29,15 +30,19 @@ export type CardId = (typeof CARD_IDS)[number];
 
 /* 17 Dec, his figures: "7 years is fine"; four companies; and not the patent ("it is not my patent, it was Lenskart's …
    this could be replaced with something else") — the third is picked here from what the site already shows: the three
-   AI assistants he has designed, B for Lenskart and his own Dew and Vela. His to swap */
+   AI assistants he has designed, B for Lenskart and his own Dew and Vela. His to swap. He swapped it the same day
+   ("this should be number of projects delivered … this year … seven projects plus the ones that are already there in
+   the portfolio"): 7 + the nine on the site (five case studies, four Lab pieces) = 16. Said to him: four of the case
+   studies carry 2025 on their cards, and two Lab pieces may be among his seven — the count is his to confirm */
 function Numbers() {
   return (
     <div className="dc4 dc-num">
       <span className="dc-k">In numbers</span>
+      <a className="dc-go" href={LINKS.cv} target="_blank" rel="noopener" aria-label="View CV (a PDF, opens in a new tab)"><Arrow04 out /></a>
       <dl>
         <div><dt>7</dt><dd>years in design</dd></div>
         <div><dt>4</dt><dd>companies</dd></div>
-        <div><dt>3</dt><dd>AI assistants designed</dd></div>
+        <div><dt>16</dt><dd>projects in 2026</dd></div>
       </dl>
     </div>
   );
@@ -104,13 +109,21 @@ function Now() {
   );
 }
 
+/* his latest LinkedIn post, read off his own activity page on 17 Dec (he signed the app's browser in for it): its opening
+   line in his words, the day it went up, its link. A post has no title, so the card shows the opening line and cuts it
+   at two lines. Typed in here, not fetched: it changes when someone changes these three values */
+const POST = {
+  line: 'When you let someone scroll through an animation, every in-between frame can become a still.',
+  date: '17 Dec 2026',
+  href: 'https://www.linkedin.com/feed/update/urn:li:activity:7539288609955151872/',
+};
 function Post() {
   const li = SOCIAL[0];
   return (
     <div className="dc4 dc-post">
       <span className="dc-k"><svg viewBox={li.box} aria-hidden="true"><path d={li.path} fill="currentColor" /></svg>Latest post</span>
-      <b className="dc-t">[The title of your latest LinkedIn post goes here]</b>
-      <span className="dc-foot"><span className="dc-m">[date]</span><a className="dc-go" href={li.href} target="_blank" rel="noreferrer" aria-label="Open LinkedIn"><Arrow04 out /></a></span>
+      <b className="dc-t">{POST.line}</b>
+      <span className="dc-foot"><span className="dc-m">{POST.date}</span><a className="dc-go" href={POST.href} target="_blank" rel="noreferrer" aria-label="Open the post on LinkedIn"><Arrow04 out /></a></span>
     </div>
   );
 }
@@ -170,12 +183,12 @@ function Curve() {
 }
 
 const CARDS: Record<CardId, { kind: string; name: string; note: string; el: () => React.ReactNode }> = {
-  p1: { kind: 'Proof', name: 'In numbers', note: '7 years and 4 companies are yours. The third (3 AI assistants: B, Dew, Vela) is my pick in place of the patent.', el: Numbers },
+  p1: { kind: 'Proof', name: 'In numbers', note: '7 years, 4 companies, and 16 projects this year: your 7 plus the 9 on this site. The arrow opens your CV.', el: Numbers },
   p2: { kind: 'Proof', name: 'Recognition', note: 'Three things other people have said or granted. All three are already on the site.', el: Recognition },
   p3: { kind: 'Proof', name: 'Lottie Squad', note: 'You as a Lottie Squad member, your 278 published Lotties (your figure) and the Coin Rig plugin.', el: Squad },
   s1: { kind: 'Status', name: 'Availability', note: 'Whether you are open to roles, where, and the live time in Delhi. The arrow opens an email to you.', el: Available },
   s2: { kind: 'Status', name: 'Now building', note: 'The one thing you are on right now, with its clip playing. Dew has no page yet, so it opens nothing.', el: Now },
-  s3: { kind: 'Status', name: 'Latest post', note: 'Your newest LinkedIn post. The title and date are stand-ins; they would be typed in by hand each time.', el: Post },
+  s3: { kind: 'Status', name: 'Latest post', note: 'Your newest LinkedIn post: its opening line, date and link, read from your profile on 17 Dec. Updated by hand when you post again.', el: Post },
   m1: { kind: 'Motion', name: 'Spec sheet', note: 'A live animation with what it weighs. The figures are read off the Listening file itself.', el: Spec },
   m2: { kind: 'Motion', name: 'State machine', note: 'The B walks through its states and the current one lights up. Cross-fade is the rig\'s 250 ms.', el: Machine },
   m3: { kind: 'Motion', name: 'Easing curve', note: 'The curve and time of the B\'s sheet transition, with a pill moving on that exact curve.', el: Curve },
@@ -188,9 +201,9 @@ export function DataCard({ id }: { id: CardId }) { const C = CARDS[id].el; retur
    third one … available and open to product design roles card, and one more should be the LinkedIn latest post … the
    transition of both the cards will happen at once … these dots will not be there in our new multi-purpose card").
    Four pages in that order, turned by the stack widget's clock (`tick` goes up each time that one turns by itself), so
-   the two cards move in the same frame — and with the same motion, the widget's own from his reference: the pages
-   travel upward, both a little smaller while they travel (.9, a spring of .32 s), the track on a spring of .5 s with a
-   .14 bounce. No dots, no wheel: it only turns with the other. Under the pointer it asks the other to wait (onHover),
+   the two cards keep step — this one first, the widget a beat later ("one by one", the same day; at first in the same
+   frame) — with the same motion (StackWidget04's STACK_* values): the pages travel upward, both a little smaller
+   while they travel. No dots, no wheel: it only turns with the other. Under the pointer it asks the other to wait (onHover),
    so a link on it holds still. A page out of view is inert */
 const STACK_IDS: CardId[] = ['p1', 'p3', 's1', 's3'];
 const modn = (a: number, n: number) => ((a % n) + n) % n;
@@ -201,16 +214,16 @@ export function DataStack({ tick, onHover }: { tick: number; onHover?: (h: boole
   const first = useRef(true), tMove = useRef(0);
   useLayoutEffect(() => {                          /* before that commit paints, so the pages shrink from the same frame too */
     if (first.current) { first.current = false; return; }
-    if (!reduce) { setMoving(true); window.clearTimeout(tMove.current); tMove.current = window.setTimeout(() => setMoving(false), 250); }
+    if (!reduce) { setMoving(true); window.clearTimeout(tMove.current); tMove.current = window.setTimeout(() => setMoving(false), STACK_MOVE_MS); }
   }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { window.clearTimeout(tMove.current); onHover?.(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="dcs4" aria-roledescription="carousel" aria-label="A few facts, one at a time"
       onPointerEnter={e => { if (e.pointerType === 'mouse') onHover?.(true); }} onPointerLeave={() => onHover?.(false)}>
-      <motion.div className="sw4-track" initial={false} animate={{ y: `${-abs * 100}%` }} transition={reduce ? { duration: 0 } : { type: 'spring', duration: .5, bounce: .14 }}>
+      <motion.div className="sw4-track" initial={false} animate={{ y: `${-abs * 100}%` }} transition={reduce ? { duration: 0 } : STACK_TRACK}>
         {[abs - 1, abs, abs + 1].map(k => (
           <motion.div key={k} className="sw4-page" style={{ top: `${k * 100}%` }} aria-hidden={k !== abs} inert={k !== abs} initial={false}
-            animate={{ scale: moving ? .9 : 1 }} transition={{ type: 'spring', duration: .32, bounce: 0 }}>
+            animate={{ scale: moving ? .9 : 1 }} transition={STACK_SHRINK}>
             <DataCard id={STACK_IDS[modn(k, STACK_IDS.length)]} />
           </motion.div>
         ))}
