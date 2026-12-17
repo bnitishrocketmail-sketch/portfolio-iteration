@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BCell, type BState } from './BMachine';
 import { Arrow04 } from './Arrow04';
@@ -26,14 +27,17 @@ import './datacards.css';
 export const CARD_IDS = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 export type CardId = (typeof CARD_IDS)[number];
 
+/* 17 Dec, his figures: "7 years is fine"; four companies; and not the patent ("it is not my patent, it was Lenskart's …
+   this could be replaced with something else") — the third is picked here from what the site already shows: the three
+   AI assistants he has designed, B for Lenskart and his own Dew and Vela. His to swap */
 function Numbers() {
   return (
     <div className="dc4 dc-num">
       <span className="dc-k">In numbers</span>
       <dl>
-        <div><dt>[X]</dt><dd>years in design</dd></div>
+        <div><dt>7</dt><dd>years in design</dd></div>
         <div><dt>4</dt><dd>companies</dd></div>
-        <div><dt>1</dt><dd>patent pending</dd></div>
+        <div><dt>3</dt><dd>AI assistants designed</dd></div>
       </dl>
     </div>
   );
@@ -66,7 +70,7 @@ function Squad() {
       <a className="dc-go" href={SQUAD_URL} target="_blank" rel="noreferrer" aria-label="The Lottie Squad on LottieFiles"><Arrow04 out /></a>
       <b className="dc-t">Lottie Squad member</b>
       <dl className="dc-foot">
-        <div><dt>[N]</dt><dd>published Lotties</dd></div>
+        <div><dt>278</dt><dd>published Lotties</dd></div>
         <div><dt><a href={RIG_URL} target="_blank" rel="noreferrer">Coin Rig</a></dt><dd>Creator plugin · v1.0.0</dd></div>
       </dl>
     </div>
@@ -166,9 +170,9 @@ function Curve() {
 }
 
 const CARDS: Record<CardId, { kind: string; name: string; note: string; el: () => React.ReactNode }> = {
-  p1: { kind: 'Proof', name: 'In numbers', note: 'Three figures about you. [X] is yours to give; 4 companies and the patent are already on the site.', el: Numbers },
+  p1: { kind: 'Proof', name: 'In numbers', note: '7 years and 4 companies are yours. The third (3 AI assistants: B, Dew, Vela) is my pick in place of the patent.', el: Numbers },
   p2: { kind: 'Proof', name: 'Recognition', note: 'Three things other people have said or granted. All three are already on the site.', el: Recognition },
-  p3: { kind: 'Proof', name: 'Lottie Squad', note: 'You as a Lottie Squad member, your published Lotties and the Coin Rig plugin. [N] is the count of your public Lotties, yours to give.', el: Squad },
+  p3: { kind: 'Proof', name: 'Lottie Squad', note: 'You as a Lottie Squad member, your 278 published Lotties (your figure) and the Coin Rig plugin.', el: Squad },
   s1: { kind: 'Status', name: 'Availability', note: 'Whether you are open to roles, where, and the live time in Delhi. The arrow opens an email to you.', el: Available },
   s2: { kind: 'Status', name: 'Now building', note: 'The one thing you are on right now, with its clip playing. Dew has no page yet, so it opens nothing.', el: Now },
   s3: { kind: 'Status', name: 'Latest post', note: 'Your newest LinkedIn post. The title and date are stand-ins; they would be typed in by hand each time.', el: Post },
@@ -179,15 +183,55 @@ const CARDS: Record<CardId, { kind: string; name: string; note: string; el: () =
 
 export function DataCard({ id }: { id: CardId }) { const C = CARDS[id].el; return <C />; }
 
+/* The first card as a multi-purpose card (17 Dec, Nitish: "I'm planning to keep both the cards multi-purpose. The new
+   one … will have first from the proof, in numbers … The other one should be the Lottie squad member card, and the
+   third one … available and open to product design roles card, and one more should be the LinkedIn latest post … the
+   transition of both the cards will happen at once … these dots will not be there in our new multi-purpose card").
+   Four pages in that order, turned by the stack widget's clock (`tick` goes up each time that one turns by itself), so
+   the two cards move in the same frame — and with the same motion, the widget's own from his reference: the pages
+   travel upward, both a little smaller while they travel (.9, a spring of .32 s), the track on a spring of .5 s with a
+   .14 bounce. No dots, no wheel: it only turns with the other. Under the pointer it asks the other to wait (onHover),
+   so a link on it holds still. A page out of view is inert */
+const STACK_IDS: CardId[] = ['p1', 'p3', 's1', 's3'];
+const modn = (a: number, n: number) => ((a % n) + n) % n;
+export function DataStack({ tick, onHover }: { tick: number; onHover?: (h: boolean) => void }) {
+  const reduce = !!useReducedMotion();
+  const abs = tick;                                /* the page is the clock's count itself, so it changes in the very commit the widget's does */
+  const [moving, setMoving] = useState(false);
+  const first = useRef(true), tMove = useRef(0);
+  useLayoutEffect(() => {                          /* before that commit paints, so the pages shrink from the same frame too */
+    if (first.current) { first.current = false; return; }
+    if (!reduce) { setMoving(true); window.clearTimeout(tMove.current); tMove.current = window.setTimeout(() => setMoving(false), 250); }
+  }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { window.clearTimeout(tMove.current); onHover?.(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section className="dcs4" aria-roledescription="carousel" aria-label="A few facts, one at a time"
+      onPointerEnter={e => { if (e.pointerType === 'mouse') onHover?.(true); }} onPointerLeave={() => onHover?.(false)}>
+      <motion.div className="sw4-track" initial={false} animate={{ y: `${-abs * 100}%` }} transition={reduce ? { duration: 0 } : { type: 'spring', duration: .5, bounce: .14 }}>
+        {[abs - 1, abs, abs + 1].map(k => (
+          <motion.div key={k} className="sw4-page" style={{ top: `${k * 100}%` }} aria-hidden={k !== abs} inert={k !== abs} initial={false}
+            animate={{ scale: moving ? .9 : 1 }} transition={{ type: 'spring', duration: .32, bounce: 0 }}>
+            <DataCard id={STACK_IDS[modn(k, STACK_IDS.length)]} />
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+function StackDemo() { /* on the variants page there is no widget to keep its clock: a turn every six seconds */
+  const [tick, setTick] = useState(0), [hold, setHold] = useState(false);
+  useEffect(() => { if (hold) return; const t = window.setInterval(() => setTick(v => v + 1), 6000); return () => clearInterval(t); }, [hold]);
+  return <DataStack tick={tick} onHover={setHold} />;
+}
+
 /* One page for every variant of both cards (17 Dec, Nitish: "Show me all the variants that we have created for both the
    cards at one place"). Card 1 is the slot of the two square tiles: the tiles as they are on the test home, then the
-   nine data cards by kind. Card 2 is the multi-purpose card (the stack widget): each of its five pages held still in a
+   nine data cards by kind. Card 2 is the multi-purpose card (the stack widget): each of its pages held still in a
    box of its own, at the widget's size, and the widget once more running as it does on the home. */
 const SLIDES: [string, string][] = [
   ['Photo', 'One of your photos with its caption, a different one each time round. This is the old Off duty card\'s content.'],
   ['Dew', 'A six-second clip of Dew from its prototype.'],
   ['Vela', 'A six-second clip of Vela from its prototype.'],
-  ['RideQuest', 'A clip from your recording. Tapping it opens RideQuest\'s Lab page.'],
   ['Where I am', 'The globe, New Delhi, From West Delhi and the live time. One turn every 48 seconds.'],
 ];
 export default function Cards04() {
@@ -207,7 +251,8 @@ export default function Cards04() {
           <h2 className="h2-4">Card 1: in place of the two square tiles</h2>
           <h3 className="cg4-kind">On the test link now</h3>
           <div className="cg4-grid">
-            <figure><HomeTiles /><figcaption><b>T · The two tiles</b><span>Tools on the left, companies on the right. Any card below would take this whole width.</span><Link to="/lab/04-profile?test=on&card=off">See them on the home page<Arrow04 /></Link></figcaption></figure>
+            <figure><StackDemo /><figcaption><b>C · Multi-purpose (now on the test link)</b><span>Four pages: In numbers, Lottie Squad, Availability, Latest post. No dots; on the home it turns together with card 2.</span><Link to="/lab/04-profile?test=on&card=stack">See it on the home page<Arrow04 /></Link></figcaption></figure>
+            <figure><HomeTiles /><figcaption><b>T · The two tiles (before)</b><span>Tools on the left, companies on the right.</span><Link to="/lab/04-profile?test=on&card=tiles">See them on the home page<Arrow04 /></Link></figcaption></figure>
           </div>
           {kinds.map(k => (
             <div key={k}>
@@ -226,7 +271,7 @@ export default function Cards04() {
 
         <section className="cg4-sec">
           <h2 className="h2-4">Card 2: the multi-purpose card</h2>
-          <h3 className="cg4-kind">Its five slides, each held still</h3>
+          <h3 className="cg4-kind">Its four slides, each held still</h3>
           <div className="cg4-grid">
             {SLIDES.map(([n, note], i) => (
               <figure key={n}><StackWidget04 onOpen={open} pin={i} /><figcaption><b>W{i + 1} · {n}</b><span>{note}</span></figcaption></figure>
@@ -234,7 +279,7 @@ export default function Cards04() {
           </div>
           <h3 className="cg4-kind">As it runs on the home page</h3>
           <div className="cg4-grid">
-            <figure><StackWidget04 onOpen={open} /><figcaption><b>W · All five, turning</b><span>A new slide every five to six seconds; the dots on the right jump to one. It waits while the pointer is on it.</span><Link to="/lab/04-profile?test=on">See it on the home page<Arrow04 /></Link></figcaption></figure>
+            <figure><StackWidget04 onOpen={open} /><figcaption><b>W · All four, turning</b><span>A new slide every five to six seconds; the dots on the right jump to one. It waits while the pointer is on it.</span><Link to="/lab/04-profile?test=on">See it on the home page<Arrow04 /></Link></figcaption></figure>
           </div>
         </section>
       </div>

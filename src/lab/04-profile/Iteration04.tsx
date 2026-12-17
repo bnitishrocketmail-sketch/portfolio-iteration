@@ -233,6 +233,7 @@ function CavityBar({ w, h, x, y, cy }: { w: number; h: number; x: number; y: num
    reference's 14. The selection: the tile in the nav highlight's colour, sliding to the tab on the spring the pill had.
    On hover a tag with the tab's name slides in from the bar's right edge and fades, as his page's does. The words and
    the signature are gone from the bar. The cavity version keeps its ball, the icons stepping back when not selected */
+const DataStack04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataStack }))); /* the first card as a multi-purpose card (17 Dec) */
 const DataCard04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataCard }))); /* its own chunk: only the test home with ?card= loads it */
 const CARD_LIST = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 const HL_K = 1.135;
@@ -446,8 +447,10 @@ export default function Iteration04() {
   const open = (frameUrl ?? tweaks['--frame-v'] ?? 'open') === 'open';
   /* the test version (7 Dec, Nitish: "we will not make it in the live version. We'll test it in the other version… we can keep for testing"): ?test=on shows what is being tried, for the visit (sessionStorage); ?test=off ends it. Now on test: the two square tiles under the home's project stack */
   const [test] = useState(() => { try { const q = new URLSearchParams(location.search).get('test'); if (q) sessionStorage.setItem('it04-test', q); return (q ?? sessionStorage.getItem('it04-test')) === 'on'; } catch { return false; } });
-  /* one of the data-card examples in the tiles' place (17 Dec): ?card=p1 … m3 on the test home, ?card=off to go back to the tiles */
-  const [card] = useState<CardId | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
+  /* what stands in the tiles' place on the test home (17 Dec): nothing said, the multi-purpose card; ?card=p1 … m3, that one card held; ?card=tiles, the two tiles */
+  const [card] = useState<CardId | 'tiles' | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return v === 'tiles' ? 'tiles' : (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
+  /* the two multi-purpose cards turn together (17 Dec): the stack widget keeps the clock and says when it has turned by itself; the card above turns on that, and asks it to wait while the pointer is on it */
+  const [stackTick, setStackTick] = useState(0), [stackHold, setStackHold] = useState(false);
   const edge = tweaks['--edge-light'] ?? 'rim'; /* the container's edge light, iOS's rim or off (a control, 23 Oct) */
   const introCard = (tweaks['--intro-v'] ?? 'open') === 'card'; /* open by default (28 Oct, his desktop settings) */ /* the name area as a light card in the cut-out (a control, 27 Oct) */
   const plateDark = tweaks['--plate'] === 'dark'; /* the plate in the selection's dark, what is on it inverted (a control, 27 Oct) */
@@ -620,9 +623,9 @@ export default function Iteration04() {
             <i className="corner4 tr" aria-hidden="true" /> {/* the bracket's mirror at the top right (Nitish, 21 Oct): its top leg on the picture's top line, its right leg on the column's right edge, the cards' */}
           </div>
           <ProjectStack onOpen={id => go('project', id)} items={test ? HOME04.filter(p => p.id !== 'launches') : HOME04} />
-          {test && (card ? <Suspense fallback={<div className="dc4" />}><DataCard04 id={card} /></Suspense> : <HomeTiles />)}
+          {test && (card === 'tiles' ? <HomeTiles /> : <Suspense fallback={<div className="dcs4" />}>{card ? <DataCard04 id={card} /> : <DataStack04 tick={stackTick} onHover={setStackHold} />}</Suspense>)} {/* 17 Dec: the multi-purpose card by default; ?card=tiles the two tiles, ?card=p1 … m3 one card held */}
           <i className="sep4" aria-hidden="true" /> {/* the separation between the two sections: whatever the column has left */}
-          {test ? <StackWidget04 onOpen={id => go('lab', id)} /> /* on test (15 Dec): the stack widget in Off duty's place, without a heading */ : <>
+          {test ? <StackWidget04 onOpen={id => go('lab', id)} onAuto={() => setStackTick(t => t + 1)} hold={stackHold} /> /* on test (15 Dec): the stack widget in Off duty's place, without a heading */ : <>
           <div className="pill4 off"><h2 className="h2-4">Off duty</h2></div> {/* the heading outside the box, an H2 like Projects (Nitish, 21 Oct) */}
           <section className="off4"><PhotoStack fan tints={GREYS} caption /></section>
           </>}

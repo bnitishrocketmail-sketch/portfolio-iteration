@@ -19,7 +19,6 @@ type Clip = { id: string; title: string; sub: string; src: string; poster: strin
 const CLIPS: Clip[] = [
   { id: 'dew', title: 'Dew', sub: 'AI companion · Concept', src: '/widget/dew.mp4', poster: '/widget/dew.webp' },
   { id: 'vela', title: 'Vela', sub: 'Fox-spirit assistant · Concept', src: '/widget/vela.mp4', poster: '/widget/vela.webp', at: '50% 58%' },
-  { id: 'ridequest', title: 'RideQuest', sub: 'Lab · Gamified rides', src: '/widget/ridequest.mp4', poster: '/widget/ridequest.webp', at: '50% 62%', open: 'ridequest' },
 ];
 /* 17 Dec (Nitish: "I want to add one more thing … a globe … rotating, and the data related to my location and where I
    am from … the local time as well … don't clutter it too much"): a last page, where he is — the globe (Globe04), and in
@@ -27,7 +26,9 @@ const CLIPS: Clip[] = [
    offset from UTC for someone reading from another country */
 const N = CLIPS.length + 2;                       /* the photo, the clips, then where he is */
 const GLOBE = N - 1;
-const DWELL = [5500, 6000, 6000, 6000, 6000];     /* ms each page stays: the clips their own length */
+const DWELL = [5500, 6000, 6000, 6000];           /* ms each page stays: the clips their own length */
+/* RideQuest's clip is out (17 Dec, Nitish: "let's remove the RideQuest from this multi-purpose card"): four pages —
+   the photo, Dew, Vela, where he is. A clip that opens a Lab page is still supported (`open`), none has one now */
 const delhiTime = () => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date());
 function Where({ active, still }: { active: boolean; still: boolean }) {
   const [t, setT] = useState(delhiTime);
@@ -47,7 +48,11 @@ function ClipPage({ clip, active, still }: { clip: Clip; active: boolean; still:
 
 /* `pin` (17 Dec, the variants page): held on one page — it does not turn by itself, by the wheel or by dots (none are
    drawn), and that page plays as it does when it is the one in view */
-export default function StackWidget04({ onOpen, pin }: { onOpen: (lab: string) => void; pin?: number }) {
+/* `onAuto` and `hold` (17 Dec, Nitish: "the transition of both the cards will happen at once"): this widget keeps the
+   clock for the home's two multi-purpose cards. Each time it turns by itself it says so (onAuto), and the card above
+   turns on that word, in the same frame, with the same motion; while that card is under the pointer it asks this one
+   to wait (hold), so neither moves. A turn by a dot or the wheel is this card's alone; the next turn is shared again */
+export default function StackWidget04({ onOpen, pin, onAuto, hold = false }: { onOpen: (lab: string) => void; pin?: number; onAuto?: () => void; hold?: boolean }) {
   const reduce = !!useReducedMotion();
   const held = pin != null;
   const [abs, setAbs] = useState(pin ?? 0);       /* the page in view, counted on and never wrapped, so the track only ever moves one page */
@@ -57,6 +62,7 @@ export default function StackWidget04({ onOpen, pin }: { onOpen: (lab: string) =
   const [seen, setSeen] = useState(() => typeof document === 'undefined' || !document.hidden);
   const box = useRef<HTMLElement>(null), tMove = useRef(0), tDots = useRef(0), lock = useRef(0), absRef = useRef(0);
   absRef.current = abs;
+  const autoRef = useRef(onAuto); autoRef.current = onAuto;
 
   const turn = (to: number) => {
     if (to === absRef.current) return;
@@ -67,10 +73,10 @@ export default function StackWidget04({ onOpen, pin }: { onOpen: (lab: string) =
 
   useEffect(() => { const f = () => setSeen(!document.hidden); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   useEffect(() => {                                /* by itself, every five to six seconds */
-    if (held || reduce || hover || !seen) return;
-    const t = window.setTimeout(() => turn(absRef.current + 1), DWELL[mod(abs, N)]);
+    if (held || hold || reduce || hover || !seen) return;
+    const t = window.setTimeout(() => { turn(absRef.current + 1); autoRef.current?.(); }, DWELL[mod(abs, N)]);
     return () => window.clearTimeout(t);
-  }, [abs, hover, seen, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [abs, hover, hold, seen, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {                                /* the wheel over it turns one page a gesture; the page behind doesn't scroll */
     const el = box.current; if (!el || held) return;
     const f = (e: WheelEvent) => {

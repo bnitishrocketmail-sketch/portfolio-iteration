@@ -83,6 +83,15 @@
 @keyframes dc-y { 0% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 22.1%, 90% { transform: translateY(-100%); } 91%, 100% { transform: translateY(0); } }
 @keyframes dc-p { 0% { left: 0; opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 22.1% { left: 78%; } 80% { left: 78%; opacity: 1; } 90% { left: 78%; opacity: 0; } 91% { left: 0; opacity: 0; } 100% { left: 0; opacity: 1; } }
 
+/* the first card as a multi-purpose card (DataStack): the stack widget's tray, track and pages, at the two tiles' size.
+   The tray is a step darker than the pages, so the band between two pages shows while they travel; a page is the
+   card's ground, and the card inside it gives up its own box (ground, corner, shadow, rim) to the tray */
+.dcs4 { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 277.33 / 130.67; min-width: 0; border-radius: calc(var(--r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); background: var(--g1); box-shadow: var(--shadow-el); -webkit-mask-image: linear-gradient(#000 0 0); }
+.dcs4 .sw4-page { background: var(--g2); }
+.dcs4 .dc4 { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; }
+.it04.it04.it04.it04.it04 .dcs4 .dc4::after { content: none; } /* the rim is the tray's (the class repeated to outweigh the rims' rule) */
+.col4 > .dcs4 { width: 100%; margin-top: var(--tile-g, 12px); flex: none; }
+
 /* in the tiles' place on the test home */
 .col4 > .dc4 { width: 100%; margin-top: var(--tile-g, 12px); flex: none; }
 
@@ -107,6 +116,7 @@
 .cg4-grid figcaption .arrow4 { width: 1em; height: 1em; }
 @media (max-width: 1024px) {
   .dc4 { --px: 24px; --py: 20px; }
+  .it04 .col4 > .dcs4, .it04 .col4 > .dc4 { margin-top: calc(var(--tile-g) - 4px); } /* as the tiles: the cards' row keeps 4px of its own under it, so the gap above equals the gap below */
   .it04.cg4 { padding: var(--gut) var(--gut) 120px; }
   .cg4-frame { --ph-zoom: .85; width: 100%; zoom: .85; } /* the phone's pages are drawn at 85%: the same here, so a card is the size it is on the home */
   .cg4-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
