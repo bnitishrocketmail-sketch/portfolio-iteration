@@ -638,6 +638,15 @@
 /* the Projects heading: no container of its own (Nitish, 14 Oct) — an H2 in the name's face, on the column's row */
 .pill4 { position: relative; display: flex; align-items: center; padding: 1.1cqw .4cqw 0; min-height: 0; } .pill4 .h2-4 { margin: 0; }
 .pill4.off { padding-top: 0; } .seeall4 { display: none; }
+/* the "See more" row under the project cards, on test (17 Dec): a text link (the headings' ink, meta size, an arrow; underlined
+   on hover) on the headings' own left edge, and a hairline from it to the column's right edge, centred on the text. The
+   gaps above and below are the column's gap between boxes, so the row sits in the rhythm the cards already keep */
+.more4 { display: flex; align-items: center; gap: 12px; flex: none; margin-top: var(--tile-g, 12px); padding-left: .4cqw; }
+.more4-link { display: inline-flex; align-items: center; gap: .35em; padding: .45em 0; margin: -.45em 0; /* a taller target, kept out of the row's height */ color: var(--line-ink); font: 500 var(--t-meta)/1.2 var(--f-copy); text-decoration: none; white-space: nowrap; opacity: .8; transition: opacity .15s ease; }
+.more4-link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.more4-link:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.more4-link .arrow4 { width: 1.05em; height: 1.05em; }
+.more4-rule { flex: 1; height: 1px; background: color-mix(in srgb, var(--line-ink) 20%, transparent); }
 /* "more" at the row's right end (Nitish, 21 Oct), with a chevron; its text ends on the bracket's right leg, and it sits
    inside the bracket's corner, below its top leg */
 
@@ -1155,7 +1164,9 @@ button.sw4-hit { cursor: pointer; }
   .it04 .col4 { --tile-g: calc(var(--wg) / var(--ph-zoom, .85)); }
   .it04 .deck4.rail { gap: var(--tile-g); }
   .it04.test4 .deck4.rail .pc-name { --ci: calc(var(--r) * .8); left: var(--ci); right: var(--ci); top: calc(var(--ci) - .25 * var(--t-title)); } /* on test (17 Dec): the same inset on the phone's project cards */
-  .it04 .tiles4 { margin-top: calc(var(--tile-g) - 4px); } /* the rail keeps 4px of its own under the cards (its shadow's room, less the margin that gives it back): taken off, so cards-to-tiles is the same gap as tiles-to-widget */
+  .it04 .tiles4 { margin-top: calc(var(--tile-g) - 4px); }
+  .it04 .col4 > .more4 { margin-top: calc(var(--tile-g) - 4px); padding-left: 0; } .it04.test4 .seeall4 { display: none; } /* the phone: under the cards' row (it keeps 4px of its own), on the headings' edge (the gutter); its link takes the place of the heading's "See all" */
+  .it04 .col4 > .more4 + .dcs4, .it04 .col4 > .more4 + .dc4 { margin-top: var(--tile-g); } /* the rail keeps 4px of its own under the cards (its shadow's room, less the margin that gives it back): taken off, so cards-to-tiles is the same gap as tiles-to-widget */
   .it04.it04.it04.it04.it04 .navcol4 { width: min(calc(100vw - 2 * var(--gut)), 380px); } /* the bar's sides on the boxes' sides (it stood 16 from the screen, the boxes now 25); the class repeated to outweigh the bar's own rule, which the build folds into one :is() at its heaviest selector's weight */
 
 }

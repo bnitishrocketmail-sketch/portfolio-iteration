@@ -623,6 +623,10 @@ export default function Iteration04() {
             <i className="corner4 tr" aria-hidden="true" /> {/* the bracket's mirror at the top right (Nitish, 21 Oct): its top leg on the picture's top line, its right leg on the column's right edge, the cards' */}
           </div>
           <ProjectStack onOpen={id => go('project', id)} items={test ? HOME04.filter(p => p.id !== 'launches') : HOME04} />
+          {test && <div className="more4">{/* on test (17 Dec, Nitish: "a separator between the project cards and the cards below, and … a see more CTA, but not exactly a button, but a link … I'm more inclined towards left aligned as all of the headings are"): one row under the cards — the link on the headings' left edge, the rule taking the rest of the row, so the link and the separator are one line and cost the column one row */}
+            <a className="more4-link" href="/lab/04-profile/projects" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); go('projects'); }}>See more <Arrow04 /></a>
+            <i className="more4-rule" aria-hidden="true" />
+          </div>}
           {test && (card === 'tiles' ? <HomeTiles /> : <Suspense fallback={<div className="dcs4" />}>{card ? <DataCard04 id={card} /> : <DataStack04 tick={stackTick} onHover={setStackHold} />}</Suspense>)} {/* 17 Dec: the multi-purpose card by default; ?card=tiles the two tiles, ?card=p1 … m3 one card held */}
           <i className="sep4" aria-hidden="true" /> {/* the separation between the two sections: whatever the column has left */}
           {test ? <StackWidget04 onOpen={id => go('lab', id)} onAuto={() => setStackTick(t => t + 1)} hold={stackHold} /> /* on test (15 Dec): the stack widget in Off duty's place, without a heading */ : <>
