@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LIFE } from '../../lib/data';
+import Globe04 from './Globe04';
 
 /* The home's stack widget, on test (15 Dec, Nitish: "we'll not call it the off-duty anymore… a multi-purpose widget, the
    one that we generally see on iOS… the top one shows multiple things with three dots on the right side… auto scroll in
@@ -20,8 +21,19 @@ const CLIPS: Clip[] = [
   { id: 'vela', title: 'Vela', sub: 'Fox-spirit assistant · Concept', src: '/widget/vela.mp4', poster: '/widget/vela.webp', at: '50% 58%' },
   { id: 'ridequest', title: 'RideQuest', sub: 'Lab · Gamified rides', src: '/widget/ridequest.mp4', poster: '/widget/ridequest.webp', at: '50% 62%', open: 'ridequest' },
 ];
-const N = CLIPS.length + 1;                       /* the photo, then the clips */
-const DWELL = [5500, 6000, 6000, 6000];           /* ms each page stays: the clips their own length */
+/* 17 Dec (Nitish: "I want to add one more thing … a globe … rotating, and the data related to my location and where I
+   am from … the local time as well … don't clutter it too much"): a last page, where he is — the globe (Globe04), and in
+   the caption's place three lines: New Delhi, India; From West Delhi (both his answers); the time there, live, with its
+   offset from UTC for someone reading from another country */
+const N = CLIPS.length + 2;                       /* the photo, the clips, then where he is */
+const GLOBE = N - 1;
+const DWELL = [5500, 6000, 6000, 6000, 6000];     /* ms each page stays: the clips their own length */
+const delhiTime = () => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date());
+function Where({ active, still }: { active: boolean; still: boolean }) {
+  const [t, setT] = useState(delhiTime);
+  useEffect(() => { const i = window.setInterval(() => setT(delhiTime()), 20000); return () => clearInterval(i); }, []);
+  return <><Globe04 on={active} still={still} /><span className="sw4-cap"><b>New Delhi, India</b><i>From West Delhi</i><i>{t} · UTC+5:30</i></span></>;
+}
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 function ClipPage({ clip, active, still }: { clip: Clip; active: boolean; still: boolean }) {
@@ -73,8 +85,9 @@ export default function StackWidget04({ onOpen }: { onOpen: (lab: string) => voi
     const i = mod(k, N), on = k === abs;
     const body = i === 0
       ? (() => { const ph = LIFE[mod(Math.floor(k / N), LIFE.length)]; return <><img src={ph.src} alt="" draggable={false} /><span className="sw4-cap"><b>{ph.caption}</b><i>Off duty</i></span></>; })()
+      : i === GLOBE ? <Where active={on} still={reduce} />
       : (() => { const c = CLIPS[i - 1]; return <><ClipPage clip={c} active={on} still={reduce} /><span className="sw4-cap"><b>{c.title}</b><i>{c.sub}</i></span></>; })();
-    const open = i > 0 ? CLIPS[i - 1].open : undefined;
+    const open = i > 0 && i < GLOBE ? CLIPS[i - 1].open : undefined;
     return (
       <motion.div key={k} className="sw4-page" style={{ top: `${k * 100}%` }} aria-hidden={!on} initial={false}
         animate={{ scale: moving ? .9 : 1 }} transition={{ type: 'spring', duration: .32, bounce: 0 }}>
@@ -91,7 +104,7 @@ export default function StackWidget04({ onOpen }: { onOpen: (lab: string) => voi
       </motion.div>
       <div className="sw4-dots" role="tablist" aria-label="Pages">
         {Array.from({ length: N }, (_, i) => (
-          <button key={i} type="button" role="tab" aria-selected={i === cur} aria-label={i === 0 ? 'A photo' : CLIPS[i - 1].title} onClick={() => turn(abs + (i - cur))}><i /></button>
+          <button key={i} type="button" role="tab" aria-selected={i === cur} aria-label={i === 0 ? 'A photo' : i === GLOBE ? 'Where I am' : CLIPS[i - 1].title} onClick={() => turn(abs + (i - cur))}><i /></button>
         ))}
       </div>
     </section>
