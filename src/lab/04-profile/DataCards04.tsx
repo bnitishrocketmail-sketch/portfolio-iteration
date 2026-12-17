@@ -10,7 +10,7 @@ import './datacards.css';
 /* Examples of a data card for the home (17 Dec, Nitish: "What kind of data on a card I can show on my portfolio
    homepage?" … "Leave the personal one. Can you show me examples of the remaining three? And this will go on place of
    the two square cards … instead of two square cards, it will be one rectangular card, including the width of both …
-   show me first a few examples of all three, and then we'll decide what to go ahead with"). Eight cards in three kinds —
+   show me first a few examples of all three, and then we'll decide what to go ahead with"). Nine cards in three kinds (P3 added the same day) —
    proof, status, motion — each the size of the two tiles and their gap (277 × 131 at 1440; 339 × 160 on a 390 phone),
    in the system's own container, type and rim. Shown together on /lab/04-cards, and one at a time in the tiles' place
    on the test home (?test=on&card=p1 … m3). Nothing here is on the live home.
@@ -21,7 +21,7 @@ import './datacards.css';
    figure or a title only he has — not invented here. The motion in these is his own animations and his own values; the
    only timings picked here are the rests between loops (the state card's 2.6 s a state, the curve's 1.9 s cycle). */
 
-export const CARD_IDS = ['p1', 'p2', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
+export const CARD_IDS = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 export type CardId = (typeof CARD_IDS)[number];
 
 function Numbers() {
@@ -44,6 +44,30 @@ function Recognition() {
       <li><b>Lottie squad</b><i>LottieFiles</i></li>
       <li><b>My journey</b><i>Humans of Blinkit</i></li>
     </ul>
+  );
+}
+
+/* P3 (17 Dec, Nitish: "one variant of this card about being a Lottie squad member, and the info about published lotties,
+   lottie creator plugin … I am giving you the screenshot of the page where I am featured … just for a reference"). The
+   headline is the membership; under a hairline, the two things he has put out there. Checked against the web the same
+   day: lottiefiles.com/community lists him among the Lottie Squad (India; LinkedIn), and the Coin Rig's listing on
+   LottieFiles' Creator extensions reads "version 1.0.0 — first release". How many Lotties he has published is not
+   something found there (the site's own LottieFiles link is still a placeholder), so it is [N] until he gives it.
+   The arrow opens the Squad page; "Coin Rig" opens its listing. LottieFiles' mark is the one the social links use, in
+   the card's ink — no brand colour is added */
+const SQUAD_URL = 'https://lottiefiles.com/community', RIG_URL = 'https://extensions.lottiefiles.com/plugin/nitish/coin-rig';
+function Squad() {
+  const lf = SOCIAL[2];
+  return (
+    <div className="dc4 dc-sq">
+      <span className="dc-k"><svg viewBox={lf.box} aria-hidden="true"><path d={lf.path} fill="currentColor" /></svg>LottieFiles</span>
+      <a className="dc-go" href={SQUAD_URL} target="_blank" rel="noreferrer" aria-label="The Lottie Squad on LottieFiles"><Arrow04 out /></a>
+      <b className="dc-t">Lottie Squad member</b>
+      <dl className="dc-foot">
+        <div><dt>[N]</dt><dd>published Lotties</dd></div>
+        <div><dt><a href={RIG_URL} target="_blank" rel="noreferrer">Coin Rig</a></dt><dd>Creator plugin · v1.0.0</dd></div>
+      </dl>
+    </div>
   );
 }
 
@@ -142,6 +166,7 @@ function Curve() {
 const CARDS: Record<CardId, { kind: string; name: string; note: string; el: () => React.ReactNode }> = {
   p1: { kind: 'Proof', name: 'In numbers', note: 'Three figures about you. [X] is yours to give; 4 companies and the patent are already on the site.', el: Numbers },
   p2: { kind: 'Proof', name: 'Recognition', note: 'Three things other people have said or granted. All three are already on the site.', el: Recognition },
+  p3: { kind: 'Proof', name: 'Lottie Squad', note: 'You as a Lottie Squad member, your published Lotties and the Coin Rig plugin. [N] is the count of your public Lotties, yours to give.', el: Squad },
   s1: { kind: 'Status', name: 'Availability', note: 'Whether you are open to roles, where, and the live time in Delhi. The arrow opens an email to you.', el: Available },
   s2: { kind: 'Status', name: 'Now building', note: 'The one thing you are on right now, with its clip playing. Dew has no page yet, so it opens nothing.', el: Now },
   s3: { kind: 'Status', name: 'Latest post', note: 'Your newest LinkedIn post. The title and date are stand-ins; they would be typed in by hand each time.', el: Post },

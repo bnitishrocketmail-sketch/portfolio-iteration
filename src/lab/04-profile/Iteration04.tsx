@@ -234,7 +234,7 @@ function CavityBar({ w, h, x, y, cy }: { w: number; h: number; x: number; y: num
    On hover a tag with the tab's name slides in from the bar's right edge and fades, as his page's does. The words and
    the signature are gone from the bar. The cavity version keeps its ball, the icons stepping back when not selected */
 const DataCard04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataCard }))); /* its own chunk: only the test home with ?card= loads it */
-const CARD_LIST = ['p1', 'p2', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
+const CARD_LIST = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 const HL_K = 1.135;
 function Nav({ tab, go, cav }: { tab: Tab; go: (v: ViewName) => void; cav?: boolean }) {
   const reduce = useReducedMotion();
