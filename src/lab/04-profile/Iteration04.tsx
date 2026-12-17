@@ -152,7 +152,7 @@ const KIT4: [string, string, React.ReactNode][] = [
 ];
 const FIRMS4 = [['mobikwik', 'MobiKwik', '#0A4BFF'], ['lenskart', 'Lenskart', '#010045'], ['blinkit', 'Blinkit', '#F8CB46'], ['milkbasket', 'Milkbasket', '#fff']];
 const TILE_W = [32, 48, 64, 96, 128, 192];
-function HomeTiles() {
+export function HomeTiles() { /* exported (17 Dec): the variants page shows the tiles beside the cards that would replace them */
   return (
     <div className="tiles4">
       <ul className="tile4 kit4" aria-label="Tools">

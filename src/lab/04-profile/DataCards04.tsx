@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { BCell, type BState } from './BMachine';
 import { Arrow04 } from './Arrow04';
 import { MAIL, SOCIAL } from './social';
+import StackWidget04 from './StackWidget04';
+import { HomeTiles } from './Iteration04';
 import './profile.css';
 import './case.css';
 import './datacards.css';
@@ -177,29 +179,64 @@ const CARDS: Record<CardId, { kind: string; name: string; note: string; el: () =
 
 export function DataCard({ id }: { id: CardId }) { const C = CARDS[id].el; return <C />; }
 
+/* One page for every variant of both cards (17 Dec, Nitish: "Show me all the variants that we have created for both the
+   cards at one place"). Card 1 is the slot of the two square tiles: the tiles as they are on the test home, then the
+   nine data cards by kind. Card 2 is the multi-purpose card (the stack widget): each of its five pages held still in a
+   box of its own, at the widget's size, and the widget once more running as it does on the home. */
+const SLIDES: [string, string][] = [
+  ['Photo', 'One of your photos with its caption, a different one each time round. This is the old Off duty card\'s content.'],
+  ['Dew', 'A six-second clip of Dew from its prototype.'],
+  ['Vela', 'A six-second clip of Vela from its prototype.'],
+  ['RideQuest', 'A clip from your recording. Tapping it opens RideQuest\'s Lab page.'],
+  ['Where I am', 'The globe, New Delhi, From West Delhi and the live time. One turn every 48 seconds.'],
+];
 export default function Cards04() {
   const [light, setLight] = useState(() => { try { return localStorage.getItem('imakeuimove-theme') === 'light'; } catch { return false; } });
+  const nav = useNavigate();
+  const open = (lab: string) => nav(`/lab/04-profile/lab/${lab}`);
   const kinds = ['Proof', 'Status', 'Motion'];
   return (
     <div className={`it04 open4 ios edgelit cg4${light ? ' light' : ''}`}>
       <div className="cg4-frame">
         <header className="cg4-head">
-          <div><h1 className="h2-4">Data card: examples</h1><p>One card in place of the two square tiles, at their combined size. Square brackets mark figures only you have.</p></div>
+          <div><h1 className="h2-4">Home cards: all variants</h1><p>Both cards from the test version in one place, each at its real size. Square brackets mark figures only you have.</p></div>
           <button type="button" className="cg4-theme" onClick={() => setLight(v => !v)}>{light ? 'Dark' : 'Light'}</button>
         </header>
-        {kinds.map(k => (
-          <section key={k} className="cg4-sec">
-            <h2 className="h2-4">{k}</h2>
-            <div className="cg4-grid">
-              {CARD_IDS.filter(id => CARDS[id].kind === k).map(id => (
-                <figure key={id}>
-                  <DataCard id={id} />
-                  <figcaption><b>{id.toUpperCase()} · {CARDS[id].name}</b><span>{CARDS[id].note}</span><Link to={`/lab/04-profile?test=on&card=${id}`}>See it on the home page<Arrow04 /></Link></figcaption>
-                </figure>
-              ))}
+
+        <section className="cg4-sec">
+          <h2 className="h2-4">Card 1: in place of the two square tiles</h2>
+          <h3 className="cg4-kind">On the test link now</h3>
+          <div className="cg4-grid">
+            <figure><HomeTiles /><figcaption><b>T · The two tiles</b><span>Tools on the left, companies on the right. Any card below would take this whole width.</span><Link to="/lab/04-profile?test=on&card=off">See them on the home page<Arrow04 /></Link></figcaption></figure>
+          </div>
+          {kinds.map(k => (
+            <div key={k}>
+              <h3 className="cg4-kind">{k}</h3>
+              <div className="cg4-grid">
+                {CARD_IDS.filter(id => CARDS[id].kind === k).map(id => (
+                  <figure key={id}>
+                    <DataCard id={id} />
+                    <figcaption><b>{id.toUpperCase()} · {CARDS[id].name}</b><span>{CARDS[id].note}</span><Link to={`/lab/04-profile?test=on&card=${id}`}>See it on the home page<Arrow04 /></Link></figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
-          </section>
-        ))}
+          ))}
+        </section>
+
+        <section className="cg4-sec">
+          <h2 className="h2-4">Card 2: the multi-purpose card</h2>
+          <h3 className="cg4-kind">Its five slides, each held still</h3>
+          <div className="cg4-grid">
+            {SLIDES.map(([n, note], i) => (
+              <figure key={n}><StackWidget04 onOpen={open} pin={i} /><figcaption><b>W{i + 1} · {n}</b><span>{note}</span></figcaption></figure>
+            ))}
+          </div>
+          <h3 className="cg4-kind">As it runs on the home page</h3>
+          <div className="cg4-grid">
+            <figure><StackWidget04 onOpen={open} /><figcaption><b>W · All five, turning</b><span>A new slide every five to six seconds; the dots on the right jump to one. It waits while the pointer is on it.</span><Link to="/lab/04-profile?test=on">See it on the home page<Arrow04 /></Link></figcaption></figure>
+          </div>
+        </section>
       </div>
     </div>
   );

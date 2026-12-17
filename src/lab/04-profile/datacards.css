@@ -96,6 +96,10 @@
 .cg4-sec { margin-top: 56px; }
 .cg4-grid { display: grid; grid-template-columns: repeat(auto-fill, 20.8cqw); gap: 40px 3.2cqw; margin-top: 20px; }
 .cg4-grid figure { margin: 0; min-width: 0; }
+.cg4-kind { margin: 36px 0 0; font: 600 calc(var(--t-title) * 1.2)/1.2 var(--f-copy); color: var(--h2-ink, var(--ink)); opacity: .72; }
+.cg4-sec + .cg4-sec { margin-top: 88px; padding-top: 56px; border-top: 1px solid color-mix(in srgb, var(--h2-ink, var(--ink)) 16%, transparent); }
+.cg4-grid .tiles4 { --tile-g: 1.2cqw; margin-top: 0; } /* the tiles' gap as it is on the home (1.2% of the frame) */
+.cg4-grid .stackw4 { width: 100%; aspect-ratio: 277.33 / 158.4; } /* the widget's box at 1440 */
 .cg4-grid figcaption { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; color: var(--h2-ink, var(--ink)); }
 .cg4-grid figcaption b { font: 600 var(--t-title)/1.2 var(--f-copy); }
 .cg4-grid figcaption span { font: 400 var(--t-meta)/1.45 var(--f-copy); opacity: .72; }
@@ -107,4 +111,7 @@
   .cg4-frame { --ph-zoom: .85; width: 100%; zoom: .85; } /* the phone's pages are drawn at 85%: the same here, so a card is the size it is on the home */
   .cg4-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .cg4-sec { margin-top: 44px; }
+  .cg4-kind { margin-top: 28px; } .cg4-sec + .cg4-sec { margin-top: 56px; padding-top: 40px; }
+  .cg4-grid .tiles4 { --tile-g: calc(var(--wg) / .85); }
+  .cg4-grid .stackw4 { aspect-ratio: 339.3 / 232.4; } /* its box on a 390 phone */
 }

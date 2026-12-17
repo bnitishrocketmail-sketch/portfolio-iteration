@@ -45,9 +45,12 @@ function ClipPage({ clip, active, still }: { clip: Clip; active: boolean; still:
   return <video ref={ref} src={clip.src} poster={clip.poster} muted playsInline loop preload={active ? 'auto' : 'metadata'} style={{ objectPosition: clip.at }} aria-hidden="true" tabIndex={-1} />;
 }
 
-export default function StackWidget04({ onOpen }: { onOpen: (lab: string) => void }) {
+/* `pin` (17 Dec, the variants page): held on one page — it does not turn by itself, by the wheel or by dots (none are
+   drawn), and that page plays as it does when it is the one in view */
+export default function StackWidget04({ onOpen, pin }: { onOpen: (lab: string) => void; pin?: number }) {
   const reduce = !!useReducedMotion();
-  const [abs, setAbs] = useState(0);              /* the page in view, counted on and never wrapped, so the track only ever moves one page */
+  const held = pin != null;
+  const [abs, setAbs] = useState(pin ?? 0);       /* the page in view, counted on and never wrapped, so the track only ever moves one page */
   const [moving, setMoving] = useState(false);
   const [dots, setDots] = useState(false);
   const [hover, setHover] = useState(false);
@@ -64,12 +67,12 @@ export default function StackWidget04({ onOpen }: { onOpen: (lab: string) => voi
 
   useEffect(() => { const f = () => setSeen(!document.hidden); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   useEffect(() => {                                /* by itself, every five to six seconds */
-    if (reduce || hover || !seen) return;
+    if (held || reduce || hover || !seen) return;
     const t = window.setTimeout(() => turn(absRef.current + 1), DWELL[mod(abs, N)]);
     return () => window.clearTimeout(t);
   }, [abs, hover, seen, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {                                /* the wheel over it turns one page a gesture; the page behind doesn't scroll */
-    const el = box.current; if (!el) return;
+    const el = box.current; if (!el || held) return;
     const f = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       e.preventDefault();
@@ -102,11 +105,11 @@ export default function StackWidget04({ onOpen }: { onOpen: (lab: string) => voi
       <motion.div className="sw4-track" initial={false} animate={{ y: `${-abs * 100}%` }} transition={reduce ? { duration: 0 } : { type: 'spring', duration: .5, bounce: .14 }}>
         {[abs - 1, abs, abs + 1].map(page)}
       </motion.div>
-      <div className="sw4-dots" role="tablist" aria-label="Pages">
+      {!held && <div className="sw4-dots" role="tablist" aria-label="Pages">
         {Array.from({ length: N }, (_, i) => (
           <button key={i} type="button" role="tab" aria-selected={i === cur} aria-label={i === 0 ? 'A photo' : i === GLOBE ? 'Where I am' : CLIPS[i - 1].title} onClick={() => turn(abs + (i - cur))}><i /></button>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }
