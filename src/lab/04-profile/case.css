@@ -484,8 +484,8 @@
   /* light (29 Oct, Nitish: "the gray container, which has all the containers, that should not be visible … no iOS rim
      also for that. The iOS rim is for the containers inside it"): the study's holder loses its ground, its shadow and
      its rim, and its side inset, so the cards it held sit on the page, at the page's edge, under the title */
-  .it04.light .pp4.cs4 > .cs4-main { background: none; box-shadow: none; padding-inline: 0; }
-  .it04.it04.light .pp4.cs4 > .cs4-main::after { content: none; }
+  .it04 .pp4.cs4 > .cs4-main { background: none; box-shadow: none; padding-inline: 0; }
+  .it04.it04.it04 .pp4.cs4.cs4 > .cs4-main::after { content: none; } /* in dark too (18 Dec, Nitish: "inside a project there is one main container inside which all the containers live … you have added the padding inside the main container as well, and outside of it as well. So we don't need that main container. All those containers can be on their own"): the holder had kept its ground, rim and 12 px inset in dark, so a section's card stood 10 px inside it and 35 from the screen */
   .it04 .cs4 > .cs4-body { overflow: visible; padding: 0; background: none; box-shadow: none; border-radius: 0; } /* not the phone's card treatment of a .pp4 page's body — its own parts are the cards */
   .cs4-hero, .cs4-strip, .cs4-sec { box-shadow: var(--shadow-frame); }
   .cs4-strip { grid-template-columns: 1fr 1fr; } .cs4-strip > div:nth-child(5) { grid-column: 1 / -1; }
