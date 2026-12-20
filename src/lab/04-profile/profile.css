@@ -242,7 +242,7 @@
 .nav4.icons ul button:hover { color: var(--nav-ink); }
 .nav4.icons ul button.on { color: var(--nav-hl-ink); }
 .navico4 { width: 46%; height: 46%; display: block; }
-.hl4.tile { padding: 0; border-radius: calc(var(--tile-r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); transform: translateX(-50%); } /* padding 0 (15 Dec): base.css's .tile padded it, which made it larger than its size and off its icon's centre (Nav, HL_K) */
+.hl4.tile { padding: 0; border-radius: calc(var(--tile-r) * var(--ios-k, 1)); corner-shape: var(--ios-shape, round); transform: translateX(-50%); box-shadow: var(--shadow-el); } /* the page's shadow under the highlight (20 Dec, Nitish: "the highlight shape to have shadow… this subtle shadow that we have been following throughout") */ /* padding 0 (15 Dec): base.css's .tile padded it, which made it larger than its size and off its icon's centre (Nav, HL_K) */
 .nav4.icons:not(.cav) ul button:not(.on) { opacity: .78; } .nav4.icons:not(.cav) ul button:not(.on):hover { opacity: 1; }
 .nav4.icons.cav ul button { color: color-mix(in srgb, var(--nav-ink) 50%, transparent); } .nav4.icons.cav ul button.on, .nav4.icons.cav ul button:hover { color: var(--nav-ink); }
 .navtag4 { position: absolute; left: calc(100% + var(--tile-w) * .55); top: 50%; translate: 0 -50%; padding: .5em .9em; border-radius: 999px; background: var(--nav-hl); color: var(--nav-hl-ink); font: 500 var(--t-meta)/1.2 var(--f-copy); white-space: nowrap; pointer-events: none; z-index: 5; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
@@ -934,7 +934,7 @@ button.sw4-hit { cursor: pointer; }
   .pn4 li { display: flex; height: 100%; }
   .pn4 button { position: relative; z-index: 1; width: 54px; height: 100%; padding: 0; border: 0; background: none; color: var(--nav-hl-ink); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s; } .pn4 button.on { color: var(--nav-ink); } /* on the dark bar the icons in its light ink; the selected one dark, on the light circle (the desktop's selection, inverted) */
   .pn4-ico { display: block; width: 24px; height: 24px; } /* the desktop's icons (NavIcons04: Heroicons, solid, in currentColor), on their own 24 grid — 27 Oct */
-  .pn4-pill { position: absolute; top: var(--inset); height: calc(var(--bar-h) - 2 * var(--inset)); border-radius: 999px; background: var(--nav-bg); pointer-events: none; } /* the nav's light grey on the dark bar (24 Oct) */
+  .pn4-pill { position: absolute; top: var(--inset); height: calc(var(--bar-h) - 2 * var(--inset)); border-radius: 999px; background: var(--nav-bg); pointer-events: none; box-shadow: var(--shadow-el); } /* the nav's light grey on the dark bar (24 Oct) */
   /* light (24 Oct, Nitish: "if the user shifts the site theme to light, the navigation bar color should also change,
      and the highlight color as well should invert"): the dark bar's inverse, in the desktop nav's own colours — the
      nav's light grey (#e0e0e0) as the ground, at the same 86% over the same blur; the highlighter's dark (#2f2e30) as
