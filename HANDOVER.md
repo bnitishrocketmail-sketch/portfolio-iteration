@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p454. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p455. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p454. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p455 "Subject" /abs/path/e455.txt
+scripts/ship.sh p456 "Subject" /abs/path/e456.txt
 ```
 
-`e455.txt` holds the log entry, starting `- p455 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p455.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e456.txt` holds the log entry, starting `- p456 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p456.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -73,7 +73,7 @@ scripts/ship.sh p455 "Subject" /abs/path/e455.txt
 - Artwork: `public/d4/` (45 layers at half size, lossless WebP, 1.5 MB; the fonts the prints use). Made by `python3 -I tools/d4/build-web-assets.py /path/to/D4-Portfolio public/d4 src/lab/05-night-desk/scene.json` from his master package (`D4-Portfolio-Assets.zip`, 73 MB, with its own `D4-Handoff.md`). The master is **not in the repo**: ask him for the zip if the layers have to be re-cut. `scene.json` keeps the master's coordinates (5,917 × 3,963), so the handoff's numbers apply as written.
 - Things that bite here: the stage is the master's size and is scaled and placed by ONE transform (no left/top, no per-layer rounding). In a frame the bezel is drawn on top of the art and glass, which are bled 6 px under it — content put into a frame goes in that bled box, under the glass. The desk runs past the canvas to the window's edges (the two "run" strips). The static smoke layer is left out on purpose.
 - Checking: compare a screenshot with the approved still (`reference/D4-Headphones.png` in the master). The page matched it at 1480 × 991 @2× (mean difference under 1 level of 255, no offset).
-- Built so far: p446 the scene standing still, matching the approved still; p447–p448 the parallax: four depths as a camera sees the room; p449–p454 the four project prints in the top frames (`Frames05.tsx`: B AI, Magic Scale, Loan & payment journeys, Launches & campaigns; each links to 04's project page): black and white and paused at rest, colour and playing under the pointer or the keyboard, clips fetched on first play; the frames' glass veil removed (inner shadow and vignette kept, smoothed), B AI on the still's grey ground; Magic Scale as the full clip with two separators.
+- Built so far: p446 the scene standing still, matching the approved still; p447–p448, p455 the parallax: four depths as a camera sees the room, in two strengths — Stronger (the default) and Current (p448's), switched by a small control at the foot of the page that is his test tool, to be removed once he chooses; p449–p454 the four project prints in the top frames (`Frames05.tsx`: B AI, Magic Scale, Loan & payment journeys, Launches & campaigns; each links to 04's project page): black and white and paused at rest, colour and playing under the pointer or the keyboard, clips fetched on first play; the frames' glass veil removed (inner shadow and vignette kept, smoothed), B AI on the still's grey ground; Magic Scale as the full clip with two separators.
 - Next, one at a time, each waiting on his word where marked in the log: the frames' content (B, Magic Scale, the MobiKwik project, Launches & campaigns; colour and playing on hover, black-and-white and paused otherwise), the UI-motion frame (his Lotties in turn), the iPad slideshow, the monitor (Claude, then Command-Tab to Figma, ChatGPT, LottieFiles Creator, Rive), the phone's prototype, the watch's nightstand time, live smoke. The phone and watch have no screen cut-outs in the package: they have to be measured off the layers. No phone layout yet (on a phone the scene is 390 × 261).
 
 ## Open: waiting on Nitish

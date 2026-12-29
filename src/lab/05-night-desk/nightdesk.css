@@ -74,3 +74,16 @@
 .it05 .ft3d-scr > img.ft3d-nav { top: auto; bottom: 0; left: -1.475%; width: 102.95%; height: auto; }
 .it05 .ft3d-copy { position: absolute; left: 8%; right: 8%; top: 55%; text-align: center; color: #1c1c3a; font-family: 'Inter', sans-serif; }
 .it05 .ft3d-copy b { display: block; font-size: 26px; line-height: 1.3; font-weight: 700; } .it05 .ft3d-copy span { display: block; margin-top: 12px; font-size: 19px; opacity: .6; }
+
+/* ── the test control (Iteration05: which parallax plays) ─────────────────────────────────────────────────────────── */
+/* small and quiet at the foot of the page, clear of the scene's subjects; it is his tool while 05 is on test, not a
+   part of the design. A label and two real buttons in one pill; the chosen one is the lighter segment */
+.nd-ctl { position: absolute; right: 16px; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgb(255 255 255 / .07); font: 500 12px/1 'Inter', system-ui, sans-serif; color: rgb(255 255 255 / .62); opacity: .7; transition: opacity .2s; }
+.nd-ctl:hover, .nd-ctl:focus-within { opacity: 1; }
+.nd-ctl-k { padding: 0 8px 0 10px; }
+.nd-ctl button { appearance: none; border: 0; margin: 0; height: 26px; padding: 0 12px; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.nd-ctl button:hover { color: #fff; }
+.nd-ctl button[aria-pressed="true"] { background: rgb(255 255 255 / .16); color: #fff; }
+.nd-ctl button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+@media (hover: none), (pointer: coarse) { .nd-ctl { display: none; } } /* no parallax on a touch screen, so nothing to switch */

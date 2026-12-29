@@ -52,16 +52,27 @@ export const CANVAS = scene.canvas; /* { w: 5917, h: 3963 } */
    was 95, which at this travel reads as stuck to the pointer).
    What it costs: a transform on five boxes while the pointer moves, nothing redrawn — no picture is touched. Still on
    a touch screen and for anyone who asks for reduced motion, as the handoff says. */
-const DIST = { wall: 3.0, monitor: 2.75, desk: 2.4, him: 1.7 }, PIVOT = 2.6, TRAVEL = 417, RISE = .45, TAU = 140;
-const SHIFT = Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -TRAVEL * (1 / d - 1 / PIVOT)])) as Record<keyof typeof DIST, number>; /* px per unit of pointer (−1…1), + with the pointer */
+const DIST = { wall: 3.0, monitor: 2.75, desk: 2.4, him: 1.7 }, PIVOT = 2.6, RISE = .45, TAU = 140;
+/* Two strengths (p455, 30 Dec, Nitish: "The parallax is good. We can although create one more iteration of it a little
+   stronger than this, but which can be changed with a control of going back to what it is currently"). `current` is
+   p448's travel, unchanged. `stronger` is a third more: the wall +29 px, the monitor +12, the desk −18, he −114 — he
+   against the wall 143 where `current` has 106 (about 32 px on a 1440-wide window, from 24). The page opens on the
+   stronger one; the switch at the foot of the page goes back, and the choice is kept on his machine. */
+const TRAVEL = { current: 417, stronger: 560 } as const;
+type Strength = keyof typeof TRAVEL;
+const shiftsFor = (t: number) => Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -t * (1 / d - 1 / PIVOT)])) as Record<keyof typeof DIST, number>; /* px per unit of pointer (−1…1), + with the pointer */
+const KEY = 'nd-parallax';
+const savedStrength = (): Strength => { try { const q = new URLSearchParams(location.search).get('parallax') ?? localStorage.getItem(KEY); return q === 'current' ? 'current' : 'stronger'; } catch { return 'stronger'; } };
 
 type Planes = Record<'wall' | 'desk' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
-function useParallax(el: Planes) {
+function useParallax(el: Planes, strength: Strength) {
+  const travel = useRef(TRAVEL[strength]); travel.current = TRAVEL[strength]; /* read as it draws, so the switch takes effect without starting over */
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)');
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0;
     const put = (e: HTMLElement | null, dx: number, dy: number) => { if (e) e.style.transform = x || y ? `translate3d(${(dx * x).toFixed(3)}px, ${(dy * RISE * y).toFixed(3)}px, 0)` : ''; };
     const pose = () => {
+      const SHIFT = shiftsFor(travel.current);
       put(el.wall.current, SHIFT.wall, SHIFT.wall); put(el.desk.current, SHIFT.desk, SHIFT.desk); put(el.him.current, SHIFT.him, SHIFT.him);
       /* these two sit inside the desk's box, so they are given only what they move beyond it */
       put(el.monitor.current, SHIFT.monitor - SHIFT.desk, SHIFT.monitor - SHIFT.desk); put(el.sleeves.current, SHIFT.him - SHIFT.desk, 0);
@@ -100,7 +111,9 @@ export default function Iteration05() {
   const [ready, setReady] = useState(false); /* shown once every piece is in, so the scene never builds up in view */
   const done = () => { if (--left.current <= 0) setReady(true); };
   const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
-  useParallax(planes);
+  const [strength, setStrength] = useState<Strength>(savedStrength);
+  const pick = (v: Strength) => { setStrength(v); try { localStorage.setItem(KEY, v); } catch { /* private mode: the choice lasts for this visit */ } };
+  useParallax(planes, strength);
   const BOX = { gallery: planes.wall, desktop: planes.desk, foreground: planes.him } as Record<string, React.RefObject<HTMLDivElement | null>>;
   const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
 
@@ -127,6 +140,11 @@ export default function Iteration05() {
             </div>
           ))}
         </div>
+      </div>
+      {/* for him, while 05 is on test (p455): which parallax plays. Not part of the design; to be taken out or hidden once he has chosen */}
+      <div className="nd-ctl" role="group" aria-label="Parallax strength">
+        <span className="nd-ctl-k">Parallax</span>
+        {(['current', 'stronger'] as const).map(v => <button key={v} type="button" aria-pressed={strength === v} onClick={() => pick(v)}>{v === 'current' ? 'Current' : 'Stronger'}</button>)}
       </div>
     </main>
   );
