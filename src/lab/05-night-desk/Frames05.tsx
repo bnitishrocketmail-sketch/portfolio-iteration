@@ -50,7 +50,7 @@ function PrintB({ on }: { on: boolean }) {
   const onFrame = useCallback((f: number) => setState(s => { const n = stateAt(f); return n === s ? s : n; }), []);
   return <>
     <span className="pr-row" style={{ left: u(80), right: u(80), top: u(48) }}>
-      <span className="pr-title" style={{ fontSize: u(126) }}>B</span>
+      <span className="pr-title" style={{ fontSize: u(126) }}>B AI</span>{/* p453 (30 Dec, Nitish: "the title B is not enough. I think you should mention BAI") — was "B" */}
       <span className="pr-label r" style={{ fontSize: u(53) }}>Lenskart</span>
     </span>
     <i className="pr-rule" style={{ top: u(215), height: u(3) }} />
