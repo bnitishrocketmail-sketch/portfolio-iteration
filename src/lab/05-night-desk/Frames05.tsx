@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Lottie } from '../../components/micro/Lottie';
-import { LOTTIES } from '../../lib/lotties';
+import { LOTTIES, STILL, dropLoaderText, LOADER_VIEWBOX } from '../../lib/lotties';
 import { PROJECTS } from '../../lib/data';
 import Fintech3D from '../04-profile/Fintech3D';
 import scene from './scene.json';
 
-/* The prints in the four top frames (30 Dec, Nitish: "the top line will be for projects"; the names on the package's
+/* The prints in the frames: the four project prints of the top row, and (5) the UI motion print in the lower-left one.
+
+   The four top frames (30 Dec, Nitish: "the top line will be for projects"; the names on the package's
    prints — Vela, Spinny, Pace — "are not relevant. We will put the live projects here. And the layouting of the font
    and the style can be taken as a reference"; "all of the posters are going to be removed … replace them with our
    projects"). Left to right: B, Magic Scale, Loan & payment journeys, Launches & campaigns — each a link to its
@@ -168,28 +170,69 @@ function ClipOnGround({ src, poster, on, from = 0 }: { src: string; poster: stri
   </>;
 }
 
-type PrintDef = { project: string; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
+/* 5 · UI motion, in the lower-left frame — he: "the left one for UI motion … I'm talking about the floating assets that
+   we currently had on our portfolio, the lotties. So they will play here one by one in this frame"; "the BAI floating
+   asset will not be a part of the UI motion frame, because it is already showing the same animation there"; and of the
+   package's "UI Motion" poster: "Not keeping the poster as it is, but that space will be used for the floating UI
+   motion that we had on our … portfolio … the one which is currently live".
+   The floating cards the live home shows today are four (profile.css: its coin, bottom-nav and notification cards are
+   switched off — the last by him, 27 Nov): B's, and these three, which play here in turn — the Gold success state,
+   the persuasion nudge, Lenskart's loader. Each from its start, for its own length (the loader, a 2.1 s loop, three
+   times round), then the next fades in over it. Under each, the caption its card carries on the live home.
+   This frame is not one of "the top four frames which are for projects", so it is not held grey and paused: it plays by
+   itself, in its colours. Not a link. Under reduced motion it shows the first one, still.
+   The fades — 250 ms out, 350 ms in — are Claude's pick, as he asked for the motion; his to change. */
+const TURNS = [
+  { id: 'gold', src: LOTTIES.gold, still: STILL.gold, cap: 'Success state', w: 620, h: 620, ms: 7200, label: 'A Gold membership card arriving in a burst of gold confetti' },
+  { id: 'pers', src: LOTTIES.persuasion, still: STILL.persuasion, effects: true, cap: 'Persuasion nudges', w: 680, h: 151, ms: 8000, label: 'The persuasion animation' },
+  { id: 'loader', src: LOTTIES.loader, still: STILL.loader, drop: dropLoaderText, viewBox: LOADER_VIEWBOX, cap: 'Brand loader', w: 380, h: 179, ms: 6300, label: "Lenskart's infinity-glasses loader" },
+];
+const TURN_Y = 360; /* the animations' centre, in units from the sheet's top (the sheet is 802 tall): a little above the middle, the caption under */
+function PrintMotion() {
+  const still = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (still) return;
+    const t = setTimeout(() => setI(n => (n + 1) % TURNS.length), TURNS[i].ms);
+    return () => clearTimeout(t);
+  }, [i, still]);
+  return <>
+    {TURNS.map((m, k) => (
+      <div key={m.id} className={`pr-turn${k === i ? ' on' : ''}`} style={{ left: u(500 - m.w / 2), top: u(TURN_Y - m.h / 2), width: u(m.w), height: u(m.h) }} aria-hidden={k !== i}>
+        <Lottie src={m.src} still={still ? m.still : 0} playing={k === i} effects={m.effects} drop={m.drop} viewBox={m.viewBox} label={m.label} />
+      </div>
+    ))}
+    <span key={i} className="pr-label c pr-cap" style={{ left: 0, right: 0, top: u(676), fontSize: u(36) }}>{TURNS[i].cap}</span>
+  </>;
+}
+
+type PrintDef = { project?: string; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
 const PRINTS: Record<string, PrintDef> = {
   intro: { project: 'lenskart-b', tone: 'paper', draw: on => <PrintB on={on} /> },
   vela: { project: 'magic-scale', tone: 'photo', draw: on => <PrintMagic on={on} /> },
   spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
   pace: { project: 'launches', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
+  motion: { tone: 'ink', draw: () => <PrintMotion /> }, /* no project: it plays by itself and opens nothing */
 };
 export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
 
 /* the box is the package's art layer's (bled under the bezel); the sheet inside it is the frame's opening */
 export function Print({ slot, box }: { slot: string; box: { x: number; y: number; w: number; h: number } }) {
-  const d = PRINTS[slot], r = SLOTS[slot], p = P[d.project];
+  const d = PRINTS[slot], r = SLOTS[slot], p = d.project ? P[d.project] : null;
   const [over, setOver] = useState(false), [key, setKey] = useState(false); /* the mouse over it; the keyboard on it */
   const on = over || key;
+  const sheet = (
+    <span className="nd-sheet" style={{ left: r[0] - box.x, top: r[1] - box.y, width: r[2], height: r[3], '--u': `${r[2] / 1000}px` } as CSSProperties}>
+      {d.draw(on)}
+    </span>
+  );
+  if (!p) return <div className={`nd-print ${d.tone} plain`} data-slot={slot} style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>{sheet}</div>;
   return (
     <Link className={`nd-print ${d.tone}${on ? ' on' : ''}`} data-slot={slot}
       onPointerEnter={e => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}
       onFocus={e => setKey(e.currentTarget.matches(':focus-visible'))} onBlur={() => setKey(false)} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${p.title} — ${p.client}. Open the project`}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h, ...(GROUNDS[slot] ? { backgroundImage: `url(${GROUNDS[slot]})` } : {}) }}>
-      <span className="nd-sheet" style={{ left: r[0] - box.x, top: r[1] - box.y, width: r[2], height: r[3], '--u': `${r[2] / 1000}px` } as CSSProperties}>
-        {d.draw(on)}
-      </span>
+      {sheet}
     </Link>
   );
 }
