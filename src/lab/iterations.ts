@@ -55,4 +55,11 @@ export const ITERATIONS: Iteration[] = [
     tries: "One screen after the hi-fi profile reference, in greys: a narrow icon nav with a travelling highlighter and the assistant at its foot, the drawn picture filling the middle with the assistant's notch, a line about him in the cutout and his name in marker lettering on glass; the lo-fi's right column — projects as a stack with a drag slider, Off duty fanned.",
     refs: ['ref-5 hi-fi profile (yellow)', 'ref-4 lo-fi profile wireframe', 'ref-6 marker lettering', 'photo-5 desk illustration'],
   },
+  {
+    id: '05-night-desk',
+    name: '05 Night desk',
+    status: 'exploring',
+    tries: "The portfolio as one drawn scene: him at his desk at night, his projects framed on the wall above the monitor, and the screens on the desk (monitor, iPad, phone, watch) each showing something live. Built from his own layered artwork (the D4 handoff), on three depths.",
+    refs: ['D4 handoff (Night desk · D4, 30 Dec)', 'the approved still (D4-Headphones)'],
+  },
 ];

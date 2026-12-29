@@ -1,0 +1,18 @@
+/* 05 Night desk — the scene's stage. See Iteration05.tsx. */
+
+/* the ground is the wall's own edge (#070707, measured round the wall layer), so where the window is not the scene's
+   shape the room carries on into the margin without an edge */
+.it05 { position: fixed; inset: 0; background: #070707; overflow: hidden; }
+.nd-fit { position: absolute; inset: 0; }
+
+/* the stage is the master's size (5,917 × 3,963) and is scaled and placed as one piece (Iteration05 works out the
+   transform). It is cut at the canvas's top and bottom only (the chair runs 96 px below the canvas, for the depths to
+   move into). The sides are left open: in the still the desk leaves the picture at both sides, so in a window wider
+   than the scene it carries on to the window's edges (the two "run" strips in scene.json), and the wall carries on
+   as the page's ground */
+.nd-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; clip-path: inset(0 -30000px); visibility: hidden; }
+.nd-stage.on { visibility: visible; }
+
+.nd-depth { position: absolute; inset: 0; }
+.nd-l { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.nd-run { background-repeat: repeat-x; background-position: 0 0; }

@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p445. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p446. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p445. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p446 "Subject" /abs/path/e446.txt
+scripts/ship.sh p447 "Subject" /abs/path/e447.txt
 ```
 
-`e446.txt` holds the log entry, starting `- p446 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p446.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e447.txt` holds the log entry, starting `- p447 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p447.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -64,6 +64,17 @@ scripts/ship.sh p446 "Subject" /abs/path/e446.txt
 - Short desktop screens (p442): the stack widget's own height is the data card's above it. On a screen too short for that the project stack closes up first (`.it04.test4 .col4 > .stack4`, from its 57.5% peek down to 44% at most), then the widget gives. Every laptop-sized window lands at about 46%. The cards' pills keep their place on their card and their foot goes behind the card in front (`holeMask`'s `full`); the hover stops at the names (`CLEAR`). A real browser window is shorter than the screen (1440 × 900 is about 1440 × 780 inside Chrome), so check short sizes too.
 
 - Safari's bars on iPhone: Safari 26 stops fixed layers at its bars and fills behind them with the body's colour. So on the phone the blurred picture is the body's own background (`public/bg-phone-{dark,light}.webp`, baked, mirrored to repeat). If the background picture changes, bake these again. Never put a full-screen fixed layer back on the phone.
+
+## 05 Night desk (a new iteration, started 30 Dec, on test)
+
+`/lab/05-night-desk` — not linked from 04, which stays the portfolio he has shared. The portfolio as one drawn scene: him at his desk at night, his projects framed on the wall, his devices on the desk each showing something live. Read **LOG.md → "05 Night desk"** for his brief in his own words and the history. Entries for it are filed with `SHIP_SECTION="05 Night desk" scripts/ship.sh pNNN …` (same number sequence as 04).
+
+- Code: `src/lab/05-night-desk/` (`Iteration05.tsx`, `nightdesk.css`, `scene.json`). Its own lazy chunk, so 04's bundle does not carry it.
+- Artwork: `public/d4/` (45 layers at half size, lossless WebP, 1.5 MB; the fonts the prints use). Made by `python3 -I tools/d4/build-web-assets.py /path/to/D4-Portfolio public/d4 src/lab/05-night-desk/scene.json` from his master package (`D4-Portfolio-Assets.zip`, 73 MB, with its own `D4-Handoff.md`). The master is **not in the repo**: ask him for the zip if the layers have to be re-cut. `scene.json` keeps the master's coordinates (5,917 × 3,963), so the handoff's numbers apply as written.
+- Things that bite here: the stage is the master's size and is scaled and placed by ONE transform (no left/top, no per-layer rounding). In a frame the bezel is drawn on top of the art and glass, which are bled 6 px under it — content put into a frame goes in that bled box, under the glass. The desk runs past the canvas to the window's edges (the two "run" strips). The static smoke layer is left out on purpose.
+- Checking: compare a screenshot with the approved still (`reference/D4-Headphones.png` in the master). The page matched it at 1480 × 991 @2× (mean difference under 1 level of 255, no offset).
+- Built so far: p446 the scene standing still, matching the approved still.
+- Next, one at a time, each waiting on his word where marked in the log: the frames' content (B, Magic Scale, the MobiKwik project, Launches & campaigns; colour and playing on hover, black-and-white and paused otherwise), the UI-motion frame (his Lotties in turn), the iPad slideshow, the monitor (Claude, then Command-Tab to Figma, ChatGPT, LottieFiles Creator, Rive), the phone's prototype, the watch's nightstand time, live smoke. The phone and watch have no screen cut-outs in the package: they have to be measured off the layers. No phone layout yet (on a phone the scene is 390 × 261).
 
 ## Open: waiting on Nitish
 

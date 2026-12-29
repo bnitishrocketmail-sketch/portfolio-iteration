@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Night desk (05): make the web layers from the D4 master package.
+
+    python3 -I tools/d4/build-web-assets.py /path/to/D4-Portfolio public/d4 src/lab/05-night-desk/scene.json
+
+The master (5,917 x 3,963, 44 PNG layers, ~73 MB) is not kept in the repo. This writes its layers at exactly half
+size, as lossless WebP, plus the two screen masks and the fonts, and scene.json (the third argument: the page imports
+it). scene.json keeps the master's own
+coordinate system (the handoff's numbers apply as written); only the bitmaps are half size.
+
+What it takes care of:
+  - each layer is padded out to even pixel bounds before it is halved (a plain 2 x 2 average), so the half-size bitmap
+    is exactly the master seen at half size, with no resampling shift between layers;
+  - the halving runs on premultiplied alpha, so soft edges and shadows keep their colour and get no dark fringe;
+  - the frames. In the master a frame is shadow, bezel, art, glass, with the art and the glass cut to the same
+    rectangle as the bezel's opening. Drawn at any size but the master's, three edges that coincide are each softened
+    on their own and the light print shows as a hairline round the dark glass edge. So here the art and the glass are
+    bled a few pixels past the opening (their edge pixels repeated) and the bezel goes on top of them: the only edge
+    left at the opening is the bezel's own. At full size the picture is identical (checked: the bezel is fully clear
+    inside the opening and fully solid for 6 px round it);
+  - the wall is a 16-bit dark gradient. A browser shows 8 bits, where a dark gradient bands, so it is brought to 8 bits
+    with a fine triangular dither (the noise is under one grey level and fixed, so builds are repeatable);
+  - the desk is given a run past both sides of the canvas (see RUN below), for windows wider than the scene;
+  - the static smoke is left out (30 Dec, Nitish: "the cigarette that is placed, you can remove, the smoke, because
+    that is static. We will create a live smoke effect"): the ashtray and the cigarette stay.
+"""
+import json, os, shutil, sys
+import numpy as np
+from PIL import Image
+
+Image.MAX_IMAGE_PIXELS = None
+S = 2  # master pixels per web pixel
+
+
+def halve_rgba(im):
+    """Box-filter an RGBA image down by S on premultiplied alpha. Size must be a multiple of S."""
+    a = np.asarray(im.convert('RGBA'), dtype=np.float64) / 255.0
+    h, w = a.shape[:2]
+    rgb, al = a[..., :3] * a[..., 3:4], a[..., 3:4]
+    rgb = rgb.reshape(h // S, S, w // S, S, 3).mean(axis=(1, 3))
+    al = al.reshape(h // S, S, w // S, S, 1).mean(axis=(1, 3))
+    out = np.where(al > 0, rgb / np.maximum(al, 1e-9), 0)
+    return Image.fromarray(np.round(np.concatenate([out, al], -1) * 255).astype(np.uint8), 'RGBA')
+
+
+def pad_even(im, x, y, bleed=0):
+    """Pad so the layer starts and ends on a multiple of S. With bleed, at least that many pixels are added on every
+    side and filled by repeating the edge pixels (a frame's art and glass); without, the padding is transparent.
+    Returns (image, x0, y0)."""
+    w, h = im.size
+    x0, y0 = ((x - bleed) // S) * S, ((y - bleed) // S) * S
+    x1, y1 = -(-(x + w + bleed) // S) * S, -(-(y + h + bleed) // S) * S
+    a = np.asarray(im.convert('RGBA'))
+    pad = ((y - y0, y1 - y - h), (x - x0, x1 - x - w), (0, 0))
+    a = np.pad(a, pad, mode='edge') if bleed else np.pad(a, pad, mode='constant')
+    return Image.fromarray(a, 'RGBA'), x0, y0
+
+
+DROP = {'smoke'}
+BLEED = 6  # master px, under the bezel
+
+
+def wall(src, dst):
+    a = np.asarray(Image.open(src)).astype(np.float64)  # I;16, 0..65535
+    h, w = a.shape[0] // S * S, a.shape[1] // S * S
+    odd = (a.shape[0] - h, a.shape[1] - w)
+    # the canvas is odd both ways (5,917 x 3,963): repeat the last row and column so the wall covers the half-size stage
+    a = np.pad(a, ((0, S - odd[0] if odd[0] else 0), (0, S - odd[1] if odd[1] else 0)), mode='edge')
+    h, w = a.shape
+    a = a.reshape(h // S, S, w // S, S).mean(axis=(1, 3)) / 257.0  # 0..255, fractional
+    rng = np.random.default_rng(5)
+    d = rng.random(a.shape) - rng.random(a.shape)  # triangular, -1..1 grey level
+    out = np.clip(np.round(a + d * .5), 0, 255).astype(np.uint8)
+    Image.fromarray(out, 'L').save(dst, 'WEBP', lossless=True, quality=100, method=6)
+    return out.shape[1], out.shape[0]
+
+
+def main():
+    master, out = sys.argv[1], sys.argv[2]
+    m = json.load(open(os.path.join(master, 'manifest.json')))
+    os.makedirs(out, exist_ok=True)
+    layers = []
+    for l in m['layers']:
+        if l['id'] in DROP: continue
+        src = os.path.join(master, l['src'])
+        rel = os.path.splitext(l['src'])[0] + '.webp'
+        dst = os.path.join(out, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        z = l['z']
+        if l['id'] == 'wall':
+            w, h = wall(src, dst)
+            x0, y0, w, h = 0, 0, w * S, h * S
+        else:
+            im = Image.open(src)
+            assert im.size == (l['w'], l['h']), (l['id'], im.size)
+            framed = l['group'].startswith('frame-')
+            im, x0, y0 = pad_even(im, l['x'], l['y'], BLEED if framed and l['role'] in ('content', 'glass') else 0)
+            w, h = im.size
+            im = halve_rgba(im)
+            opaque = np.asarray(im)[..., 3].min() == 255
+            (im.convert('RGB') if opaque else im).save(dst, 'WEBP', lossless=True, quality=100, method=6, exact=False)
+            if framed and l['role'] == 'bezel': z += 2.5  # above its glass
+        e = {'id': l['id'], 'group': l['group'], 'z': z, 'src': rel, 'x': x0, 'y': y0, 'w': w, 'h': h, 'role': l['role']}
+        if 'slot' in l: e['slot'] = l['slot']
+        layers.append(e)
+    # the desk's run. In the still the desk leaves the picture at both sides, so in a window wider than the scene it
+    # has to carry on to the window's edges, not end where the canvas ends. Its outermost column, repeated: two strips
+    # (RUN master px each, far more than any window needs) that the page fills with a small tile.
+    RUN, TILE = 24000, 128  # master px
+    t = next(e for e in layers if e['id'] == 'table')
+    tm = next(l for l in m['layers'] if l['id'] == 'table')
+    tb = Image.open(os.path.join(master, tm['src'])).convert('RGBA')
+    LAP = 6  # the strips run this far under the table's ends: two edges that only touch leave a dark hairline when scaled
+    for side, col, x in (('left', 0, tm['x'] - RUN + LAP), ('right', tb.size[0] - 1, tm['x'] + tm['w'] - LAP)):
+        rel = f'desk/surface-run-{side}.webp'
+        # the master's own end column (the half-size bitmap's last column can be half clear, where the layer was padded)
+        # a tile at the table's own pixel scale, repeated by the page: one bitmap stretched thousands of times sideways is
+        # filtered differently from the table beside it and shows as a faint step where they meet
+        strip, _, y0 = pad_even(tb.crop((col, 0, col + 1, tb.size[1])).resize((TILE, tb.size[1]), Image.NEAREST), 0, tm['y'])
+        halve_rgba(strip).save(os.path.join(out, rel), 'WEBP', lossless=True, quality=100, method=6, exact=True)
+        layers.append({'id': f'table-run-{side}', 'group': 'table', 'z': t['z'] - .5, 'src': rel, 'x': x, 'y': y0, 'w': RUN, 'h': strip.size[1], 'role': 'surface-run', 'tile': TILE})
+    layers.sort(key=lambda e: e['z'])
+    # the screen masks: alpha only matters; halve the same way
+    slots = []
+    for s in m['slots']:
+        e = {'id': s['id'], 'group': s['group'], 'type': s['type'], 'rect': s['rect'], 'designSize': s['designSize'], 'default': s['default']}
+        for k in ('title', 'ratio', 'shape', 'quad'):
+            if k in s: e[k] = s[k]
+        if 'mask' in s:
+            x, y, w, h = s['rect']
+            im, x0, y0 = pad_even(Image.open(os.path.join(master, s['mask'])), x, y)
+            w, h = im.size
+            rel = os.path.splitext(s['mask'])[0] + '.webp'
+            halve_rgba(im).save(os.path.join(out, rel), 'WEBP', lossless=True, quality=100, method=6, exact=False)
+            e['mask'] = {'src': rel, 'x': x0, 'y': y0, 'w': w, 'h': h}
+        slots.append(e)
+    scene = {
+        'name': m['name'], 'bitmapScale': 1 / S, 'dropped': sorted(DROP),
+        'canvas': {'w': m['canvas']['width'], 'h': m['canvas']['height']},
+        'motion': {k: v for k, v in m['motion'].items() if isinstance(v, list)},
+        'groups': [{'id': g['id'], 'label': g['label'], 'parent': g['parent']} for g in m['groups']],
+        'slots': slots, 'layers': layers,
+    }
+    json.dump(scene, open(sys.argv[3] if len(sys.argv) > 3 else os.path.join(out, 'scene.json'), 'w'), separators=(',', ':'))
+    os.makedirs(os.path.join(out, 'fonts'), exist_ok=True)
+    for f in os.listdir(os.path.join(master, 'fonts')):
+        shutil.copy2(os.path.join(master, 'fonts', f), os.path.join(out, 'fonts', f))
+    tot = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
+    img = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs if f.endswith('.webp'))
+    print(f'{len(layers)} layers, {len(slots)} slots -> {out}: {tot / 1e6:.2f} MB in all, {img / 1e6:.2f} MB of images')
+
+
+if __name__ == '__main__':
+    main()

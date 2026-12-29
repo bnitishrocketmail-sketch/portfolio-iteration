@@ -8,6 +8,7 @@ import OrbLab04 from './lab/04-profile/OrbLab04';
 import Iteration02 from './lab/02-field/Iteration02';
 import Iteration03 from './lab/03-console/Iteration03';
 const Cards04 = lazy(() => import('./lab/04-profile/DataCards04')); /* its own chunk: not part of the portfolio */
+const Iteration05 = lazy(() => import('./lab/05-night-desk/Iteration05')); /* its own chunk (30 Dec): a new iteration on test, so the live portfolio (04) does not carry it */
 
 /* Routes. `/` points at the current iteration until one is adopted as the site. */
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/lab/04-cards" element={<Suspense fallback={null}><Cards04 /></Suspense>} /> {/* the home's data-card examples (17 Dec), unlinked */}
         <Route path="/lab/04-orb" element={<OrbLab04 />} /> {/* the Workflow page's orb, on its own while it is tuned */}
         <Route path="/lab/04-system" element={<System04 />} /> {/* 04's design system — not a page of the portfolio */}
+        <Route path="/lab/05-night-desk" element={<Suspense fallback={null}><Iteration05 /></Suspense>} /> {/* 05 Night desk (30 Dec): on test, not linked from 04 */}
         <Route path="/lab/02-field" element={<Iteration02 />} />
         <Route path="/lab/02b-field" element={<Iteration02 palette="01" />} />
         <Route path="/lab/03-console" element={<Iteration03 />} />
