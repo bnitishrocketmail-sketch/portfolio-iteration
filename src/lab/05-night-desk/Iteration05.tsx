@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import scene from './scene.json';
+import { Print, hasPrint } from './Frames05';
 import './nightdesk.css';
 
 /* 05 Night desk (30 Dec 2026). A new iteration of the portfolio, built on the layered scene Nitish made and handed
@@ -17,7 +18,7 @@ import './nightdesk.css';
 
 type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; slot?: string; tile?: number };
 const LAYERS = scene.layers as Layer[];
-const PICTURES = LAYERS.filter(l => !l.tile).length; /* the pieces waited for before the scene shows */
+const PICTURES = LAYERS.filter(l => !l.tile && !hasPrint(l.slot)).length; /* the pieces waited for before the scene shows (not the runs, nor the four art layers the prints stand in for) */
 const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
 const DEPTHS = ['gallery', 'desktop', 'foreground'] as const;
 const BASE = '/d4/';
@@ -120,7 +121,9 @@ export default function Iteration05() {
           style={{ width: CANVAS.w, height: CANVAS.h, transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})` }}>
           {DEPTHS.map(d => (
             <div className={`nd-depth nd-${d}`} key={d} ref={BOX[d]}>
-              {LAYERS.filter(l => PARENT[l.group] === d).map(l => <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
+              {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
+                ? <Print key={l.id} slot={l.slot!} box={l} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
+                : <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
           ))}
         </div>

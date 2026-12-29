@@ -13,10 +13,58 @@
 .nd-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; clip-path: inset(0 -7000px); visibility: hidden; }
 .nd-stage.on { visibility: visible; }
 
-.nd-depth { position: absolute; inset: 0; }
+.nd-depth { position: absolute; inset: 0; pointer-events: none; } /* each box covers the whole stage: only what is meant to be pressed (a print) takes the pointer */
 /* the boxes that move, and the two pieces inside the desk's box with a move of their own (the monitor, the sleeves'
    shadow), are each kept as one ready-made picture by the browser, so moving them is only a shift of that picture —
    nothing is redrawn while the pointer moves */
 .nd-depth, .nd-own { will-change: transform; }
 .nd-l { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .nd-run { background-repeat: repeat-x; background-position: 0 0; }
+
+/* ── the prints in the frames (Frames05.tsx) ─────────────────────────────────────────────────────────────────────── */
+@font-face { font-family: 'ND Poppins'; src: url('/d4/fonts/Poppins-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* the box is the art layer's own, bled 6 px under the bezel; its ground is the print's paper, so the bleed is paper too */
+.nd-print { position: absolute; display: block; overflow: hidden; pointer-events: auto; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nd-print.paper { background: #fbfbfb; color: #070707; } /* the first print's paper and ink, from the package's artwork */
+.nd-print.ink, .nd-print.scene { background: #000; color: #fff; }
+.nd-print:focus-visible { outline: 14px solid #fff; outline-offset: -14px; } /* the master's px: about 3 on screen */
+.nd-sheet { position: absolute; display: block; }
+
+/* type: Poppins Bold for titles, tight; Inter Bold capitals for labels, spaced — the package's prints' own setting */
+.pr-title { position: absolute; font: 700 10px/.94 'ND Poppins', 'Poppins', 'Outfit', sans-serif; letter-spacing: -.035em; white-space: nowrap; }
+.pr-label { position: absolute; font: 700 10px/1 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.pr-title.c, .pr-label.c { text-align: center; } .pr-label.c { padding-left: .1em; } /* the tracking's trailing space, taken back so the word is centred */
+.pr-label.r { text-align: right; margin-right: -.1em; }
+/* a line of the print with something at each end (a title or label at the left, a label at the right), on one baseline */
+.pr-row { position: absolute; display: flex; justify-content: space-between; align-items: baseline; }
+.pr-row.last { align-items: last baseline; } /* a two-line title: the label sits on its last line */
+.pr-row > .pr-title, .pr-row > .pr-label { position: static; }
+.pr-rule { position: absolute; left: -8px; right: -8px; display: block; background: currentColor; } /* edge to edge, on under the bezel */
+.pr-fade { position: absolute; left: -8px; right: -8px; display: block; background: linear-gradient(rgb(0 0 0 / 0), #000 82%); }
+
+/* a print's picture, clip or animation. At rest it is black and white (30 Dec, Nitish: "in the default state or unhover
+   state, they will be black and white and paused") */
+.pr-media { position: absolute; display: block; overflow: hidden; filter: grayscale(1); }
+.pr-media.fill { inset: -8px; }
+.pr-media.wide { left: -8px; right: -8px; } /* edge to edge, on under the bezel */
+.pr-media.top > img, .pr-media.top > video { height: auto; object-fit: fill; } /* shown from its top at its own shape; the box cuts its foot */
+.pr-media > img, .pr-media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pr-media > div { width: 100%; height: 100%; } .pr-media svg { display: block; width: 100%; height: 100%; }
+
+/* the two-phone scene (04's Fintech3D), as the third print: it fills the sheet, its wordmark left out, the phones stood
+   lower so the title has the top. Its base rules are 04's (case.css), repeated here because this page does not load 04's
+   stylesheet */
+.it05 .ft3d { position: absolute; inset: 0; overflow: hidden; color: #fff; }
+.it05 .ft3d-logo { display: none; }
+.it05 .ft3d-stage { position: absolute; left: 50%; top: 40%; transform-origin: 50% 0; }
+.it05 .ft3d-phones, .it05 .ft3d-island { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.it05 .ft3d-island { z-index: 3; pointer-events: none; }
+.it05 .ft3d-scr { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; overflow: hidden; backface-visibility: hidden; }
+.it05 .ft3d-fill { position: absolute; inset: 0; background: #fff; }
+.it05 .ft3d-cl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; } .it05 .ft3d-cl > .ft3d-scr { backface-visibility: visible; }
+.it05 .ft3d-scr > img, .it05 .ft3d-scr > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.it05 .ft3d-lot { position: absolute; } .it05 .ft3d-lot > div, .it05 .ft3d-lot svg { display: block; width: 100%; height: 100%; }
+.it05 .ft3d-scr > img.ft3d-nav { top: auto; bottom: 0; left: -1.475%; width: 102.95%; height: auto; }
+.it05 .ft3d-copy { position: absolute; left: 8%; right: 8%; top: 55%; text-align: center; color: #1c1c3a; font-family: 'Inter', sans-serif; }
+.it05 .ft3d-copy b { display: block; font-size: 26px; line-height: 1.3; font-weight: 700; } .it05 .ft3d-copy span { display: block; margin-top: 12px; font-size: 19px; opacity: .6; }

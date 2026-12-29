@@ -1,0 +1,134 @@
+import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Lottie } from '../../components/micro/Lottie';
+import { LOTTIES } from '../../lib/lotties';
+import { PROJECTS } from '../../lib/data';
+import Fintech3D from '../04-profile/Fintech3D';
+import scene from './scene.json';
+
+/* The prints in the four top frames (30 Dec, Nitish: "the top line will be for projects"; the names on the package's
+   prints — Vela, Spinny, Pace — "are not relevant. We will put the live projects here. And the layouting of the font
+   and the style can be taken as a reference"; "all of the posters are going to be removed … replace them with our
+   projects"). Left to right: B, Magic Scale, Loan & payment journeys, Launches & campaigns — each a link to its
+   project.
+
+   Each print is set the way the package's prints are: a sheet 1,000 units wide (`--u` is one unit, in the master's
+   pixels), titles in Poppins Bold, small labels in Inter Bold capitals, 2-unit rules. The four frames are not one
+   width (the first is 790 px of the master, the square 990, the two landscapes 1,241), so a print's unit sizes are
+   chosen for the size they come to on the wall: titles about 100 px of the master, labels about 42, on every print.
+
+   A print sits where the package's art layer sat: under the frame's glass, in a box bled 6 px under the bezel (the
+   paper colour fills the bleed), so the glass's vignette and edge shading fall on it as they did on the art.
+
+   This is the frames' resting state, as he set it: "in the default state or unhover state, they will be black and
+   white and paused". Playing and colour on hover is the next step. */
+
+type Slot = { id: string; rect: number[] };
+const SLOTS = Object.fromEntries((scene.slots as Slot[]).map(s => [s.id, s.rect]));
+const P = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
+const u = (n: number) => `calc(var(--u) * ${n})`;
+
+/* B's states, from the markers in its file (b_states: 614 × 614, 60 fps, 723 frames): the frame each one starts at */
+const B_STATES: [number, string][] = [[0, 'Connecting'], [120, 'Connected'], [181, 'Listening'], [343, 'Thinking'], [508, 'Talking'], [640, 'Connecting']];
+const B_STILL = 300; /* held while paused: Listening, as its card on the live portfolio is */
+const stateAt = (f: number) => { let s = B_STATES[0][1]; for (const [at, n] of B_STATES) if (f >= at) s = n; return s; };
+
+/* 1 · B — on the first print's pale paper (he: "keep this grayish sort of a background … in BAI"), the header and
+   the two rules of that print; "the main animation of that asset will be there in the center, but lifted from below a
+   little", for the name of the state it is in, which the live portfolio never showed ("that also needs to be added") */
+function PrintB({ on }: { on: boolean }) {
+  const [state, setState] = useState(stateAt(B_STILL));
+  const onFrame = useCallback((f: number) => setState(s => { const n = stateAt(f); return n === s ? s : n; }), []);
+  return <>
+    <span className="pr-row" style={{ left: u(80), right: u(80), top: u(48) }}>
+      <span className="pr-title" style={{ fontSize: u(126) }}>B</span>
+      <span className="pr-label r" style={{ fontSize: u(53) }}>Lenskart</span>
+    </span>
+    <i className="pr-rule" style={{ top: u(215), height: u(3) }} />
+    <div className="pr-media" style={{ left: u(180), top: u(262), width: u(640), height: u(640) }}>
+      <Lottie src={LOTTIES.b} still={B_STILL} playing={on} holdFrame onFrame={onFrame} label="B, Lenskart's AI assistant, going through its states" />
+    </div>
+    <span className="pr-label c" style={{ left: 0, right: 0, top: u(944), fontSize: u(53) }} aria-live="off">{state}</span>
+    <i className="pr-rule" style={{ top: u(1038), height: u(3) }} />
+    <span className="pr-row" style={{ left: u(80), right: u(80), top: u(1120) }}>
+      <span className="pr-label" style={{ fontSize: u(53) }}>AI assistant</span>
+      <span className="pr-label r" style={{ fontSize: u(53) }}>{P['lenskart-b'].year}</span>
+    </span>
+  </>;
+}
+
+/* 2 · Magic Scale — he: "the font will be matched to what currently … is shown in the reference, with a separator
+   line at the bottom, and the top as well. … above the separator line, at the top, the project name is mentioned …
+   and the … extreme right side of it, the brand name". Between the rules, its cover clip's opening frame, edge to edge */
+function PrintMagic() {
+  const c = P['magic-scale'].cover as { poster: string };
+  return <>
+    <span className="pr-row" style={{ left: u(64), right: u(64), top: u(38) }}>
+      <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
+      <span className="pr-label r" style={{ fontSize: u(34) }}>Lenskart</span>
+    </span>
+    <i className="pr-rule" style={{ top: u(150), height: u(2) }} />
+    <div className="pr-media wide" style={{ top: u(152), height: u(494) }}>
+      <img src={c.poster} alt="" draggable={false} />
+    </div>
+    <i className="pr-rule" style={{ top: u(646), height: u(2) }} />
+    <span className="pr-row" style={{ left: u(64), right: u(64), top: u(706) }}>
+      <span className="pr-label" style={{ fontSize: u(34) }}>Interaction design</span>
+      <span className="pr-label r" style={{ fontSize: u(34) }}>{P['magic-scale'].year}</span>
+    </span>
+  </>;
+}
+
+/* 3 · Loan & payment journeys (MobiKwik) — he: "you can use the thumbnail, but the font … will be the same on it. If
+   there is already some text on that thumbnail, we are not going to use it". Its thumbnail on the live portfolio is the
+   two phones on the brand's ground (Fintech3D), so that scene is the print, without its "MobiKwik" wordmark; the name
+   over it as the third print sets its title — large, centred at the top, the small label under it */
+function PrintLoans({ on }: { on: boolean }) {
+  return <>
+    <div className="pr-media fill"><Fintech3D on={on} fit={.9} at={50} /></div>
+    <span className="pr-title c" style={{ left: 0, right: 0, top: u(56), fontSize: u(88) }}>Loan &amp; payment<br />journeys</span>
+    <span className="pr-label c" style={{ left: 0, right: 0, top: u(252), fontSize: u(34) }}>MobiKwik</span>
+  </>;
+}
+
+/* 4 · Launches & campaigns — a new thumbnail (he: not "a copy of the MobiKwik project frame … We will use one screen …
+   the phone screen … the one with the T20 video on it. That mobile screen will be there, which is being merged into the
+   black … with a gradient a little, but the separator at the bottom … with the project name below, with some text on the
+   right, this format will be followed"). The T20 hero clip's opening frame — the phone on black — running down into the
+   black; the fourth print's rule, the name under it at the left, the brand at the right */
+function PrintLaunches() {
+  return <>
+    {/* the clip is 720 × 1,136; its box is cut at the rule, so the phone's foot is never under the name */}
+    <div className="pr-media top" style={{ left: u(215), top: u(56), width: u(570), height: u(714) }}>
+      <img src="/cases/launches/t20-hero-poster.webp" alt="" draggable={false} />
+    </div>
+    <i className="pr-fade" style={{ top: u(500), height: u(271) }} />
+    <i className="pr-rule in" style={{ top: u(770), height: u(2), left: u(65), right: u(65) }} />
+    <span className="pr-row last" style={{ left: u(65), right: u(65), top: u(800) }}>
+      <span className="pr-title" style={{ fontSize: u(84) }}>Launches<br />&amp; campaigns</span>
+      <span className="pr-label r" style={{ fontSize: u(42) }}>Lenskart</span>
+    </span>
+  </>;
+}
+
+type PrintDef = { project: string; tone: 'paper' | 'ink' | 'scene'; draw: (on: boolean) => ReactNode };
+const PRINTS: Record<string, PrintDef> = {
+  intro: { project: 'lenskart-b', tone: 'paper', draw: on => <PrintB on={on} /> },
+  vela: { project: 'magic-scale', tone: 'ink', draw: () => <PrintMagic /> },
+  spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
+  pace: { project: 'launches', tone: 'ink', draw: () => <PrintLaunches /> },
+};
+export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
+
+/* the box is the package's art layer's (bled under the bezel); the sheet inside it is the frame's opening */
+export function Print({ slot, box }: { slot: string; box: { x: number; y: number; w: number; h: number } }) {
+  const d = PRINTS[slot], r = SLOTS[slot], p = P[d.project];
+  return (
+    <Link className={`nd-print ${d.tone}`} data-slot={slot} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${p.title} — ${p.client}. Open the project`}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+      <span className="nd-sheet" style={{ left: r[0] - box.x, top: r[1] - box.y, width: r[2], height: r[3], '--u': `${r[2] / 1000}px` } as CSSProperties}>
+        {d.draw(false)}
+      </span>
+    </Link>
+  );
+}

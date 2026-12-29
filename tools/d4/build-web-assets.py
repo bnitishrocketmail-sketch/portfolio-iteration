@@ -4,7 +4,7 @@
     python3 -I tools/d4/build-web-assets.py /path/to/D4-Portfolio public/d4 src/lab/05-night-desk/scene.json
 
 The master (5,917 x 3,963, 44 PNG layers, ~73 MB) is not kept in the repo. This writes its layers at exactly half
-size, as lossless WebP, plus the two screen masks and the fonts, and scene.json (the third argument: the page imports
+size, as lossless WebP, plus the two screen masks and the prints' title font, and scene.json (the third argument: the page imports
 it). scene.json keeps the master's own
 coordinate system (the handoff's numbers apply as written); only the bitmaps are half size.
 
@@ -143,9 +143,16 @@ def main():
         'slots': slots, 'layers': layers,
     }
     json.dump(scene, open(sys.argv[3] if len(sys.argv) > 3 else os.path.join(out, 'scene.json'), 'w'), separators=(',', ':'))
-    os.makedirs(os.path.join(out, 'fonts'), exist_ok=True)
-    for f in os.listdir(os.path.join(master, 'fonts')):
-        shutil.copy2(os.path.join(master, 'fonts', f), os.path.join(out, 'fonts', f))
+    # the prints' title face (Poppins Bold), as WOFF2 cut down to Latin text — 154 KB of TTF otherwise. Their label face
+    # (Inter Bold) is already loaded by the site, and the iPad clock's (Bebas Neue) goes with the clock.
+    fd = os.path.join(out, 'fonts')
+    shutil.rmtree(fd, ignore_errors=True); os.makedirs(fd)
+    from fontTools import subset
+    o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['kern', 'liga', 'ccmp', 'locl', 'mark', 'mkmk']
+    f = subset.load_font(os.path.join(master, 'fonts', 'Poppins_700Bold.ttf'), o)
+    sub = subset.Subsetter(o); sub.populate(unicodes=list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x20B9, 0xD7])
+    sub.subset(f); subset.save_font(f, os.path.join(fd, 'Poppins-700.woff2'), o)
+    shutil.copy2(os.path.join(master, 'fonts', 'Poppins-OFL.txt'), os.path.join(fd, 'Poppins-OFL.txt'))
     tot = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
     img = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs if f.endswith('.webp'))
     print(f'{len(layers)} layers, {len(slots)} slots -> {out}: {tot / 1e6:.2f} MB in all, {img / 1e6:.2f} MB of images')
