@@ -42,7 +42,9 @@ export type CardId = (typeof CARD_IDS)[number];
    AI assistants he has designed, B for Lenskart and his own Dew and Vela. His to swap. He swapped it the same day
    ("this should be number of projects delivered … this year … seven projects plus the ones that are already there in
    the portfolio"): 7 + the nine on the site (five case studies, four Lab pieces) = 16. Said to him: four of the case
-   studies carry 2025 on their cards, and two Lab pieces may be among his seven — the count is his to confirm */
+   studies carry 2025 on their cards, and two Lab pieces may be among his seven — the count is his to confirm.
+   29 Dec (Nitish: "drop 'in 2026' and say '16 projects' … four of the case studies are dated 2025, so the year is the part
+   someone could question"): the label is "projects"; 16 stays, his 7 plus the nine on the site */
 function Numbers() {
   return (
     <div className="dc4 dc-num">
@@ -50,7 +52,7 @@ function Numbers() {
       <dl>
         <div><dt>7</dt><dd>years in design</dd></div>
         <div><dt>4</dt><dd>companies</dd></div>
-        <div><dt>16</dt><dd>projects in 2026</dd></div>
+        <div><dt>16</dt><dd>projects</dd></div>
       </dl>
     </div>
   );
@@ -190,7 +192,7 @@ function Curve() {
 }
 
 const CARDS: Record<CardId, { kind: string; name: string; note: string; el: () => React.ReactNode }> = {
-  p1: { kind: 'Proof', name: 'In numbers', note: '7 years, 4 companies, and 16 projects this year: your 7 plus the 9 on this site. The arrow opens your CV.', el: Numbers },
+  p1: { kind: 'Proof', name: 'In numbers', note: '7 years, 4 companies, and 16 projects: your 7 plus the 9 on this site. The arrow opens your CV.', el: Numbers },
   p2: { kind: 'Proof', name: 'Recognition', note: 'Three things other people have said or granted. All three are already on the site.', el: Recognition },
   p3: { kind: 'Proof', name: 'Lottie Squad', note: 'You as a Lottie Squad member, your 278 published Lotties (your figure) and the Coin Rig plugin.', el: Squad },
   s1: { kind: 'Status', name: 'Availability', note: 'Whether you are open to roles, where, and the live time in Delhi. The arrow opens an email to you.', el: Available },
