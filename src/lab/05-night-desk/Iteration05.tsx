@@ -11,7 +11,7 @@ import './nightdesk.css';
    whole stage to fit — one transform for everything, so no layer is rounded on its own and no seam opens between
    two of them (the handoff: "Rounding each layer after scaling can introduce seams").
 
-   Three depths, as the handoff groups them and as the room is built: the wall with its frames, the desk with
+   Three boxes, as the handoff groups them and as the room is built: the wall with its frames, the desk with
    everything standing on it, and him in his chair in front. Each is one box, so each moves as one piece (the parallax,
    below). */
 
@@ -20,35 +20,50 @@ const LAYERS = scene.layers as Layer[];
 const PICTURES = LAYERS.filter(l => !l.tile).length; /* the pieces waited for before the scene shows */
 const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
 const DEPTHS = ['gallery', 'desktop', 'foreground'] as const;
+const BASE = '/d4/';
+export const CANVAS = scene.canvas; /* { w: 5917, h: 3963 } */
 
 /* The parallax (30 Dec, Nitish: "what layer should be fixed with what? … it is easier to decide with the realistic
    physics logic"; and light — "the last parallax that we made … became really heavy … All it is about [here is]
    moving different pieces of images").
 
-   What is fixed with what, as the room is built:
-     - the wall and the five frames hanging on it are one plane, the farthest, and stay still;
-     - the desk and everything standing on it move as one piece — the monitor and its light bar, the organizer with
-       the watch and AirPods, the iPad, the cup, the phone, the ashtray, the sign, the cactus and headphones. Their
-       contact shadows and the sign's green spill are painted on the desk, so a thing moved on its own would slide off
-       its own shadow;
-     - he and his chair are the nearest and move the most; his sleeves' shadow stays on the desk.
-   How far: the handoff's own figures, in the master's pixels — the desk ±9 across and ±4 up and down, him ±23 and ±11
-   (scene.json's `motion`) — eased with the handoff's 95 ms time constant.
-   Which way: as in a real room. Move your head to the right and the near things slide left against the far wall, so
-   the near planes move against the pointer (as 04's picture does). The handoff's sample code moves them with the
-   pointer; SIGN below is the one place to turn that round.
-   What it costs: two boxes each given a transform while the pointer moves, nothing else — no picture is redrawn. Still
-   on a touch screen and for anyone who asks for reduced motion, as the handoff says. */
-const MOTION = scene.motion as Record<string, number[]>;
-const SIGN = -1, TAU = 95;
+   p447 used the handoff's own figures (the desk ±9 px, him ±23, of a 5,917 px picture: 2 and 5 px on a laptop). He
+   tried it the same day: "I don't see a lot of difference. It doesn't move much … The only reason of creating these
+   different layers at different depths is … that they look more like 3D sort of a parallax." So (p448) the depths are
+   worked out as a camera would see the room, and there are four of them, not three.
 
-function useParallax(desk: React.RefObject<HTMLDivElement | null>, fore: React.RefObject<HTMLDivElement | null>) {
+   The room, by distance from the eye (metres, read off the picture):
+     - the wall and the five frames hanging on it, 3.0 — the farthest;
+     - the monitor with its light bar and stand, 2.75 — it stands at the back of the desk, a hand from the wall;
+     - the desk and everything else standing on it, 2.4 — the organizer with the watch and AirPods, the iPad, the cup,
+       the phone, the ashtray, the sign, the cactus and headphones. They move as one piece: their contact shadows and
+       the sign's green spill are painted on the desk, so a thing moved by itself would slide off its own shadow;
+     - he and his chair, 1.7 — the nearest. The shadow his sleeves leave on the desk goes sideways with him (it is
+       where his arms are) and up and down with the desk (it lies on it).
+   The camera slides sideways with the pointer and keeps looking at a point just in front of the monitor (PIVOT). A
+   thing's shift on screen is then TRAVEL × (1/its distance − 1/PIVOT): what is nearer than the pivot goes against
+   the pointer, what is farther goes with it, each by as much as its distance says — which is what makes it read as
+   depth and not as layers sliding. Move your head right in a real room and the same happens.
+   With TRAVEL at 417 (the master's px): the wall +21, the monitor +9, the desk −13, he −85 — he against the wall 106,
+   where p447 had 23. Up and down is RISE (0.45) of that. Nothing opens up at these: behind him the package's desk,
+   monitor and wallpaper are painted in full, and his chair runs 96 px below the canvas.
+   Eased with a 140 ms time constant (Claude's pick, as he asked for the motion: "let's go with your first"; the handoff's
+   was 95, which at this travel reads as stuck to the pointer).
+   What it costs: a transform on five boxes while the pointer moves, nothing redrawn — no picture is touched. Still on
+   a touch screen and for anyone who asks for reduced motion, as the handoff says. */
+const DIST = { wall: 3.0, monitor: 2.75, desk: 2.4, him: 1.7 }, PIVOT = 2.6, TRAVEL = 417, RISE = .45, TAU = 140;
+const SHIFT = Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -TRAVEL * (1 / d - 1 / PIVOT)])) as Record<keyof typeof DIST, number>; /* px per unit of pointer (−1…1), + with the pointer */
+
+type Planes = Record<'wall' | 'desk' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
+function useParallax(el: Planes) {
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)');
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0;
+    const put = (e: HTMLElement | null, dx: number, dy: number) => { if (e) e.style.transform = x || y ? `translate3d(${(dx * x).toFixed(3)}px, ${(dy * RISE * y).toFixed(3)}px, 0)` : ''; };
     const pose = () => {
-      for (const [el, m] of [[desk.current, MOTION.desktop], [fore.current, MOTION.foreground]] as const)
-        if (el) el.style.transform = x || y ? `translate3d(${(SIGN * m[0] * x).toFixed(3)}px, ${(SIGN * m[1] * y).toFixed(3)}px, 0)` : '';
+      put(el.wall.current, SHIFT.wall, SHIFT.wall); put(el.desk.current, SHIFT.desk, SHIFT.desk); put(el.him.current, SHIFT.him, SHIFT.him);
+      /* these two sit inside the desk's box, so they are given only what they move beyond it */
+      put(el.monitor.current, SHIFT.monitor - SHIFT.desk, SHIFT.monitor - SHIFT.desk); put(el.sleeves.current, SHIFT.him - SHIFT.desk, 0);
     };
     const tick = (now: number) => {
       const t = 1 - Math.exp(-Math.min(50, now - (last || now - 16)) / TAU);
@@ -66,15 +81,14 @@ function useParallax(desk: React.RefObject<HTMLDivElement | null>, fore: React.R
     window.addEventListener('pointermove', move); document.documentElement.addEventListener('pointerleave', rest); window.addEventListener('blur', rest);
     reduce.addEventListener('change', stop); fine.addEventListener('change', stop);
     return () => { stop(); window.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', rest); window.removeEventListener('blur', rest); reduce.removeEventListener('change', stop); fine.removeEventListener('change', stop); };
-  }, [desk, fore]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
-const BASE = '/d4/';
-export const CANVAS = scene.canvas; /* { w: 5917, h: 3963 } */
 
-function Img({ l, onDone }: { l: Layer; onDone: () => void }) {
+function Img({ l, onDone, at }: { l: Layer; onDone: () => void; at?: React.Ref<HTMLImageElement> }) {
   /* the desk's run past the canvas (a window wider than the scene): a tile repeated sideways, at the table's own pixel scale */
   if (l.tile) return <div className="nd-l nd-run" data-id={l.id} style={{ left: l.x, top: l.y, width: l.w, height: l.h, backgroundImage: `url(${BASE + l.src})`, backgroundSize: `${l.tile}px 100%` }} />;
-  return <img className="nd-l" data-id={l.id} src={BASE + l.src} alt="" draggable={false} decoding="async" onLoad={onDone} onError={onDone}
+  return <img className={`nd-l${at ? ' nd-own' : ''}`} ref={at} data-id={l.id} src={BASE + l.src} alt="" draggable={false} decoding="async" onLoad={onDone} onError={onDone}
     style={{ left: l.x, top: l.y, width: l.w, height: l.h }} />;
 }
 
@@ -84,8 +98,10 @@ export default function Iteration05() {
   const left = useRef(PICTURES);
   const [ready, setReady] = useState(false); /* shown once every piece is in, so the scene never builds up in view */
   const done = () => { if (--left.current <= 0) setReady(true); };
-  const desk = useRef<HTMLDivElement>(null), fore = useRef<HTMLDivElement>(null);
-  useParallax(desk, fore);
+  const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
+  useParallax(planes);
+  const BOX = { gallery: planes.wall, desktop: planes.desk, foreground: planes.him } as Record<string, React.RefObject<HTMLDivElement | null>>;
+  const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
 
   useLayoutEffect(() => {
     const el = fit.current; if (!el) return;
@@ -103,8 +119,8 @@ export default function Iteration05() {
         <div className={`nd-stage${ready && t.k ? ' on' : ''}`} role="img" aria-label="Nitish at his desk at night, beneath five framed prints of his design work"
           style={{ width: CANVAS.w, height: CANVAS.h, transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})` }}>
           {DEPTHS.map(d => (
-            <div className={`nd-depth nd-${d}`} key={d} ref={d === 'desktop' ? desk : d === 'foreground' ? fore : undefined}>
-              {LAYERS.filter(l => PARENT[l.group] === d).map(l => <Img key={l.id} l={l} onDone={done} />)}
+            <div className={`nd-depth nd-${d}`} key={d} ref={BOX[d]}>
+              {LAYERS.filter(l => PARENT[l.group] === d).map(l => <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
           ))}
         </div>

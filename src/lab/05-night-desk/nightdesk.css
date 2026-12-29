@@ -14,8 +14,9 @@
 .nd-stage.on { visibility: visible; }
 
 .nd-depth { position: absolute; inset: 0; }
-/* the two depths that move are each kept as one ready-made picture by the browser, so moving them is only a shift of
-   that picture (no layer is redrawn while the pointer moves) */
-.nd-desktop, .nd-foreground { will-change: transform; }
+/* the boxes that move, and the two pieces inside the desk's box with a move of their own (the monitor, the sleeves'
+   shadow), are each kept as one ready-made picture by the browser, so moving them is only a shift of that picture —
+   nothing is redrawn while the pointer moves */
+.nd-depth, .nd-own { will-change: transform; }
 .nd-l { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .nd-run { background-repeat: repeat-x; background-position: 0 0; }
