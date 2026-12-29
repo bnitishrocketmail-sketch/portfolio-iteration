@@ -31,7 +31,10 @@ What it takes care of:
     print is untouched;
   - the first frame's ground, for B (he: "the background of the bee … the one from the reference image, which was
     initially there"): the first print's paper as the approved still shows it — the paper under the glass — worked back
-    so that with the shade layer over it the result is the still's own grey (frames/1-intro/ground.webp);
+    so that with the shade layer over it the result is the still's own grey (frames/1-intro/ground.webp). That grey
+    was right against the still and too dark on the wall once the other prints had lost their veil (he, the same day:
+    "the background of AI is much more darker now … it should definitely be lighter than this"), so only a part of the
+    still's darkening is kept (GROUND_KEEP): the same paper, the same soft fall-off, lighter;
   - the static smoke is left out (30 Dec, Nitish: "the cigarette that is placed, you can remove, the smoke, because
     that is static. We will create a live smoke effect"): the ashtray and the cigarette stay.
 """
@@ -72,6 +75,7 @@ DROP = {'smoke'}
 BLEED = 6  # master px, under the bezel
 SHADE = 12  # the shade layer's grey (0-255): near black
 PAPER = 251  # the first print's paper, from the package's artwork
+GROUND_KEEP = .3  # how much of the still's darkening of that paper B's ground keeps (1 = the still's grey, about 150; .3 = about 220)
 
 
 def shade_of(glass):
@@ -97,6 +101,7 @@ def ground_under(glass, s):
     g = np.asarray(glass.convert('RGBA')).astype(np.float64)
     a = g[..., 3:4] / 255
     seen = PAPER * (1 - a) + g[..., :3] * a
+    seen = PAPER - (PAPER - seen) * GROUND_KEEP
     back = (seen - SHADE * s[..., None]) / np.maximum(1 - s[..., None], .05)
     back = gaussian_filter(np.pad(back, ((40, 40), (40, 40), (0, 0)), mode='edge'), (14, 14, 0))[40:-40, 40:-40]  # its steps smoothed, as the shade's are
     rng = np.random.default_rng(7)  # a fine dither, as on the wall: it is a smooth gradient

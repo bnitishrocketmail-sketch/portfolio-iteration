@@ -42,8 +42,8 @@ const stateAt = (f: number) => { let s = B_STATES[0][1]; for (const [at, n] of B
 
 /* 1 · B — on the first print's ground as the approved still shows it, the grey its paper has there (he: "keep this
    grayish sort of a background … in BAI"; and, the glass gone: "the background of the bee … the one from the reference
-   image, which was initially there" — ground.webp, made by the asset script), the header and the two rules of that
-   print; "the main animation of that asset will be there in the center, but lifted from below a
+   image, which was initially there" — ground.webp, made by the asset script; lightened in p458, when he found the
+   still's own grey "very dark" beside the unveiled prints), the header and the two rules of that print; "the main animation of that asset will be there in the center, but lifted from below a
    little", for the name of the state it is in, which the live portfolio never showed ("that also needs to be added") */
 function PrintB({ on }: { on: boolean }) {
   const [state, setState] = useState(stateAt(B_STILL));
