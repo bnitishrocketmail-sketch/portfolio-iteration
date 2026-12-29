@@ -68,23 +68,21 @@ function PrintB({ on }: { on: boolean }) {
 
 /* 2 · Magic Scale — he: "the font will be matched to what currently … is shown in the reference, with a separator
    line at the bottom, and the top as well. … above the separator line, at the top, the project name is mentioned …
-   and the … extreme right side of it, the brand name". Between the rules, its cover clip's opening frame, edge to edge */
+   and the … extreme right side of it, the brand name". p449 set the name and a footer on black bands above and below
+   the clip; he, on seeing it: "you've chosen to kept the top and bottom … area black, which it shouldn't be. I just
+   asked you to put a separator there." So (p452) the cover clip is the whole print, on its own pale studio ground, and
+   over it only what he named: the two separators, the name above the top one at the left, the brand at its right. Dark
+   ink, since the clip's ground is light throughout (sampled along its length). Nothing is set under the lower line. */
 function PrintMagic({ on }: { on: boolean }) {
   const c = P['magic-scale'].cover as { video: string; poster: string };
   return <>
+    <div className="pr-media fill"><Clip src={c.video} poster={c.poster} on={on} /></div>
     <span className="pr-row" style={{ left: u(64), right: u(64), top: u(38) }}>
       <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
       <span className="pr-label r" style={{ fontSize: u(34) }}>Lenskart</span>
     </span>
-    <i className="pr-rule" style={{ top: u(150), height: u(2) }} />
-    <div className="pr-media wide" style={{ top: u(152), height: u(494) }}>
-      <Clip src={c.video} poster={c.poster} on={on} />
-    </div>
-    <i className="pr-rule" style={{ top: u(646), height: u(2) }} />
-    <span className="pr-row" style={{ left: u(64), right: u(64), top: u(706) }}>
-      <span className="pr-label" style={{ fontSize: u(34) }}>Interaction design</span>
-      <span className="pr-label r" style={{ fontSize: u(34) }}>{P['magic-scale'].year}</span>
-    </span>
+    <i className="pr-rule in" style={{ top: u(150), height: u(2), left: u(64), right: u(64) }} />
+    <i className="pr-rule in" style={{ top: u(646), height: u(2), left: u(64), right: u(64) }} />
   </>;
 }
 
@@ -130,10 +128,10 @@ function Clip({ src, poster, on }: { src: string; poster: string; on: boolean })
   return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" />;
 }
 
-type PrintDef = { project: string; tone: 'paper' | 'ink' | 'scene'; draw: (on: boolean) => ReactNode };
+type PrintDef = { project: string; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
 const PRINTS: Record<string, PrintDef> = {
   intro: { project: 'lenskart-b', tone: 'paper', draw: on => <PrintB on={on} /> },
-  vela: { project: 'magic-scale', tone: 'ink', draw: on => <PrintMagic on={on} /> },
+  vela: { project: 'magic-scale', tone: 'photo', draw: on => <PrintMagic on={on} /> },
   spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
   pace: { project: 'launches', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
 };
