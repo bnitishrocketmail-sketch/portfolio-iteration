@@ -123,17 +123,24 @@ function PrintLoans({ on }: { on: boolean }) {
    the phone screen … the one with the T20 video on it. That mobile screen will be there, which is being merged into the
    black … with a gradient a little, but the separator at the bottom … with the project name below, with some text on the
    right, this format will be followed"). The T20 hero clip's opening frame — the phone on black — running down into the
-   black; the fourth print's rule, the name under it at the left, the brand at the right */
+   black; the fourth print's rule, the name under it at the left, the brand at the right.
+   p463 (he: "launch and campaign. Needs to be renamed with landing pages. And what can we do to make it not that dark?
+   We can zoom in the phone screen more, and it's okay that it hides a little of the part below"). The name on the print
+   is "Landing pages" (04's project is still "Launches & campaigns") — one line, so the separator and the name sit lower
+   (the separator at 858 units, was 770; the name a little smaller, 74 units for 84, to stand clear of the brand) and the phone has that room too. The phone is 1.65 times the size it was: about
+   780 units wide of the print's 1,000 (was 475), its top 40 units down, cut at the separator just under "Gear up in
+   your team's color". The fade into the black is the last 90 units over the separator (was 270), so it no longer dims
+   the screen's own text. */
 function PrintLaunches({ on }: { on: boolean }) {
   return <>
-    {/* the clip is 720 × 1,136; its box is cut at the rule, so the phone's foot is never under the name */}
-    <div className="pr-media top" style={{ left: u(215), top: u(56), width: u(570), height: u(714) }}>
+    {/* the clip is 720 × 1,136 (the phone is 70…668 across it, its top 103 down); the box is cut at the rule, so the phone's foot is never under the name */}
+    <div className="pr-media top" style={{ left: u(30), top: u(-94), width: u(940), height: u(952) }}>
       <Clip src="/cases/launches/t20-hero.mp4" poster="/cases/launches/t20-hero-poster.webp" on={on} />
     </div>
-    <i className="pr-fade" style={{ top: u(500), height: u(271) }} />
-    <i className="pr-rule in" style={{ top: u(770), height: u(2), left: u(65), right: u(65) }} />
-    <span className="pr-row last" style={{ left: u(65), right: u(65), top: u(800) }}>
-      <span className="pr-title" style={{ fontSize: u(84) }}>Launches<br />&amp; campaigns</span>
+    <i className="pr-fade" style={{ top: u(769), height: u(90) }} />
+    <i className="pr-rule in" style={{ top: u(858), height: u(2), left: u(65), right: u(65) }} />
+    <span className="pr-row last" style={{ left: u(65), right: u(65), top: u(888) }}>
+      <span className="pr-title" style={{ fontSize: u(74) }}>Landing pages</span>{/* 74, not the 84 the two-line name had: at 84 the one line ran up to the brand (18 units between them); at 74 there are about 90 */}
       <span className="pr-label r" style={{ fontSize: u(42) }}>Lenskart</span>
     </span>
   </>;
@@ -233,12 +240,12 @@ function PrintMotion() {
   </>;
 }
 
-type PrintDef = { project?: string; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
+type PrintDef = { project?: string; name?: string /* the name the print carries, where it is not the project's title on 04 */; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
 const PRINTS: Record<string, PrintDef> = {
   intro: { project: 'lenskart-b', tone: 'paper', draw: on => <PrintB on={on} /> },
   vela: { project: 'magic-scale', tone: 'photo', draw: on => <PrintMagic on={on} /> },
   spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
-  pace: { project: 'launches', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
+  pace: { project: 'launches', name: 'Landing pages', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
   motion: { tone: 'paper', draw: () => <PrintMotion /> }, /* no project: it plays by itself and opens nothing */
 };
 export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
@@ -257,7 +264,7 @@ export function Print({ slot, box }: { slot: string; box: { x: number; y: number
   return (
     <Link className={`nd-print ${d.tone}${on ? ' on' : ''}`} data-slot={slot}
       onPointerEnter={e => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}
-      onFocus={e => setKey(e.currentTarget.matches(':focus-visible'))} onBlur={() => setKey(false)} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${p.title} — ${p.client}. Open the project`}
+      onFocus={e => setKey(e.currentTarget.matches(':focus-visible'))} onBlur={() => setKey(false)} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${d.name ?? p.title} — ${p.client}. Open the project`}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h, ...(GROUNDS[slot] ? { backgroundImage: `url(${GROUNDS[slot]})` } : {}) }}>
       {sheet}
     </Link>
