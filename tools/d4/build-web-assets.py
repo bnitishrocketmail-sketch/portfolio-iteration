@@ -105,8 +105,9 @@ def main():
         layers.append(e)
     # the desk's run. In the still the desk leaves the picture at both sides, so in a window wider than the scene it
     # has to carry on to the window's edges, not end where the canvas ends. Its outermost column, repeated: two strips
-    # (RUN master px each, far more than any window needs) that the page fills with a small tile.
-    RUN, TILE = 24000, 128  # master px
+    # (RUN master px each) that the page fills with a small tile. Kept no longer than needed: they are part of the desk's
+    # moving box, and the browser keeps that box as one picture.
+    RUN, TILE = 6000, 128  # master px: enough for a window four and a half times as wide as it is tall
     t = next(e for e in layers if e['id'] == 'table')
     tm = next(l for l in m['layers'] if l['id'] == 'table')
     tb = Image.open(os.path.join(master, tm['src'])).convert('RGBA')

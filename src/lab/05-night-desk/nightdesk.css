@@ -10,9 +10,12 @@
    move into). The sides are left open: in the still the desk leaves the picture at both sides, so in a window wider
    than the scene it carries on to the window's edges (the two "run" strips in scene.json), and the wall carries on
    as the page's ground */
-.nd-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; clip-path: inset(0 -30000px); visibility: hidden; }
+.nd-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; clip-path: inset(0 -7000px); visibility: hidden; }
 .nd-stage.on { visibility: visible; }
 
 .nd-depth { position: absolute; inset: 0; }
+/* the two depths that move are each kept as one ready-made picture by the browser, so moving them is only a shift of
+   that picture (no layer is redrawn while the pointer moves) */
+.nd-desktop, .nd-foreground { will-change: transform; }
 .nd-l { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .nd-run { background-repeat: repeat-x; background-position: 0 0; }
