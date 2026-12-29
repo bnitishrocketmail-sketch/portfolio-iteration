@@ -75,6 +75,14 @@ function PrintB({ on }: { on: boolean }) {
    asked you to put a separator there." So (p452) the cover clip is the whole print, on its own pale studio ground, and
    over it only what he named: the two separators, the name above the top one at the left, the brand at its right. Dark
    ink, since the clip's ground is light throughout (sampled along its length). Nothing is set under the lower line. */
+/* p461 (he, of p459: "the magic scale looks too zoomed out now. I think you need to add subjectivity of zooming in …
+   after the glasses are gone, this phone screen seems too off centered vertically … try and fix it as much as you
+   can"). The clip is shown whole (p459's size) only while the glasses are in the air; the rest of the time it is closer
+   in, on the phone: 1.4 times the size, placed so the phone's middle is midway between the two separators (the phone is
+   at 51%, 53% of the clip once it lies flat). Measured along the clip, anything but the phone is in the picture from
+   3.8 s to 7.8 s and again from 41.6 s to its end; the clip pulls back 0.8 s before each and comes in again half a
+   second after. Closer in, the phone's top stays 38 units under the top separator. */
+const MAGIC_CLOSE: Close = { scale: 1.4, x: -214, y: -229, wide: [[3.0, 8.3], [40.8, 99]] };
 function PrintMagic({ on }: { on: boolean }) {
   const c = P['magic-scale'].cover as { video: string };
   return <>
@@ -88,7 +96,7 @@ function PrintMagic({ on }: { on: boolean }) {
         the whole clip now stands under the top separator: at the print's full width and its own 16:10, on the print's
         foot, its top 173 units down (the separator lies on that edge, the glasses at their highest about 200). Nothing of it is
         cut at the sides any more, so the phone is about a fifth smaller than it was */}
-    <div className="pr-media fill"><ClipOnGround src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} from={.6} /></div>
+    <div className="pr-media fill"><ClipOnGround src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} from={.6} close={MAGIC_CLOSE} /></div>
     <span className="pr-row" style={{ left: u(64), right: u(64), top: u(49) }}>
       <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
       <span className="pr-label r" style={{ fontSize: u(34) }}>Lenskart</span>
@@ -148,8 +156,13 @@ function Clip({ src, poster, on, from = 0 }: { src: string; poster: string; on: 
    the room above it is filled with the clip's own ground — the clip's top edge, drawn out upwards, frame by frame — so
    there is no band and no seam over it, at rest or playing (Magic Scale, p459). The strip is a 96 × 1 canvas stretched
    over the print, redrawn only while the clip plays; at rest it is drawn once from the opening frame */
-function ClipOnGround({ src, poster, on, from = 0 }: { src: string; poster: string; on: boolean; from?: number }) {
+/* `close`: the clip is shown closer in — scaled about its top-left corner and moved, in the sheet's units — except in
+   the spans of its own time listed in `wide`, where it is shown whole as above; it eases from one to the other (p461) */
+type Close = { scale: number; x: number; y: number; wide: [number, number][] };
+function ClipOnGround({ src, poster, on, from = 0, close }: { src: string; poster: string; on: boolean; from?: number; close?: Close }) {
   const vid = useRef<HTMLVideoElement>(null), cv = useRef<HTMLCanvasElement>(null), begun = useRef(false);
+  const isWide = (t: number) => !!close && close.wide.some(([a, b]) => t >= a && t < b);
+  const [wide, setWide] = useState(() => isWide(from));
   const draw = (pic: CanvasImageSource, w: number, h: number) => {
     const g = cv.current?.getContext('2d'); if (!g || !w || !h) return;
     g.drawImage(pic, 0, Math.round(h * .004), w, Math.max(2, Math.round(h * .012)), 0, 0, 96, 1); /* a thin strip just under the top edge, averaged down to one row */
@@ -160,13 +173,15 @@ function ClipOnGround({ src, poster, on, from = 0 }: { src: string; poster: stri
     if (!(on && !matchMedia('(prefers-reduced-motion: reduce)').matches)) { v.pause(); return; }
     if (!begun.current) { begun.current = true; if (from) v.currentTime = from; }
     v.play().catch(() => {});
-    let raf = 0; const tick = () => { if (v.readyState >= 2) draw(v, v.videoWidth, v.videoHeight); raf = requestAnimationFrame(tick); };
+    let raf = 0; const tick = () => { if (v.readyState >= 2) draw(v, v.videoWidth, v.videoHeight); const w = isWide(v.currentTime); setWide(x => x === w ? x : w); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, from]);
   return <>
     <canvas ref={cv} className="pr-ground" width={96} height={1} aria-hidden="true" />
-    <video ref={vid} className="pr-foot" src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" />
+    <video ref={vid} className="pr-foot" src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true"
+      style={close && !wide ? { transform: `translate(${u(close.x)}, ${u(close.y)}) scale(${close.scale})` } : undefined} />
   </>;
 }
 
