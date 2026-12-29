@@ -36,7 +36,7 @@
 /* type: Poppins Bold for titles, tight; Inter Bold capitals for labels, spaced — the package's prints' own setting */
 .pr-title { position: absolute; font: 700 10px/.94 'ND Poppins', 'Poppins', 'Outfit', sans-serif; letter-spacing: -.035em; white-space: nowrap; }
 .pr-label { position: absolute; font: 700 10px/1 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-.pr-title.c, .pr-label.c { text-align: center; } .pr-label.c { padding-left: .1em; } /* the tracking's trailing space, taken back so the word is centred */
+.pr-title.c, .pr-label.c { text-align: center; } .pr-title.r { text-align: right; } .pr-label.c { padding-left: .1em; } /* the tracking's trailing space, taken back so the word is centred */
 .pr-label.r { text-align: right; margin-right: -.1em; }
 /* a line of the print with something at each end (a title or label at the left, a label at the right), on one baseline */
 .pr-row { position: absolute; display: flex; justify-content: space-between; align-items: baseline; }
@@ -68,7 +68,7 @@
    stylesheet */
 .it05 .ft3d { position: absolute; inset: 0; overflow: hidden; color: #fff; }
 .it05 .ft3d-logo { display: none; }
-.it05 .ft3d-stage { position: absolute; left: 50%; top: 40%; transform-origin: 50% 0; }
+.it05 .ft3d-stage { position: absolute; left: 50%; top: var(--ft-top, 40%); transform-origin: 50% 0; } /* --ft-top: where the picture's top lies in the print, set by the print (Frames05) */
 .it05 .ft3d-phones, .it05 .ft3d-island { position: absolute; left: 0; top: 0; display: block; max-width: none; }
 .it05 .ft3d-island { z-index: 3; pointer-events: none; }
 .it05 .ft3d-scr { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; overflow: hidden; backface-visibility: hidden; }

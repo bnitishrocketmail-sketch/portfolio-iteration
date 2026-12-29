@@ -110,12 +110,20 @@ function PrintMagic({ on }: { on: boolean }) {
 /* 3 · Loan & payment journeys (MobiKwik) — he: "you can use the thumbnail, but the font … will be the same on it. If
    there is already some text on that thumbnail, we are not going to use it". Its thumbnail on the live portfolio is the
    two phones on the brand's ground (Fintech3D), so that scene is the print, without its "MobiKwik" wordmark; the name
-   over it as the third print sets its title — large, centred at the top, the small label under it */
+   over it as the third print sets its title — large, centred at the top, the small label under it.
+   p464 (he: "the loan and payment journeys heading can be right aligned, and the visual can zoom in as much as possible
+   …, and can be a little left aligned … once the text will be right aligned, there will be space for the visual to zoom
+   in as well. … Make sure that it doesn't look cramped up"). The name is set flush right at the top right, on three
+   lines (on two, "Loan & payment" is 700 units wide and lies across the left phone's head), the brand under it, flush
+   right too. That is the pocket the picture leaves free: above the right phone, beside the left one. The phones are
+   1.63 times the size they were (the picture 1,188 units tall for 728; the sheet is 796), a little to the left: the
+   left phone's foot corner runs off the left edge, its head 30 units under the top, the right phone's head 105 units
+   under the brand. Both are cut at the foot, as they were. */
 function PrintLoans({ on }: { on: boolean }) {
   return <>
-    <div className="pr-media fill"><Fintech3D on={on} fit={.9} at={50} /></div>
-    <span className="pr-title c" style={{ left: 0, right: 0, top: u(56), fontSize: u(88) }}>Loan &amp; payment<br />journeys</span>
-    <span className="pr-label c" style={{ left: 0, right: 0, top: u(252), fontSize: u(34) }}>MobiKwik</span>
+    <div className="pr-media fill" style={{ '--ft-top': '5%' } as CSSProperties}><Fintech3D on={on} fit={1.468} at={44.05} /></div>
+    <span className="pr-title r" style={{ right: u(64), top: u(56), fontSize: u(80) }}>Loan &amp;<br />payment<br />journeys</span>
+    <span className="pr-label r" style={{ right: u(64), top: u(312), fontSize: u(34) }}>MobiKwik</span>
   </>;
 }
 
