@@ -74,9 +74,11 @@ function PrintB({ on }: { on: boolean }) {
    over it only what he named: the two separators, the name above the top one at the left, the brand at its right. Dark
    ink, since the clip's ground is light throughout (sampled along its length). Nothing is set under the lower line. */
 function PrintMagic({ on }: { on: boolean }) {
-  const c = P['magic-scale'].cover as { video: string; poster: string };
+  const c = P['magic-scale'].cover as { video: string };
   return <>
-    <div className="pr-media fill"><Clip src={c.video} poster={c.poster} on={on} /></div>
+    {/* its opening frame, taken again from the clip at 1,600 px (p454): 04's poster is 1,280 px at a low quality, made for
+        a small card, and showed its blocks at this size once the glass's veil was off */}
+    <div className="pr-media fill"><Clip src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} /></div>
     <span className="pr-row" style={{ left: u(64), right: u(64), top: u(38) }}>
       <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
       <span className="pr-label r" style={{ fontSize: u(34) }}>Lenskart</span>

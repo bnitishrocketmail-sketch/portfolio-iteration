@@ -38,6 +38,7 @@ What it takes care of:
 import json, os, shutil, sys
 import numpy as np
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 Image.MAX_IMAGE_PIXELS = None
 S = 2  # master pixels per web pixel
@@ -79,7 +80,15 @@ def shade_of(glass):
     a = g[..., 3] / 255
     a0 = np.percentile(a, 1)
     s = np.clip((a - a0) / (1 - a0), 0, 1)
-    out = np.empty(g.shape); out[..., :3] = SHADE; out[..., 3] = s * 255
+    # the glass's opacity is 8-bit and its vignette is drawn in few steps; stretched as above, over a pale print the
+    # steps show as faint rings. So the vignette (where the shade is light) is smoothed, the sharp shadow at the edge
+    # kept as it is, and the whole is dithered by under one level before it is stored
+    soft = gaussian_filter(np.pad(s, 40, mode='edge'), 14)[40:-40, 40:-40]
+    w = np.clip((s - .10) / .15, 0, 1); w = w * w * (3 - 2 * w)
+    s = soft * (1 - w) + s * w
+    rng = np.random.default_rng(11)
+    al = np.clip(s * 255 + (rng.random(s.shape) - rng.random(s.shape)) * .5, 0, 255)
+    out = np.empty(g.shape); out[..., :3] = SHADE; out[..., 3] = al
     return Image.fromarray(np.round(out).astype(np.uint8), 'RGBA'), s
 
 
@@ -89,6 +98,7 @@ def ground_under(glass, s):
     a = g[..., 3:4] / 255
     seen = PAPER * (1 - a) + g[..., :3] * a
     back = (seen - SHADE * s[..., None]) / np.maximum(1 - s[..., None], .05)
+    back = gaussian_filter(np.pad(back, ((40, 40), (40, 40), (0, 0)), mode='edge'), (14, 14, 0))[40:-40, 40:-40]  # its steps smoothed, as the shade's are
     rng = np.random.default_rng(7)  # a fine dither, as on the wall: it is a smooth gradient
     back = back + (rng.random(back.shape[:2]) - rng.random(back.shape[:2]))[..., None] * .5
     return Image.fromarray(np.clip(np.round(back), 0, 255).astype(np.uint8), 'RGB')
