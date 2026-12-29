@@ -66,19 +66,22 @@ const PILL = { x: 165 * .036, w: 165 * .097, h: 113 * .252 };
    fraction of the card's width); on the front card at the card's middle, on the ones behind at the middle of the strip
    they show under their name — from the name's foot (measured: the name's lines are fixed sizes, so where it ends moves
    with the frame) to where the next card begins (OFFSET of the height) */
-const holeMask = (back: boolean, nx = .036, nb = .24, off = OFFSET4) => { const r = PILL.w / 2, cy = 113 * (back ? (nb + off) / 2 : .5), top = cy - PILL.h / 2 + r, x = 165 * nx; const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 113'><path fill-rule='evenodd' d='M0 0H165V113H0Z M${x.toFixed(2)} ${top.toFixed(2)} a${r} ${r} 0 0 1 ${PILL.w} 0 v${(PILL.h - 2 * r).toFixed(2)} a${r} ${r} 0 0 1 -${PILL.w} 0 z'/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
+/* a stack closed up past its own peek (29 Dec, a short screen): the hole stays where it sits on its card at the full peek
+   (`full`), and the card in front covers its foot — it does not climb towards the name */
+const holeMask = (back: boolean, nx = .036, nb = .24, off = OFFSET4, full = off) => { const r = PILL.w / 2, cy = 113 * (back ? (nb + Math.max(off, full)) / 2 : .5), top = cy - PILL.h / 2 + r, x = 165 * nx; const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 113'><path fill-rule='evenodd' d='M0 0H165V113H0Z M${x.toFixed(2)} ${top.toFixed(2)} a${r} ${r} 0 0 1 ${PILL.w} 0 v${(PILL.h - 2 * r).toFixed(2)} a${r} ${r} 0 0 1 -${PILL.w} 0 z'/></svg>`; return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; };
 /* the hover (Nitish, 22 Oct), by a card's place: the front one stays put and only comes alive — its clip plays and turns from
    black and white to colour; the middle one rises by half of what the front card hides of it; the back one cannot rise, so
    the middle one sinks instead, by 40% of what it shows, and more of the back card is seen */
 function ProjectStack({ onOpen, items = HOME04 }: { onOpen: (id: string) => void; items?: typeof HOME04 }) {
   /* the cards it is given (15 Dec): the live home its four; the test version three (Nitish: "3 cards are enough… remove the launch and campaigns"), at the three-card stack's own 57.5% peek, where the pill has its room on every card */
+  /* 29 Dec (Nitish: "overlap the project cards a little more on short screens, so the widget keeps its design"): on a short
+     screen the column gives the stack less height (profile.css) and the peek read off the deck below falls under 57.5% */
   const SHOWN = items.length, OFFSET = SHOWN === 3 ? .575 : OFFSET4;
   const [hov, setHov] = useState<number | null>(null);
   /* how far each card peeks, read off the deck (7 Dec): the stack's own shape gives OFFSET as before; in the test version
      (?test=on) the stack is as tall as the column leaves it, and the cards close up or spread to fill it. The rise is
      capped so a tightly stacked card does not climb over the name behind it more than it must */
   const [off, setOff] = useState(OFFSET);
-  const RISE = -Math.min((1 - off) * .5, off * .6) * 100, SINK = off * .4 * 100;
   const reduce = useReducedMotion();
   /* the phone (24 Oct, Nitish: "the three projects in a grid with a little horizontal scroll, as apps do"): the deck
      becomes a row that scrolls sideways, a card and a quarter in view, snapping card by card; the card in view comes
@@ -95,6 +98,10 @@ function ProjectStack({ onOpen, items = HOME04 }: { onOpen: (id: string) => void
      foot, the same room above it as below (Nitish, 22 Oct) */
   const deck = useRef<HTMLDivElement>(null);
   const [nm, setNm] = useState<{ x: number; b: number }>({ x: .036, b: .24 }); /* the name's left edge and foot, as fractions of the card, for the hole */
+  /* how far a hovered card moves. On a closed-up stack (29 Dec) neither move goes past a name: the rising card stops at the
+     foot of the name behind it, the sinking card with its own name still clear of the card in front. At the stack's own
+     peek both caps are out of reach, so the hover there is as it was */
+  const CLEAR = Math.max(.1, off - nm.b), RISE = -Math.min((1 - off) * .5, off * .6, CLEAR) * 100, SINK = Math.min(off * .4, CLEAR) * 100;
   useLayoutEffect(() => {
     const d = deck.current; if (!d) return;
     const set = () => {
@@ -115,7 +122,7 @@ function ProjectStack({ onOpen, items = HOME04 }: { onOpen: (id: string) => void
             <motion.button key={p.id} type="button" className={`pcard4${r ? ' back' : ''}${hov === r ? ' hov' : ''}${p.cover && 'bg' in p.cover ? ' lit' : ''}`} style={rail ? undefined : { bottom: `calc(${r * off} * ${100 / (1 + (SHOWN - 1) * off)}%)`, zIndex: 10 - r }}
               animate={{ y }} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
               onPointerEnter={e => { if (e.pointerType !== 'touch' && !rail) setHov(r); }} onClick={() => onOpen(p.id)}>
-              <span className="pc-face" style={{ background: `var(--card-${r === 0 ? 'front' : r === SHOWN - 1 ? 'back' : 'mid'})`, ...(HOLE && !rail && !(r > 0 && (off - nm.b) * 113 < PILL.h - 6) /* a back card's strip far too short for the pill (a squeezed stack): no hole there. 15 Dec: the margin had been + 4, which took the hole off the back cards on the live home too (its strip is the pill's own height) — Nitish: "just the magic scale card has the punch hole" */ ? { WebkitMaskImage: holeMask(r > 0, nm.x, nm.b, off), maskImage: holeMask(r > 0, nm.x, nm.b, off) } : {}) /* no hole on the phone (24 Oct, Nitish) */ }} aria-hidden="true">
+              <span className="pc-face" style={{ background: `var(--card-${r === 0 ? 'front' : r === SHOWN - 1 ? 'back' : 'mid'})`, ...(HOLE && !rail && !(r > 0 && ((Math.max(off, OFFSET) - nm.b) * 113 < PILL.h - 6 || (off - (nm.b + Math.max(off, OFFSET)) / 2) * 113 + PILL.h / 2 < PILL.h / 3)) /* no hole on a back card whose strip at the stack's own peek is far too short for the pill (it would climb into the name), or where the card in front leaves less than a third of it in view. 15 Dec: the margin had been + 4, which took the hole off the back cards on the live home too (its strip is the pill's own height) — Nitish: "just the magic scale card has the punch hole". 29 Dec: on a short screen the stack closes up and the hole stays in place, its foot behind the card in front, so every card keeps it */ ? { WebkitMaskImage: holeMask(r > 0, nm.x, nm.b, off, OFFSET), maskImage: holeMask(r > 0, nm.x, nm.b, off, OFFSET) } : {}) /* no hole on the phone (24 Oct, Nitish) */ }} aria-hidden="true">
                 {p.cover && ('video' in p.cover ? (p.cover.phone ? <span className="pc-ph"><Cover src={p.cover.video} poster={p.cover.poster} on={hov === r} /></span> /* a screen recording (the try-on's, 27 Nov): whole in a phone at the card's right on the card's own ground, as its Projects card shows it */ : <Cover src={p.cover.video} poster={p.cover.poster} on={hov === r} />) : 'lottie' in p.cover ? <span className="pc-video pc-lot" style={{ background: p.cover.bg }}><Lottie className="pc-lot-in" src={p.cover.lottie} still={p.cover.still} playing={hov === r} /></span> : <span className="pc-video pc-comp">{p.cover.comp === 'fintech' ? <Fintech3D mini on={hov === r} /> : <Launches3D mini on={hov === r} />}</span>)}
               </span>
               {!HOLE && !rail && <i className="tab4" aria-hidden="true" />}
