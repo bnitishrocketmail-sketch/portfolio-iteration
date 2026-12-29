@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, at p438. Read this first, then `LOG.md`.
+Written 29 Dec 2026, at p439. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, at p438. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p439 "Subject" /abs/path/e439.txt
+scripts/ship.sh p440 "Subject" /abs/path/e440.txt
 ```
 
-`e439.txt` holds the log entry, starting `- p439 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p439.**
+`e440.txt` holds the log entry, starting `- p440 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p440.**
 
 ## Checking a change
 
@@ -62,8 +62,11 @@ scripts/ship.sh p439 "Subject" /abs/path/e439.txt
 - iPhone browsers draw plain round corners (WebKit has no `corner-shape`); Chrome gets the iOS curve.
 - The Latest post card (`POST` in `DataCards04.tsx`) is updated by hand when he posts.
 
+- Safari's bars on iPhone: Safari 26 stops fixed layers at its bars and fills behind them with the body's colour. So on the phone the blurred picture is the body's own background (`public/bg-phone-{dark,light}.webp`, baked, mirrored to repeat). If the background picture changes, bake these again. Never put a full-screen fixed layer back on the phone.
+
 ## Open: waiting on Nitish
 
+- p439 (Safari's bars) could not be tested on a real iPhone from here: ask him whether the black bars are gone.
 - At 1280×800 the stack widget is only 80 px tall and its caption crowds. Two fixes offered: overlap the project cards more on short screens, or a simpler widget there.
 - Numbers card: confirm "16 projects in 2026" (four case studies are dated 2025, and two Lab pieces may overlap), or another number, or drop "in 2026".
 - Phone bar's light version (dark theme since p437): the white rim barely shows on light grey. Offered the desktop bar's treatment (full-white rim plus a faint hairline).

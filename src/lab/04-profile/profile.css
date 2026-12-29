@@ -883,6 +883,15 @@ button.sw4-hit { cursor: pointer; }
      the body's colour down each side, "one more container" (Nitish, 18 Oct) */
   .bgclip4 { display: block; position: fixed; inset: 0; overflow: hidden; } /* the picture's 6% overhang held to the screen (5 Dec, Nitish: the page "shifts a little horizontally" as the cards scroll) */
   .bg4 { position: absolute; inset: -6%; filter: blur(34px) brightness(.5); }
+  /* Safari's bars (29 Dec, Nitish: black bars behind the time and the address; "like how I saw it when I opened Google"):
+     Safari 26 stops a fixed layer at its bars and fills behind them with the body's colour, so the fixed picture ended
+     short of both. On the phone the blurred picture is now the page's own background: baked per theme (from .bg4 as it
+     was drawn: the black-and-white drawing), mirrored so it repeats without a seam, scrolling with the page and so running
+     under the bars. The body's colour is the picture's colour at its top, for what Safari tints itself. */
+  .it04 .bgclip4.bgclip4 { display: none; }
+  .it04.it04 { background: none; min-height: 100vh; min-height: 100lvh; }
+  body:has(.it04) { background: #141414 url(/bg-phone-dark.webp) top center / 100% 200vh repeat-y; background-size: 100% 200lvh; transition: none; }
+  body:has(.it04.light) { background-color: #a6a6a9; background-image: url(/bg-phone-light.webp); }
   .it04.light .bg4 { filter: blur(34px) brightness(1.02); opacity: .3; }
   /* the desktop's container and nav versions do not reach the phone (24 Oct, Nitish: "the nav bar still weirdly aligned,
      a big shape in the middle of the screen"): the signature version's padding had made the bar a tall pill mid-screen,
