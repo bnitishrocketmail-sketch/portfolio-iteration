@@ -54,6 +54,9 @@
 @media (prefers-reduced-motion: reduce) { .pr-media { transition: none; } }
 .pr-media.fill { inset: -8px; }
 .pr-media.wide { left: -8px; right: -8px; } /* edge to edge, on under the bezel */
+/* a clip standing on its print's foot, with its own ground drawn out above it (Frames05: ClipOnGround) */
+.pr-media > canvas.pr-ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pr-media > video.pr-foot { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .pr-media.top > img, .pr-media.top > video { height: auto; aspect-ratio: 720 / 1136; object-fit: fill; } /* shown from its top at its own shape; the box cuts its foot */
 .pr-media > img, .pr-media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pr-media > div { width: 100%; height: 100%; } .pr-media svg { display: block; width: 100%; height: 100%; }

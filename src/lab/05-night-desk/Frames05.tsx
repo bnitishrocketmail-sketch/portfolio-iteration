@@ -79,13 +79,20 @@ function PrintMagic({ on }: { on: boolean }) {
     {/* its opening frame, taken again from the clip at 1,600 px (p454): 04's poster is 1,280 px at a low quality, made for
         a small card, and showed its blocks at this size once the glass's veil was off. Taken at 0.6 s (p457), where the
         glasses are drawn on the phone as on 04's poster — the clip's very first frame, which p454 took, has an empty
-        screen */}
-    <div className="pr-media fill"><Clip src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} from={.6} /></div>
-    <span className="pr-row" style={{ left: u(64), right: u(64), top: u(38) }}>
+        screen.
+        The clip's size (p459; he: "we need to readjust the size of the footage inside Magic Scale because when the
+        glasses come on the screen, it merges with the text above"): while it filled the print (p452), the glasses flew
+        in through the name — measured along the clip, they come within 4% of its top edge and reach its right edge. So
+        the whole clip now stands under the top separator: at the print's full width and its own 16:10, on the print's
+        foot, its top 173 units down (the separator lies on that edge, the glasses at their highest about 200). Nothing of it is
+        cut at the sides any more, so the phone is about a fifth smaller than it was */}
+    <div className="pr-media fill"><ClipOnGround src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} from={.6} /></div>
+    <span className="pr-row" style={{ left: u(64), right: u(64), top: u(49) }}>
       <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
       <span className="pr-label r" style={{ fontSize: u(34) }}>Lenskart</span>
     </span>
-    <i className="pr-rule in" style={{ top: u(150), height: u(2), left: u(64), right: u(64) }} />
+    {/* the top separator lies on the clip's top edge (172; it was at 150), so where the glasses' arms leave the clip they go behind the line, not short of it */}
+    <i className="pr-rule in" style={{ top: u(171), height: u(2), left: u(64), right: u(64) }} />
     <i className="pr-rule in" style={{ top: u(646), height: u(2), left: u(64), right: u(64) }} />
   </>;
 }
@@ -133,6 +140,32 @@ function Clip({ src, poster, on, from = 0 }: { src: string; poster: string; on: 
     } else v.pause();
   }, [on, from]);
   return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" />;
+}
+
+/* a clip that does not fill its print: it stands at the print's foot at the print's full width and its own shape, and
+   the room above it is filled with the clip's own ground — the clip's top edge, drawn out upwards, frame by frame — so
+   there is no band and no seam over it, at rest or playing (Magic Scale, p459). The strip is a 96 × 1 canvas stretched
+   over the print, redrawn only while the clip plays; at rest it is drawn once from the opening frame */
+function ClipOnGround({ src, poster, on, from = 0 }: { src: string; poster: string; on: boolean; from?: number }) {
+  const vid = useRef<HTMLVideoElement>(null), cv = useRef<HTMLCanvasElement>(null), begun = useRef(false);
+  const draw = (pic: CanvasImageSource, w: number, h: number) => {
+    const g = cv.current?.getContext('2d'); if (!g || !w || !h) return;
+    g.drawImage(pic, 0, Math.round(h * .004), w, Math.max(2, Math.round(h * .012)), 0, 0, 96, 1); /* a thin strip just under the top edge, averaged down to one row */
+  };
+  useEffect(() => { const im = new Image(); im.onload = () => { if (!begun.current) draw(im, im.naturalWidth, im.naturalHeight); }; im.src = poster; }, [poster]);
+  useEffect(() => {
+    const v = vid.current; if (!v) return;
+    if (!(on && !matchMedia('(prefers-reduced-motion: reduce)').matches)) { v.pause(); return; }
+    if (!begun.current) { begun.current = true; if (from) v.currentTime = from; }
+    v.play().catch(() => {});
+    let raf = 0; const tick = () => { if (v.readyState >= 2) draw(v, v.videoWidth, v.videoHeight); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, from]);
+  return <>
+    <canvas ref={cv} className="pr-ground" width={96} height={1} aria-hidden="true" />
+    <video ref={vid} className="pr-foot" src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" />
+  </>;
 }
 
 type PrintDef = { project: string; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
