@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, at p441. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p445. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, at p441. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p442 "Subject" /abs/path/e442.txt
+scripts/ship.sh p446 "Subject" /abs/path/e446.txt
 ```
 
-`e442.txt` holds the log entry, starting `- p442 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p442.**
+`e446.txt` holds the log entry, starting `- p446 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p446.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -61,13 +61,14 @@ scripts/ship.sh p442 "Subject" /abs/path/e442.txt
 - Phone bottom bar: since p437 the themes are swapped. The dark theme has the light bar (light grey at 86%, dark pill), the light theme the dark bar (#121212 at 86%, light pill). Each page keeps its own shadow strength.
 - iPhone browsers draw plain round corners (WebKit has no `corner-shape`); Chrome gets the iOS curve.
 - The Latest post card (`POST` in `DataCards04.tsx`) is updated by hand when he posts.
+- Short desktop screens (p442): the stack widget's own height is the data card's above it. On a screen too short for that the project stack closes up first (`.it04.test4 .col4 > .stack4`, from its 57.5% peek down to 44% at most), then the widget gives. Every laptop-sized window lands at about 46%. The cards' pills keep their place on their card and their foot goes behind the card in front (`holeMask`'s `full`); the hover stops at the names (`CLEAR`). A real browser window is shorter than the screen (1440 × 900 is about 1440 × 780 inside Chrome), so check short sizes too.
 
 - Safari's bars on iPhone: Safari 26 stops fixed layers at its bars and fills behind them with the body's colour. So on the phone the blurred picture is the body's own background (`public/bg-phone-{dark,light}.webp`, baked, mirrored to repeat). If the background picture changes, bake these again. Never put a full-screen fixed layer back on the phone.
 
 ## Open: waiting on Nitish
 
-- p440 (the phone bar's shadow, cut by Safari) is measured in Chrome only: ask him whether the line is gone on his iPhone. (p439, the black bars: he confirmed it fixed.)
-- At 1280×800 the stack widget is only 80 px tall and its caption crowds. Two fixes offered: overlap the project cards more on short screens, or a simpler widget there.
-- Numbers card: confirm "16 projects in 2026" (four case studies are dated 2025, and two Lab pieces may overlap), or another number, or drop "in 2026".
-- Phone bar's light version (dark theme since p437): the white rim barely shows on light grey. Offered the desktop bar's treatment (full-white rim plus a faint hairline).
+- p442: on short screens the pills on the two back project cards sit partly behind the card in front. He was told and shown; his call whether to keep that or keep the pills whole with less overlap (the widget would then be 95 px at 1280×800, not 123).
+- p443: the Numbers card says "16 projects" (his 7 plus the nine on the site). Still his to confirm that none of his seven is already one of the nine.
+- p440 (the phone bar's shadow, cut by Safari) and p444 (the phone bar's rim in the dark theme) are measured in Chrome only: ask him how they look on his iPhone. (p439, the black bars: he confirmed it fixed.)
+- Seen at 1366×650 while checking p442, not touched: the Lottie Squad card's last line runs past the card's edge, and "Loan & payment journeys" meets its phone picture.
 - Parked, don't start unasked: rig padding proposal, tools tile open state, the bare-domain redirect.
