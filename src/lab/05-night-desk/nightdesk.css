@@ -44,11 +44,15 @@
 .pr-fade { position: absolute; left: -8px; right: -8px; display: block; background: linear-gradient(rgb(0 0 0 / 0), #000 82%); }
 
 /* a print's picture, clip or animation. At rest it is black and white (30 Dec, Nitish: "in the default state or unhover
-   state, they will be black and white and paused") */
-.pr-media { position: absolute; display: block; overflow: hidden; filter: grayscale(1); }
+   state, they will be black and white and paused"); under the pointer or the keyboard it is in its colours ("will play
+   on hover"). The change of colour: 300 ms in, 450 ms back out, eased out (Claude's pick, as he asked for the motion;
+   his to change) */
+.pr-media { position: absolute; display: block; overflow: hidden; filter: grayscale(1); transition: filter .45s cubic-bezier(.2, .7, .2, 1); }
+.nd-print.on .pr-media { filter: grayscale(0); transition-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { .pr-media { transition: none; } }
 .pr-media.fill { inset: -8px; }
 .pr-media.wide { left: -8px; right: -8px; } /* edge to edge, on under the bezel */
-.pr-media.top > img, .pr-media.top > video { height: auto; object-fit: fill; } /* shown from its top at its own shape; the box cuts its foot */
+.pr-media.top > img, .pr-media.top > video { height: auto; aspect-ratio: 720 / 1136; object-fit: fill; } /* shown from its top at its own shape; the box cuts its foot */
 .pr-media > img, .pr-media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pr-media > div { width: 100%; height: 100%; } .pr-media svg { display: block; width: 100%; height: 100%; }
 

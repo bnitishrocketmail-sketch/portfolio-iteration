@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Lottie } from '../../components/micro/Lottie';
 import { LOTTIES } from '../../lib/lotties';
@@ -20,8 +20,11 @@ import scene from './scene.json';
    A print sits where the package's art layer sat: under the frame's glass, in a box bled 6 px under the bezel (the
    paper colour fills the bleed), so the glass's vignette and edge shading fall on it as they did on the art.
 
-   This is the frames' resting state, as he set it: "in the default state or unhover state, they will be black and
-   white and paused". Playing and colour on hover is the next step. */
+   At rest and under the pointer, as he set it: "the top four frames which are for projects will play on hover.
+   Otherwise … in the default state or unhover state, they will be black and white and paused." A print is `on` while
+   the mouse is over it or the keyboard is on it: its picture goes to colour and its clip or animation plays; off, it
+   goes back to grey and pauses where it is. A clip is not fetched until its print is first played. On a touch screen
+   there is no hover: a tap opens the project. */
 
 type Slot = { id: string; rect: number[] };
 const SLOTS = Object.fromEntries((scene.slots as Slot[]).map(s => [s.id, s.rect]));
@@ -60,8 +63,8 @@ function PrintB({ on }: { on: boolean }) {
 /* 2 · Magic Scale — he: "the font will be matched to what currently … is shown in the reference, with a separator
    line at the bottom, and the top as well. … above the separator line, at the top, the project name is mentioned …
    and the … extreme right side of it, the brand name". Between the rules, its cover clip's opening frame, edge to edge */
-function PrintMagic() {
-  const c = P['magic-scale'].cover as { poster: string };
+function PrintMagic({ on }: { on: boolean }) {
+  const c = P['magic-scale'].cover as { video: string; poster: string };
   return <>
     <span className="pr-row" style={{ left: u(64), right: u(64), top: u(38) }}>
       <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
@@ -69,7 +72,7 @@ function PrintMagic() {
     </span>
     <i className="pr-rule" style={{ top: u(150), height: u(2) }} />
     <div className="pr-media wide" style={{ top: u(152), height: u(494) }}>
-      <img src={c.poster} alt="" draggable={false} />
+      <Clip src={c.video} poster={c.poster} on={on} />
     </div>
     <i className="pr-rule" style={{ top: u(646), height: u(2) }} />
     <span className="pr-row" style={{ left: u(64), right: u(64), top: u(706) }}>
@@ -96,11 +99,11 @@ function PrintLoans({ on }: { on: boolean }) {
    black … with a gradient a little, but the separator at the bottom … with the project name below, with some text on the
    right, this format will be followed"). The T20 hero clip's opening frame — the phone on black — running down into the
    black; the fourth print's rule, the name under it at the left, the brand at the right */
-function PrintLaunches() {
+function PrintLaunches({ on }: { on: boolean }) {
   return <>
     {/* the clip is 720 × 1,136; its box is cut at the rule, so the phone's foot is never under the name */}
     <div className="pr-media top" style={{ left: u(215), top: u(56), width: u(570), height: u(714) }}>
-      <img src="/cases/launches/t20-hero-poster.webp" alt="" draggable={false} />
+      <Clip src="/cases/launches/t20-hero.mp4" poster="/cases/launches/t20-hero-poster.webp" on={on} />
     </div>
     <i className="pr-fade" style={{ top: u(500), height: u(271) }} />
     <i className="pr-rule in" style={{ top: u(770), height: u(2), left: u(65), right: u(65) }} />
@@ -111,23 +114,37 @@ function PrintLaunches() {
   </>;
 }
 
+/* a clip in a print: its opening frame until it is first played, then the clip; paused in place when the print is left */
+function Clip({ src, poster, on }: { src: string; poster: string; on: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); else v.pause();
+  }, [on]);
+  return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" />;
+}
+
 type PrintDef = { project: string; tone: 'paper' | 'ink' | 'scene'; draw: (on: boolean) => ReactNode };
 const PRINTS: Record<string, PrintDef> = {
   intro: { project: 'lenskart-b', tone: 'paper', draw: on => <PrintB on={on} /> },
-  vela: { project: 'magic-scale', tone: 'ink', draw: () => <PrintMagic /> },
+  vela: { project: 'magic-scale', tone: 'ink', draw: on => <PrintMagic on={on} /> },
   spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
-  pace: { project: 'launches', tone: 'ink', draw: () => <PrintLaunches /> },
+  pace: { project: 'launches', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
 };
 export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
 
 /* the box is the package's art layer's (bled under the bezel); the sheet inside it is the frame's opening */
 export function Print({ slot, box }: { slot: string; box: { x: number; y: number; w: number; h: number } }) {
   const d = PRINTS[slot], r = SLOTS[slot], p = P[d.project];
+  const [over, setOver] = useState(false), [key, setKey] = useState(false); /* the mouse over it; the keyboard on it */
+  const on = over || key;
   return (
-    <Link className={`nd-print ${d.tone}`} data-slot={slot} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${p.title} — ${p.client}. Open the project`}
+    <Link className={`nd-print ${d.tone}${on ? ' on' : ''}`} data-slot={slot}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}
+      onFocus={e => setKey(e.currentTarget.matches(':focus-visible'))} onBlur={() => setKey(false)} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${p.title} — ${p.client}. Open the project`}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
       <span className="nd-sheet" style={{ left: r[0] - box.x, top: r[1] - box.y, width: r[2], height: r[3], '--u': `${r[2] / 1000}px` } as CSSProperties}>
-        {d.draw(false)}
+        {d.draw(on)}
       </span>
     </Link>
   );
