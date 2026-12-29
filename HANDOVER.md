@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, at p439. Read this first, then `LOG.md`.
+Written 29 Dec 2026, at p441. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, at p439. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p440 "Subject" /abs/path/e440.txt
+scripts/ship.sh p442 "Subject" /abs/path/e442.txt
 ```
 
-`e440.txt` holds the log entry, starting `- p440 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p440.**
+`e442.txt` holds the log entry, starting `- p442 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p442.**
 
 ## Checking a change
 
@@ -66,7 +66,7 @@ scripts/ship.sh p440 "Subject" /abs/path/e440.txt
 
 ## Open: waiting on Nitish
 
-- p439 (Safari's bars) could not be tested on a real iPhone from here: ask him whether the black bars are gone.
+- p440 (the phone bar's shadow, cut by Safari) is measured in Chrome only: ask him whether the line is gone on his iPhone. (p439, the black bars: he confirmed it fixed.)
 - At 1280×800 the stack widget is only 80 px tall and its caption crowds. Two fixes offered: overlap the project cards more on short screens, or a simpler widget there.
 - Numbers card: confirm "16 projects in 2026" (four case studies are dated 2025, and two Lab pieces may overlap), or another number, or drop "in 2026".
 - Phone bar's light version (dark theme since p437): the white rim barely shows on light grey. Offered the desktop bar's treatment (full-white rim plus a faint hairline).

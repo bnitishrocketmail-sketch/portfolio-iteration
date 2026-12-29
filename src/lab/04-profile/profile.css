@@ -909,7 +909,7 @@ button.sw4-hit { cursor: pointer; }
      The desktop column (.nav4) is hidden here; PhoneNav04 draws the phone's bar (PhoneNav04.tsx). */
   .it04 .navcol4, .it04 .navcol4:has(.nav4.cav), .it04 .navcol4:has(.nav4.sig) { --bar-h: 64px; --inset: 10px; position: fixed; z-index: 40; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(100vw - 32px), 380px); height: var(--bar-h); padding: 0; gap: 0; border-radius: 999px;
     background: color-mix(in srgb, var(--nav-bg) 86%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); /* SWAPPED 29 Dec (Nitish: "on the light mode, we'll use the bottom navigation of dark mode, and for dark mode we'll use the bottom navigation style of light mode"): the dark theme now has the light bar — the nav's light grey, dark icons, the dark pill, the rim at .75 — and the light theme the dark bar (below). The shadow stays with the page it falls on: this deeper one on the dark page, the lighter one on the light page. Before the swap, the line read: the design's dark grey — the dark main container's #121212 (24 Oct, darker than the highlighter's #2f2e30), in both themes */
-    box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .55), 0 2px 6px -2px rgba(0, 0, 0, .2); --bar-rim: .75; }
+    box-shadow: 0 3px 10px -1px rgba(0, 0, 0, .34), 0 1px 3px rgba(0, 0, 0, .2); --bar-rim: .75; } /* the shadow ends 12px under the bar (29 Dec, Nitish: "being cut… a line which is very much visible"): Safari cuts a fixed layer at its own bar, 16px below this one, and the old shadow reached 28. Keep offset + blur + spread under 16 */
   /* the iOS rim on the phone's containers (24 Oct, Nitish: "the iOS rim on all containers — the cards inside the main
      containers not affected"): the top-level boxes of each page — the intro tile, the home's project cards and Off duty,
      a page's container (Projects, Lab, Notes, the motion system, Workflow, a case study's main box, which holds its Next
@@ -951,7 +951,7 @@ button.sw4-hit { cursor: pointer; }
      nav's light grey (#e0e0e0) as the ground, at the same 86% over the same blur; the highlighter's dark (#2f2e30) as
      the selected pill; the icons in the dark ink, the selected one in the highlighter's light ink. The rim at the light
      cards' .75 (white at .52 is lost on a light ground); the shadow lighter, as a light surface casts */
-  .it04.light .navcol4, .it04.light .navcol4:has(.nav4.cav), .it04.light .navcol4:has(.nav4.sig) { background: color-mix(in srgb, #121212 86%, transparent); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, .3), 0 2px 6px -2px rgba(0, 0, 0, .12); --bar-rim: .52; } /* swapped 29 Dec: the light theme has the dark bar — #121212 at 86%, the rim at .52 — with the light page's lighter shadow */
+  .it04.light .navcol4, .it04.light .navcol4:has(.nav4.cav), .it04.light .navcol4:has(.nav4.sig) { background: color-mix(in srgb, #121212 86%, transparent); box-shadow: 0 3px 10px -1px rgba(0, 0, 0, .24), 0 1px 3px rgba(0, 0, 0, .14); --bar-rim: .52; } /* swapped 29 Dec: the light theme has the dark bar — #121212 at 86%, the rim at .52 — with the light page's lighter shadow */
   .it04.light .pn4 button { color: var(--nav-hl-ink); } .it04.light .pn4 button.on { color: var(--nav-ink); }
   .it04.light .pn4-pill { background: var(--nav-bg); }
   .tweaks4 { left: auto; right: 12px; top: calc(10px + env(safe-area-inset-top)); bottom: auto; } /* the dev chip, out of the bar's way */
