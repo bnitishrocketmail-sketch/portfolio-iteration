@@ -14,13 +14,24 @@ What it takes care of:
   - the halving runs on premultiplied alpha, so soft edges and shadows keep their colour and get no dark fringe;
   - the frames. In the master a frame is shadow, bezel, art, glass, with the art and the glass cut to the same
     rectangle as the bezel's opening. Drawn at any size but the master's, three edges that coincide are each softened
-    on their own and the light print shows as a hairline round the dark glass edge. So here the art and the glass are
+    on their own and the light print shows as a hairline round the dark edge. So here the art and the glass are
     bled a few pixels past the opening (their edge pixels repeated) and the bezel goes on top of them: the only edge
     left at the opening is the bezel's own. At full size the picture is identical (checked: the bezel is fully clear
     inside the opening and fully solid for 6 px round it);
   - the wall is a 16-bit dark gradient. A browser shows 8 bits, where a dark gradient bands, so it is brought to 8 bits
     with a fine triangular dither (the noise is under one grey level and fixed, so builds are repeatable);
   - the desk is given a run past both sides of the canvas (see RUN below), for windows wider than the scene;
+  - the frames' glass is not used (30 Dec, Nitish, on seeing his projects under it: "not the overlay for sure, because
+    that is dimming the creatives a lot … the shadows around the frame inside are enough. A bit of vignetting is fine
+    based on … where the light is coming from"). The package's glass layer is three things in one: a grey veil over the
+    whole print (29–47% opaque at its clearest point), the shading the frame throws on the print just inside its edge,
+    and a vignette, deeper under the top rail. Here the veil is taken out and the rest kept: each frame gets a "shade"
+    layer, near-black, whose opacity is the glass's own with its clearest level removed — (a − a0) / (1 − a0) — so the
+    inner shadow and the vignette are the artwork's own, in the artwork's own direction of light, and the middle of a
+    print is untouched;
+  - the first frame's ground, for B (he: "the background of the bee … the one from the reference image, which was
+    initially there"): the first print's paper as the approved still shows it — the paper under the glass — worked back
+    so that with the shade layer over it the result is the still's own grey (frames/1-intro/ground.webp);
   - the static smoke is left out (30 Dec, Nitish: "the cigarette that is placed, you can remove, the smoke, because
     that is static. We will create a live smoke effect"): the ashtray and the cigarette stay.
 """
@@ -58,6 +69,30 @@ def pad_even(im, x, y, bleed=0):
 
 DROP = {'smoke'}
 BLEED = 6  # master px, under the bezel
+SHADE = 12  # the shade layer's grey (0-255): near black
+PAPER = 251  # the first print's paper, from the package's artwork
+
+
+def shade_of(glass):
+    """The glass without its veil: an RGBA image, SHADE grey, opaque only where the glass is more than its clearest."""
+    g = np.asarray(glass.convert('RGBA')).astype(np.float64)
+    a = g[..., 3] / 255
+    a0 = np.percentile(a, 1)
+    s = np.clip((a - a0) / (1 - a0), 0, 1)
+    out = np.empty(g.shape); out[..., :3] = SHADE; out[..., 3] = s * 255
+    return Image.fromarray(np.round(out).astype(np.uint8), 'RGBA'), s
+
+
+def ground_under(glass, s):
+    """The paper as the still shows it under the glass, worked back so the shade layer over it gives that same grey."""
+    g = np.asarray(glass.convert('RGBA')).astype(np.float64)
+    a = g[..., 3:4] / 255
+    seen = PAPER * (1 - a) + g[..., :3] * a
+    back = (seen - SHADE * s[..., None]) / np.maximum(1 - s[..., None], .05)
+    rng = np.random.default_rng(7)  # a fine dither, as on the wall: it is a smooth gradient
+    back = back + (rng.random(back.shape[:2]) - rng.random(back.shape[:2]))[..., None] * .5
+    return Image.fromarray(np.clip(np.round(back), 0, 255).astype(np.uint8), 'RGB')
+
 
 
 def wall(src, dst):
@@ -79,7 +114,9 @@ def main():
     master, out = sys.argv[1], sys.argv[2]
     m = json.load(open(os.path.join(master, 'manifest.json')))
     os.makedirs(out, exist_ok=True)
-    layers = []
+    layers, grounds = [], {}
+    for sub in ('frames', 'desk', 'foreground', 'room'):  # made afresh each time, so nothing stale is left behind
+        shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
     for l in m['layers']:
         if l['id'] in DROP: continue
         src = os.path.join(master, l['src'])
@@ -94,7 +131,17 @@ def main():
             im = Image.open(src)
             assert im.size == (l['w'], l['h']), (l['id'], im.size)
             framed = l['group'].startswith('frame-')
-            im, x0, y0 = pad_even(im, l['x'], l['y'], BLEED if framed and l['role'] in ('content', 'glass') else 0)
+            if framed and l['role'] == 'glass':  # the glass becomes the shade (see the note at the top)
+                glass = im
+                im, s_map = shade_of(glass)
+                rel = os.path.dirname(l['src']) + '/shade.webp'; dst = os.path.join(out, rel)
+                l = {**l, 'id': l['id'].replace('-glass', '-shade'), 'role': 'shade'}
+                if l['group'] == 'frame-intro':
+                    gim, gx, gy = pad_even(ground_under(glass, s_map), l['x'], l['y'], BLEED)
+                    grel = os.path.dirname(l['src']) + '/ground.webp'
+                    halve_rgba(gim).convert('RGB').save(os.path.join(out, grel), 'WEBP', lossless=True, quality=100, method=6)
+                    grounds['intro'] = grel
+            im, x0, y0 = pad_even(im, l['x'], l['y'], BLEED if framed and l['role'] in ('content', 'shade') else 0)
             w, h = im.size
             im = halve_rgba(im)
             opaque = np.asarray(im)[..., 3].min() == 255
@@ -127,6 +174,7 @@ def main():
         e = {'id': s['id'], 'group': s['group'], 'type': s['type'], 'rect': s['rect'], 'designSize': s['designSize'], 'default': s['default']}
         for k in ('title', 'ratio', 'shape', 'quad'):
             if k in s: e[k] = s[k]
+        if s['id'] in grounds: e['ground'] = grounds[s['id']]
         if 'mask' in s:
             x, y, w, h = s['rect']
             im, x0, y0 = pad_even(Image.open(os.path.join(master, s['mask'])), x, y)

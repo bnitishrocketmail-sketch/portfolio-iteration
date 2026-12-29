@@ -17,8 +17,11 @@ import scene from './scene.json';
    width (the first is 790 px of the master, the square 990, the two landscapes 1,241), so a print's unit sizes are
    chosen for the size they come to on the wall: titles about 100 px of the master, labels about 42, on every print.
 
-   A print sits where the package's art layer sat: under the frame's glass, in a box bled 6 px under the bezel (the
-   paper colour fills the bleed), so the glass's vignette and edge shading fall on it as they did on the art.
+   A print sits where the package's art layer sat, in a box bled 6 px under the bezel (the paper colour fills the
+   bleed). Over it is the frame's shade — the shadow the frame throws just inside its edge and a light vignette, the
+   artwork's own — and not the package's glass, whose grey veil he had taken off (30 Dec: "not the overlay for sure,
+   because that is dimming the creatives a lot … the shadows around the frame inside are enough. A bit of vignetting
+   is fine"). So a print's colours and whites are its own.
 
    At rest and under the pointer, as he set it: "the top four frames which are for projects will play on hover.
    Otherwise … in the default state or unhover state, they will be black and white and paused." A print is `on` while
@@ -26,8 +29,9 @@ import scene from './scene.json';
    goes back to grey and pauses where it is. A clip is not fetched until its print is first played. On a touch screen
    there is no hover: a tap opens the project. */
 
-type Slot = { id: string; rect: number[] };
+type Slot = { id: string; rect: number[]; ground?: string };
 const SLOTS = Object.fromEntries((scene.slots as Slot[]).map(s => [s.id, s.rect]));
+const GROUNDS = Object.fromEntries((scene.slots as Slot[]).filter(s => s.ground).map(s => [s.id, `/d4/${s.ground}`]));
 const P = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
@@ -36,8 +40,10 @@ const B_STATES: [number, string][] = [[0, 'Connecting'], [120, 'Connected'], [18
 const B_STILL = 300; /* held while paused: Listening, as its card on the live portfolio is */
 const stateAt = (f: number) => { let s = B_STATES[0][1]; for (const [at, n] of B_STATES) if (f >= at) s = n; return s; };
 
-/* 1 · B — on the first print's pale paper (he: "keep this grayish sort of a background … in BAI"), the header and
-   the two rules of that print; "the main animation of that asset will be there in the center, but lifted from below a
+/* 1 · B — on the first print's ground as the approved still shows it, the grey its paper has there (he: "keep this
+   grayish sort of a background … in BAI"; and, the glass gone: "the background of the bee … the one from the reference
+   image, which was initially there" — ground.webp, made by the asset script), the header and the two rules of that
+   print; "the main animation of that asset will be there in the center, but lifted from below a
    little", for the name of the state it is in, which the live portfolio never showed ("that also needs to be added") */
 function PrintB({ on }: { on: boolean }) {
   const [state, setState] = useState(stateAt(B_STILL));
@@ -142,7 +148,7 @@ export function Print({ slot, box }: { slot: string; box: { x: number; y: number
     <Link className={`nd-print ${d.tone}${on ? ' on' : ''}`} data-slot={slot}
       onPointerEnter={e => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}
       onFocus={e => setKey(e.currentTarget.matches(':focus-visible'))} onBlur={() => setKey(false)} to={`/lab/04-profile/projects/${p.id}`} aria-label={`${p.title} — ${p.client}. Open the project`}
-      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h, ...(GROUNDS[slot] ? { backgroundImage: `url(${GROUNDS[slot]})` } : {}) }}>
       <span className="nd-sheet" style={{ left: r[0] - box.x, top: r[1] - box.y, width: r[2], height: r[3], '--u': `${r[2] / 1000}px` } as CSSProperties}>
         {d.draw(on)}
       </span>

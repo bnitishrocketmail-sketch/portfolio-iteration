@@ -24,9 +24,10 @@
 /* ── the prints in the frames (Frames05.tsx) ─────────────────────────────────────────────────────────────────────── */
 @font-face { font-family: 'ND Poppins'; src: url('/d4/fonts/Poppins-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 
-/* the box is the art layer's own, bled 6 px under the bezel; its ground is the print's paper, so the bleed is paper too */
+/* the box is the art layer's own, bled 6 px under the bezel; its ground is the print's paper, so the bleed is paper too.
+   The frame's shade layer lies over it (the inner shadow and a light vignette); the package's glass veil is not used */
 .nd-print { position: absolute; display: block; overflow: hidden; pointer-events: auto; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.nd-print.paper { background: #fbfbfb; color: #070707; } /* the first print's paper and ink, from the package's artwork */
+.nd-print.paper { background: #9e9e9e 0 0 / 100% 100% no-repeat; color: #0c0c0c; } /* the first print's ground as the approved still shows it (its picture is set by Frames05; the flat grey is its mean, until it loads), and a dark ink */
 .nd-print.ink, .nd-print.scene { background: #000; color: #fff; }
 .nd-print:focus-visible { outline: 14px solid #fff; outline-offset: -14px; } /* the master's px: about 3 on screen */
 .nd-sheet { position: absolute; display: block; }
