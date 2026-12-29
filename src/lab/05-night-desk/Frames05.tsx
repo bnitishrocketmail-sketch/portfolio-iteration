@@ -77,8 +77,10 @@ function PrintMagic({ on }: { on: boolean }) {
   const c = P['magic-scale'].cover as { video: string };
   return <>
     {/* its opening frame, taken again from the clip at 1,600 px (p454): 04's poster is 1,280 px at a low quality, made for
-        a small card, and showed its blocks at this size once the glass's veil was off */}
-    <div className="pr-media fill"><Clip src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} /></div>
+        a small card, and showed its blocks at this size once the glass's veil was off. Taken at 0.6 s (p457), where the
+        glasses are drawn on the phone as on 04's poster — the clip's very first frame, which p454 took, has an empty
+        screen */}
+    <div className="pr-media fill"><Clip src={c.video} poster="/d4/prints/magic-scale-poster.webp" on={on} from={.6} /></div>
     <span className="pr-row" style={{ left: u(64), right: u(64), top: u(38) }}>
       <span className="pr-title" style={{ fontSize: u(80) }}>Magic Scale</span>
       <span className="pr-label r" style={{ fontSize: u(34) }}>Lenskart</span>
@@ -121,12 +123,15 @@ function PrintLaunches({ on }: { on: boolean }) {
 }
 
 /* a clip in a print: its opening frame until it is first played, then the clip; paused in place when the print is left */
-function Clip({ src, poster, on }: { src: string; poster: string; on: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null);
+function Clip({ src, poster, on, from = 0 }: { src: string; poster: string; on: boolean; from?: number /* the moment its opening frame is taken from (s): the first play starts there, so the picture does not jump */ }) {
+  const ref = useRef<HTMLVideoElement>(null), begun = useRef(false);
   useEffect(() => {
     const v = ref.current; if (!v) return;
-    if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); else v.pause();
-  }, [on]);
+    if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!begun.current) { begun.current = true; if (from) v.currentTime = from; }
+      v.play().catch(() => {});
+    } else v.pause();
+  }, [on, from]);
   return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-hidden="true" />;
 }
 
