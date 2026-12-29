@@ -196,13 +196,21 @@ function ClipOnGround({ src, poster, on, from = 0, close }: { src: string; poste
    times round), then the next fades in over it. Under each, the caption its card carries on the live home.
    This frame is not one of "the top four frames which are for projects", so it is not held grey and paused: it plays by
    itself, in its colours. Not a link. Under reduced motion it shows the first one, still.
-   The fades — 250 ms out, 350 ms in — are Claude's pick, as he asked for the motion; his to change. */
+   The fades — 250 ms out, 350 ms in — are Claude's pick, as he asked for the motion; his to change.
+   p462 (he: "the text style of the last frame from the top left, the one that is now held by launch and campaigns …
+   took the reference from pace … you need to take the font reference and everything from that and the separator also
+   and apply it to the UI motion … frame, and the background of that will also be light"). So the sheet is set as the
+   fourth print is: a separator near the foot from inset to inset, the name under it at the left in the title face, a
+   small label on its last line at the right — at the sizes those come to on the wall (this frame is 1,164 px of the
+   master wide, that one 990, so the units here are smaller numbers). The ground is the first print's light grey, the
+   ink dark. The label at the right is the caption of the animation that is playing, which p460 had centred under it:
+   the same words, moved into the place that format gives "some text on the right". */
 const TURNS = [
-  { id: 'gold', src: LOTTIES.gold, still: STILL.gold, cap: 'Success state', w: 620, h: 620, ms: 7200, label: 'A Gold membership card arriving in a burst of gold confetti' },
+  { id: 'gold', src: LOTTIES.gold, still: STILL.gold, cap: 'Success state', w: 560, h: 560, ms: 7200, label: 'A Gold membership card arriving in a burst of gold confetti' },
   { id: 'pers', src: LOTTIES.persuasion, still: STILL.persuasion, effects: true, cap: 'Persuasion nudges', w: 680, h: 151, ms: 8000, label: 'The persuasion animation' },
   { id: 'loader', src: LOTTIES.loader, still: STILL.loader, drop: dropLoaderText, viewBox: LOADER_VIEWBOX, cap: 'Brand loader', w: 380, h: 179, ms: 6300, label: "Lenskart's infinity-glasses loader" },
 ];
-const TURN_Y = 360; /* the animations' centre, in units from the sheet's top (the sheet is 802 tall): a little above the middle, the caption under */
+const TURN_Y = 336; /* the animations' centre, in units from the sheet's top (the sheet is 802 tall): the middle of the room above the separator */
 function PrintMotion() {
   const still = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [i, setI] = useState(0);
@@ -217,7 +225,11 @@ function PrintMotion() {
         <Lottie src={m.src} still={still ? m.still : 0} playing={k === i} effects={m.effects} drop={m.drop} viewBox={m.viewBox} label={m.label} />
       </div>
     ))}
-    <span key={i} className="pr-label c pr-cap" style={{ left: 0, right: 0, top: u(676), fontSize: u(36) }}>{TURNS[i].cap}</span>
+    <i className="pr-rule in" style={{ top: u(673), height: u(2), left: u(55), right: u(55) }} />
+    <span className="pr-row last" style={{ left: u(55), right: u(55), top: u(699) }}>
+      <span className="pr-title" style={{ fontSize: u(71) }}>UI Motion</span>
+      <span key={i} className="pr-label r pr-cap" style={{ fontSize: u(36) }}>{TURNS[i].cap}</span>
+    </span>
   </>;
 }
 
@@ -227,7 +239,7 @@ const PRINTS: Record<string, PrintDef> = {
   vela: { project: 'magic-scale', tone: 'photo', draw: on => <PrintMagic on={on} /> },
   spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
   pace: { project: 'launches', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
-  motion: { tone: 'ink', draw: () => <PrintMotion /> }, /* no project: it plays by itself and opens nothing */
+  motion: { tone: 'paper', draw: () => <PrintMotion /> }, /* no project: it plays by itself and opens nothing */
 };
 export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
 
