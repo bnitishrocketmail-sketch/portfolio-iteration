@@ -75,7 +75,8 @@ function PrintB({ on }: { on: boolean }) {
    the clip; he, on seeing it: "you've chosen to kept the top and bottom … area black, which it shouldn't be. I just
    asked you to put a separator there." So (p452) the cover clip is the whole print, on its own pale studio ground, and
    over it only what he named: the two separators, the name above the top one at the left, the brand at its right. Dark
-   ink, since the clip's ground is light throughout (sampled along its length). Nothing is set under the lower line. */
+   ink, since the clip's ground is light throughout (sampled along its length). Nothing was set under the lower line
+   until he asked for the line that says what it is (p469, below). */
 /* p461 (he, of p459: "the magic scale looks too zoomed out now. I think you need to add subjectivity of zooming in …
    after the glasses are gone, this phone screen seems too off centered vertically … try and fix it as much as you
    can"). The clip is shown whole (p459's size) only while the glasses are in the air; the rest of the time it is closer
@@ -105,6 +106,14 @@ function PrintMagic({ on }: { on: boolean }) {
     {/* the top separator lies on the clip's top edge (172; it was at 150), so where the glasses' arms leave the clip they go behind the line, not short of it */}
     <i className="pr-rule in" style={{ top: u(171), height: u(2), left: u(64), right: u(64) }} />
     <i className="pr-rule in" style={{ top: u(646), height: u(2), left: u(64), right: u(64) }} />
+    {/* p469 (he: "the magic scale below the separator, a short line to explain what it is would be great. I think we will
+        have something like that already on … the project page"): the project's own line from the live site (its card's
+        blurb and its case study's subtitle, "A frame (glasses) size measuring tool — patent pending."), the part that
+        says what it is, in the prints' label face, on one line midway between the separator and the print's foot. The
+        whole line with "— patent pending" is 1,137 units wide at this size and the room is 872; and the patent is
+        Lenskart's, which he has kept off his own figures before. p452 had taken out a footer here that he had not
+        asked for; this one he asked for. */}
+    <span className="pr-label" style={{ left: u(64), top: u(700), fontSize: u(32) }}>A frame (glasses) size measuring tool</span>
   </>;
 }
 
