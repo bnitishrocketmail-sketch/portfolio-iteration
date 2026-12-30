@@ -27,18 +27,29 @@ import { LOTTIES, STILL, GOLD_RECT, dropLoaderText, LOADER_VIEWBOX, NOTIF_VIEWBO
    p481 (he, having seen the three: "Cards do definitely work better than the frame"; "We can bring the bottom nav, the
    notification card, and the coin plugin floating card"): the home's other three cards join them, each built as 04
    builds it — Micro interactions (the bottom navigation's tabs; the file paints its own ground, so its corners are
-   rounded), Notification states (the loan-closed notification; its coin flips up over the glass's top edge), and the
+   rounded), Notification states (the loan-closed notification, cut to its box), and the
    Vector 3D plugin's coin (centred over its name, drawn 1.8 times its box as on the home). On the live home these three
-   are switched off; here all six show. Six on the wall: four at the left, stepping down and across — Gold, the nudge,
-   the bottom nav, the coin — and two at the right over the phone — the notification, then the loader. */
+   are switched off; here all six show.
+
+   p484, where they sit (he: "The horizontal containers of notifications … should be aligned on the left side, and the
+   flip coin … the plugin floating card, put it on the right near loader because that matches its size ratio as well.
+   And since … success state is little to the left and persuasion is little to the right, both on the left side only. So
+   the third one could also go below persuasion nudges, but a little towards the left, and the spacing between them
+   vertically should be aligned properly"). The four wide cards are at the left of the monitor in two columns 96 px
+   apart, stepping down left, right, left, right — Success state, Persuasion nudges, Notification states, Micro
+   interactions — each one's top level with the foot of the one before (their heights: 314, 311, 319, 270). The two small
+   ones are at the right of the monitor, set the same way and mirrored: the coin outer and upper, its top level with
+   Success state's, the loader inner and lower, starting where the coin ends (the coin is 432 × 377, the loader
+   353 × 239). The inner column of each side is 110 px from the monitor. If a card's height changes, the `y`s below
+   have to be worked out again. */
 const W = 620; /* the Gold card's and the nudge's width, in the master's pixels (about 150 px on a 1440-wide window; on the home they are about 190) */
 const CARDS = [
-  { id: 'gold', x: 290, y: 1590, dur: '6.1s', dl: '-3.8s' },
-  { id: 'pers', x: 1110, y: 1890, dur: '6.6s', dl: '-.9s' },
-  { id: 'micro', x: 300, y: 2260, dur: '6.4s', dl: '-2.4s' },
-  { id: 'coin', x: 1300, y: 2340, dur: '7s', dl: '-3.3s' },
-  { id: 'notif', x: 4090, y: 1640, dur: '6.3s', dl: '-2.9s' },
-  { id: 'loader', x: 4270, y: 2190, dur: '5.8s', dl: '-1.7s' },
+  { id: 'gold', x: 290, y: 1552, dur: '6.1s', dl: '-3.8s' },
+  { id: 'pers', x: 1110, y: 1866, dur: '6.6s', dl: '-.9s' },
+  { id: 'notif', x: 290, y: 2177, dur: '6.3s', dl: '-2.9s' },
+  { id: 'micro', x: 1110, y: 2496, dur: '6.4s', dl: '-2.4s' },
+  { id: 'coin', x: 4525, y: 1552, dur: '7s', dl: '-3.3s' },
+  { id: 'loader', x: 4076, y: 1929, dur: '5.8s', dl: '-1.7s' },
 ] as const;
 
 export function Floats() {
