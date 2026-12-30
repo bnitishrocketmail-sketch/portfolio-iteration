@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Lottie } from '../../components/micro/Lottie';
-import { LOTTIES, STILL, dropLoaderText, LOADER_VIEWBOX } from '../../lib/lotties';
+import { LOTTIES } from '../../lib/lotties';
 import { PROJECTS } from '../../lib/data';
 import Fintech3D from '../04-profile/Fintech3D';
 import scene from './scene.json';
@@ -221,26 +221,47 @@ function ClipOnGround({ src, poster, on, from = 0, close }: { src: string; poste
    master wide, that one 990, so the units here are smaller numbers). The ground is the first print's light grey, the
    ink dark. The label at the right is the caption of the animation that is playing, which p460 had centred under it:
    the same words, moved into the place that format gives "some text on the right". */
+/* p467 (he: "there was a project … that we did for Lottie when we sent them our show reel. Almost all of the micro
+   interactions we've added background screens to them … I'm thinking of showing these assets within their own screens
+   … with a gradient overlay, so the screen is merging and fading out. It will look like that for the titles and heading
+   of that specific Frame", with the Drive folder he sent LottieFiles). So each of the three is now shown in the screen
+   it lives in, from his own recordings in that folder (Lenskart: "Gold membership cart.mov", "B ai Nudge.mov",
+   "lenskart loader.mp4"): the cart with the Gold card, the listing with B's nudge over it, the wait between the listing
+   and the product page with the loader. A recording is a whole phone screen; the frame is wide and small, so each is
+   cut to a window around its animation at the frame's full width (780 × 524 of the recording's 780-wide screen:
+   from 490 down for the cart, 1,160 for the listing, 640 for the loader), 720 px wide, 30 fps, 70 to 200 KB each
+   (public/d4/motion). The screen fills the frame from its top and fades out over its lower third into the frame's
+   ground, light or dark, before the separator. Each plays once through, then the next fades in; a clip is fetched when
+   its turn is next. Under reduced motion: the first one's opening frame. The bare Lotties of p460 are no longer used
+   here. */
 const TURNS = [
-  { id: 'gold', src: LOTTIES.gold, still: STILL.gold, cap: 'Success state', w: 560, h: 560, ms: 7200, label: 'A Gold membership card arriving in a burst of gold confetti' },
-  { id: 'pers', src: LOTTIES.persuasion, still: STILL.persuasion, effects: true, cap: 'Persuasion nudges', w: 680, h: 151, ms: 8000, label: 'The persuasion animation' },
-  { id: 'loader', src: LOTTIES.loader, still: STILL.loader, drop: dropLoaderText, viewBox: LOADER_VIEWBOX, cap: 'Brand loader', w: 380, h: 179, ms: 6300, label: "Lenskart's infinity-glasses loader" },
+  { id: 'gold', cap: 'Success state', ms: 11030, label: "The Gold membership card in the cart: the offer turns into 'benefits unlocked' in a burst of gold confetti" },
+  { id: 'nudge', cap: 'Persuasion nudges', ms: 7770, label: "A product listing: B's nudge opens over a product — 'Ask B about these frames!' — and folds away" },
+  { id: 'loader', cap: 'Brand loader', ms: 8330, label: "Between the listing and a product's page: Lenskart's infinity-glasses loader" },
 ];
-const TURN_Y = 336; /* the animations' centre, in units from the sheet's top (the sheet is 802 tall): the middle of the room above the separator */
 function PrintMotion() {
   const still = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [i, setI] = useState(0);
+  const vids = useRef<(HTMLVideoElement | null)[]>([]);
   useEffect(() => {
     if (still) return;
-    const t = setTimeout(() => setI(n => (n + 1) % TURNS.length), TURNS[i].ms);
-    return () => clearTimeout(t);
+    const v = vids.current[i]; if (!v) return;
+    const next = () => setI(n => (n + 1) % TURNS.length);
+    try { v.currentTime = 0; } catch { /* not loaded yet: it starts at its start anyway */ }
+    v.play().catch(() => {});
+    v.addEventListener('ended', next);
+    const late = setTimeout(next, TURNS[i].ms + 4000); /* if a clip never comes, the round still goes on */
+    const on = vids.current[(i + 1) % TURNS.length]; if (on) on.preload = 'auto'; /* the next one, fetched while this one plays */
+    return () => { v.removeEventListener('ended', next); clearTimeout(late); v.pause(); };
   }, [i, still]);
   return <>
-    {TURNS.map((m, k) => (
-      <div key={m.id} className={`pr-turn${k === i ? ' on' : ''}`} style={{ left: u(500 - m.w / 2), top: u(TURN_Y - m.h / 2), width: u(m.w), height: u(m.h) }} aria-hidden={k !== i}>
-        <Lottie src={m.src} still={still ? m.still : 0} playing={k === i} effects={m.effects} drop={m.drop} viewBox={m.viewBox} label={m.label} />
-      </div>
-    ))}
+    <div className="pr-reel" style={{ height: `calc(${u(673)} + 8px)` }}>
+      {TURNS.map((m, k) => (
+        <div key={m.id} className={`pr-turn${k === i ? ' on' : ''}`} aria-hidden={k !== i}>
+          <video ref={e => { vids.current[k] = e; }} src={`/d4/motion/${m.id}.mp4`} poster={`/d4/motion/${m.id}.webp`} muted playsInline preload="none" aria-label={m.label} />
+        </div>
+      ))}
+    </div>
     <i className="pr-rule in" style={{ top: u(673), height: u(2), left: u(55), right: u(55) }} />
     <span className="pr-row last" style={{ left: u(55), right: u(55), top: u(699) }}>
       <span className="pr-title" style={{ fontSize: u(71) }}>UI Motion</span>
