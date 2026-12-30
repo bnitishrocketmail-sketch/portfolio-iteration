@@ -98,11 +98,17 @@
    It leaves in 250 ms and the next arrives in 350 ms once it has gone (Claude's pick; his to change). Never grey: this
    frame is not one of the project frames */
 .nd-print.plain { cursor: default; pointer-events: none; }
-/* the UI motion frame's screens (p467): the recordings fill the frame from its top, edge to edge (on under the bezel), and
-   fade out over their lower third into the frame's ground — a mask, so it is the ground itself that shows, light or dark */
-.pr-reel { position: absolute; left: -8px; right: -8px; top: -8px; overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0) 97%); mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0) 97%); }
-.pr-reel > .pr-turn { inset: 0; } .pr-reel video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* the UI motion frame's phones (p467, p472): a reel box over the frame's picture area, edge to edge (on under the bezel);
+   in it, a turn for each recording, holding a phone drawn after the T20 clip's with the recording on its screen. A turn
+   is masked where its phone runs on past the picture, so the phone fades into the frame's ground, light or dark */
+.pr-reel { position: absolute; left: -8px; right: -8px; top: -8px; overflow: hidden; }
+.pr-reel > .pr-turn { inset: 0; }
+.pr-turn.mid { -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0), #000 17%, #000 60%, rgb(0 0 0 / 0) 96%); mask-image: linear-gradient(rgb(0 0 0 / 0), #000 17%, #000 60%, rgb(0 0 0 / 0) 96%); }
+.pr-turn.foot { -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0), #000 20%); mask-image: linear-gradient(rgb(0 0 0 / 0), #000 20%); }
+.pr-phone { position: absolute; box-sizing: border-box; background: linear-gradient(100deg, #8d8d8d, #5f5f5f 45%, #777 100%); } /* the metal rim */
+.pr-phone-in { box-sizing: border-box; width: 100%; height: 100%; background: #000; } /* the black bezel */
+.pr-phone-scr { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+.pr-phone-scr > video { position: absolute; left: 0; width: 100%; display: block; object-fit: cover; }
 .pr-turn { position: absolute; display: block; opacity: 0; transition: opacity .25s ease; }
 .pr-turn.on { opacity: 1; transition: opacity .35s ease .25s; }
 .pr-turn > div { width: 100%; height: 100%; } .pr-turn svg { display: block; width: 100%; height: 100%; }
