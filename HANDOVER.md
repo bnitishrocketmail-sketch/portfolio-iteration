@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p480. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p481. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p480. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p481 "Subject" /abs/path/e481.txt
+scripts/ship.sh p482 "Subject" /abs/path/e482.txt
 ```
 
-`e481.txt` holds the log entry, starting `- p481 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p481.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e482.txt` holds the log entry, starting `- p482 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p482.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -52,7 +52,7 @@ scripts/ship.sh p481 "Subject" /abs/path/e481.txt
 - `?test=off` shows the old home (4 project cards, Off duty). On by default: 3 project cards, See more link, the two multi-purpose cards.
 - `?card=tiles` shows the earlier two square tiles; `?card=p1`…`m3` holds one data card.
 - `?frame=open|solid`.
-- `/lab/04-profile/workflow?workflow=hands` (p480, on test): the Workflow page with the two hands. `?workflow=hands-first` is the first default camera and pill places, kept at his request; `?workflow=off` ends the test. Without the flag the page is unchanged.
+- `/lab/04-profile/workflow?workflow=hands` (p481, on test): the Workflow page with the two hands. `?workflow=hands-first` is the first default camera and pill places, kept at his request; `?workflow=off` ends the test. Without the flag the page is unchanged.
 
 ## Things that bite
 
@@ -66,7 +66,7 @@ scripts/ship.sh p481 "Subject" /abs/path/e481.txt
 
 - Safari's bars on iPhone: Safari 26 stops fixed layers at its bars and fills behind them with the body's colour. So on the phone the blurred picture is the body's own background (`public/bg-phone-{dark,light}.webp`, baked, mirrored to repeat). If the background picture changes, bake these again. Never put a full-screen fixed layer back on the phone.
 
-## The two hands on the Workflow page (p480, on test)
+## The two hands on the Workflow page (p481, on test)
 
 - Code: `WorkflowHands04.tsx` (the field: opening, strokes, pills; `STROKES`), `hands/scene.ts` (three.js: the drawn hand, the wire hand, the glow, the camera; timings in `T`), `hands/place.ts` and its worker (nudges his pill places so no pill covers a hand and every skill has a clear straight line to the centre), `hands/load.ts`. Views, pill places and connections are at the top of `Workflow04.tsx` (`VIEW_HIS`, `HANDS_HIS`, `HANDS_FIRST`, `HANDS_PHONE`, `NODES_HANDS`, `EDGES_HANDS`).
 - Artwork: `public/workflow/hands.bin` (201 KB), made by `tools/hands/pack.mjs` from the two sources beside it. `load.ts` and `pack.mjs` must agree.
@@ -88,7 +88,7 @@ scripts/ship.sh p481 "Subject" /abs/path/e481.txt
 
 ## Open: waiting on Nitish
 
-- p480: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
+- p481: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
 - p442: on short screens the pills on the two back project cards sit partly behind the card in front. He was told and shown; his call whether to keep that or keep the pills whole with less overlap (the widget would then be 95 px at 1280×800, not 123).
 - p443: the Numbers card says "16 projects" (his 7 plus the nine on the site). Still his to confirm that none of his seven is already one of the nine.
 - p440 (the phone bar's shadow, cut by Safari) and p444 (the phone bar's rim in the dark theme) are measured in Chrome only: ask him how they look on his iPhone. (p439, the black bars: he confirmed it fixed.)
