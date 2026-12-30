@@ -168,7 +168,11 @@
   background: rgb(255 255 255 / .055); border: 4px solid rgb(255 255 255 / .14); box-shadow: 0 4px 4px rgb(0 0 0 / .16), 0 16px 40px -8px rgb(0 0 0 / .3), 0 56px 112px -40px rgb(0 0 0 / .5);
   animation: nd-bob var(--dur, 6s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
 @keyframes nd-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-24px); } }
-.fc-box { flex: none; } .fc-l { display: block; width: 100%; height: 100%; } .fc-l svg { display: block; overflow: visible; }
+.fc-box { flex: none; } .fc-l { display: block; width: 100%; height: 100%; } .fc-l svg { display: block; }
+.f-gold .fc-l svg, .f-coin .fc-l svg { overflow: visible; } /* the Gold card's confetti and the coin's turn go past their boxes, as on the home; the others are cut to theirs (the notification's file has a coin waiting under its crop) */
 .fc-cap { display: block; font: 600 44px/1.25 'Outfit', sans-serif; white-space: nowrap; }
 .f-loader .fc-in { align-items: center; gap: 15px; padding: 34px 42px; }
+.f-micro .fc-box { border-radius: 46px; overflow: hidden; } /* this file paints its own ground: its corners at half the card's standard radius, as on the home */
+.f-notif .fc-l { position: relative; } .f-notif .fc-l svg { position: absolute; inset: 0; } /* the player's svg carries the file's own size; laid over the stated box, as on the home */
+.f-coin .fc-in { align-items: center; } .f-coin .fc-l svg { transform: scale(1.8) !important; } /* !important: lottie-web sets an inline transform on its svg */
 @media (prefers-reduced-motion: reduce) { .fc-in { animation: none; } }
