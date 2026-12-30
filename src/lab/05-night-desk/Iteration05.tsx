@@ -18,7 +18,15 @@ import './nightdesk.css';
    below). */
 
 type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; slot?: string; tile?: number };
-const LAYERS = scene.layers as Layer[];
+/* p473 (30 Dec, Nitish, of the lower-left frame after the phones went into it: "I'm not sure about this whole frame
+   itself. Let's hold on to this for a while. By that I mean let's hide it, the whole frame, and move on to the next").
+   The whole frame is left out of the scene — its shadow on the wall, its print, its shade and its rails — and with it
+   the "UI Motion" test switch. Nothing of it is deleted: the print (Frames05: PrintMotion, the phones, the clips in
+   public/d4/motion), both grounds and the switch are all still here; take 'frame-motion' out of this set and it is back
+   as p472 left it. While it is hidden none of its pictures or clips are fetched. */
+const HIDDEN = new Set<string>(['frame-motion']);
+const SHOWN = (group: string) => !HIDDEN.has(group);
+const LAYERS = (scene.layers as Layer[]).filter(l => SHOWN(l.group));
 const PICTURES = LAYERS.filter(l => !l.tile && !hasPrint(l.slot) && !hasScreen(l.slot)).length; /* the pieces waited for before the scene shows (not the runs, nor the art layers the prints stand in for, nor a device's own content where a screen stands in for it) */
 const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
 const DEPTHS = ['gallery', 'desktop', 'foreground'] as const;
@@ -155,10 +163,10 @@ export default function Iteration05() {
         </div>
       </div>
       {/* for him, while 05 is on test: which ground the UI motion frame has (p466) and which parallax plays (p455). Not part of the design; each to be taken out once he has chosen */}
-      <div className="nd-ctl up" role="group" aria-label="UI motion frame's ground">
+      {SHOWN('frame-motion') && <div className="nd-ctl up" role="group" aria-label="UI motion frame's ground">
         <span className="nd-ctl-k">UI Motion</span>
         {(['light', 'dark'] as const).map(v => <button key={v} type="button" aria-pressed={ground === v} onClick={() => pickGround(v)}>{v === 'light' ? 'Light' : 'Dark'}</button>)}
-      </div>
+      </div>}
       <div className="nd-ctl" role="group" aria-label="Parallax strength">
         <span className="nd-ctl-k">Parallax</span>
         {(['current', 'stronger'] as const).map(v => <button key={v} type="button" aria-pressed={strength === v} onClick={() => pick(v)}>{v === 'current' ? 'Current' : 'Stronger'}</button>)}
