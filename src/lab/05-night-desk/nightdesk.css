@@ -120,6 +120,14 @@
    flat sheet the content is drawn on, carried to the screen's four corners. Sizes below are the flat sheet's own pixels
    (the iPad's is 2,420 × 1,668). */
 .nd-screen { overflow: hidden; background: #000; }
+.nd-screen.bare { background: none; }
+/* the watch's nightstand face (its flat sheet is 440 × 380): everything flush right, as on the watch */
+.sc-watch { position: absolute; inset: 0; color: #19e56e; font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; }
+.sc-watch > span { position: absolute; right: 8px; line-height: 1; white-space: nowrap; }
+.sc-w-charge { position: absolute; right: 6px; top: 2px; width: 60px; height: 60px; }
+.sc-w-time { top: 66px; font-weight: 400; font-size: 152px; letter-spacing: -.03em; }
+.sc-w-day { top: 232px; font-weight: 600; font-size: 50px; letter-spacing: -.01em; }
+.sc-w-date { top: 294px; font-weight: 500; font-size: 50px; letter-spacing: -.01em; color: #a9a9ae; }
 .sc-flat { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 /* the iPad's slideshow. A slide runs 40 px past the sheet all round: the mask cuts the true screen, so no engine's
    rounding of the projection can leave a sliver of the bare screen at an edge */

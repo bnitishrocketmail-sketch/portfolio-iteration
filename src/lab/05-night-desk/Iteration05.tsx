@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import scene from './scene.json';
 import { Print, hasPrint } from './Frames05';
-import { Screen, hasScreen } from './Screens05';
+import { Screen, hasScreen, SCREEN_ON } from './Screens05';
 import './nightdesk.css';
 
 /* 05 Night desk (30 Dec 2026). A new iteration of the portfolio, built on the layered scene Nitish made and handed
@@ -157,6 +157,7 @@ export default function Iteration05() {
               {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
                 ? <Print key={l.id} slot={l.slot!} box={l} dark={l.slot === 'motion' && ground === 'dark'} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
                 : hasScreen(l.slot) ? <Screen key={l.id} slot={l.slot!} /> /* a device's screen, where the package's content for it was */
+                : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} at={OWN[l.id]} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* the watch's face, on the watch in the organizer's picture */
                 : <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
           ))}
