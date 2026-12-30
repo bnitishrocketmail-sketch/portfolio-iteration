@@ -41,7 +41,12 @@ import { LOTTIES, STILL, GOLD_RECT, dropLoaderText, LOADER_VIEWBOX, NOTIF_VIEWBO
    ones are at the right of the monitor, set the same way and mirrored: the coin outer and upper, its top level with
    Success state's, the loader inner and lower, starting where the coin ends (the coin is 432 × 377, the loader
    353 × 239). The inner column of each side is 110 px from the monitor. If a card's height changes, the `y`s below
-   have to be worked out again. */
+   have to be worked out again.
+
+   p486 (he: "you can bring the BAI floating card also"): B's card joins them, built as the home builds it — B going
+   through its states, "Lenskart's AI assistant" under it on two lines. So all seven of the home's cards are here. It is
+   a small card like the coin and the loader, so it is at the right with them: under the loader in the inner column,
+   48 px below it (the next step out, under the coin, is where the cactus stands). Claude's placing; he has Arrange. */
 const W = 620; /* the Gold card's and the nudge's width, in the master's pixels (about 150 px on a 1440-wide window; on the home they are about 190) */
 const CARDS = [
   { id: 'gold', x: 290, y: 1552, dur: '6.1s', dl: '-3.8s' },
@@ -50,6 +55,7 @@ const CARDS = [
   { id: 'micro', x: 1110, y: 2496, dur: '6.4s', dl: '-2.4s' },
   { id: 'coin', x: 4525, y: 1552, dur: '7s', dl: '-3.3s' },
   { id: 'loader', x: 4076, y: 1929, dur: '5.8s', dl: '-1.7s' },
+  { id: 'b', x: 4076, y: 2216, dur: '5.6s', dl: '-1s' },
 ] as const;
 
 /* p485 — his own hand on them (30 Dec, Nitish: "I want the control of moving these cards manually, and also hiding one
@@ -63,7 +69,7 @@ const CARDS = [
 export type CardId = typeof CARDS[number]['id'];
 type Place = { x: number; y: number; hide?: boolean };
 export type Layout = Record<CardId, Place>;
-const NAMES: Record<CardId, string> = { gold: 'Success state', pers: 'Persuasion nudges', notif: 'Notification states', micro: 'Micro interactions', coin: 'Vector 3D plugin', loader: 'Brand loader' };
+const NAMES: Record<CardId, string> = { gold: 'Success state', pers: 'Persuasion nudges', notif: 'Notification states', micro: 'Micro interactions', coin: 'Vector 3D plugin', loader: 'Brand loader', b: "Lenskart's AI assistant" };
 const BUILT = () => Object.fromEntries(CARDS.map(c => [c.id, { x: c.x, y: c.y }])) as Layout;
 const LKEY = 'nd-cards-1';
 const savedLayout = (): Layout => {
@@ -146,6 +152,7 @@ export function Floats({ layout, arrange, place }: Pick<Cards, 'layout' | 'arran
           {c.id === 'notif' && <><div className="fc-box" style={{ width: W, height: W * 120 / 340, marginTop: -W * 40 / 340 }}><Lottie className="fc-l" src={LOTTIES.notif} viewBox={NOTIF_VIEWBOX} still={STILL.notif} playing label="A loan-closed notification: a coin flips into a progress bar that fills and becomes a Download NOC button" /></div><span className="fc-cap">Notification states</span></>}
           {c.id === 'coin' && <><div className="fc-box" style={{ width: W * 5.6 / 17, height: W * 5.6 / 17 }}><Lottie className="fc-l" src={LOTTIES.coin} still={STILL.coin} playing label="A rupee coin turning, made with the Vector 3D plugin" /></div><span className="fc-cap">Vector 3D plugin</span></>}
           {c.id === 'loader' && <><div className="fc-box" style={{ width: W * 5.4 / 17, height: W * 5.4 / 17 * 34 / 72 }}><Lottie className="fc-l" src={LOTTIES.loader} drop={dropLoaderText} viewBox={LOADER_VIEWBOX} still={STILL.loader} playing label="Lenskart's infinity-glasses loader" /></div><span className="fc-cap">Brand loader</span></>}
+          {c.id === 'b' && <><div className="fc-box" style={{ width: W * 6.8 / 17, height: W * 6.8 / 17, margin: `${-W * .4 / 17}px 0 ${-W * .2 / 17}px ${-W * .5 / 17}px` }}><Lottie className="fc-l" src={LOTTIES.b} still={STILL.b} playing label="B, Lenskart's AI assistant, cycling through its states" /></div><span className="fc-cap">Lenskart's<br />AI assistant</span></>}
         </div>
       </div>
     ); })}
