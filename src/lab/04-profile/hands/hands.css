@@ -1,0 +1,8 @@
+/* the Workflow page's hands (WorkflowHands04.tsx): the strokes under them, the pills over them */
+.handln4, .handgl4 { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.handln4 { color: var(--map-ink, var(--line-ink)); }
+/* the pills come in from the light outwards: --in runs 0 to 1 on each, then is taken off */
+.cm4.hands .cn4 { transform: translate(-50%, -50%) scale(calc(.92 + .08 * var(--in, 1))); }
+.cm4.hands:not(.in) .cn4 { opacity: var(--in, 0); transition: none; pointer-events: none; }
+.cm4.hands:not(.in) .cn4.ai { opacity: calc(var(--in, 0) * .8); }
+.cm4.hands:not(.live) .cn4 { visibility: hidden; }

@@ -52,6 +52,7 @@ scripts/ship.sh p481 "Subject" /abs/path/e481.txt
 - `?test=off` shows the old home (4 project cards, Off duty). On by default: 3 project cards, See more link, the two multi-purpose cards.
 - `?card=tiles` shows the earlier two square tiles; `?card=p1`…`m3` holds one data card.
 - `?frame=open|solid`.
+- `/lab/04-profile/workflow?workflow=hands` (p480, on test): the Workflow page with the two hands. `?workflow=hands-first` is the first default camera and pill places, kept at his request; `?workflow=off` ends the test. Without the flag the page is unchanged.
 
 ## Things that bite
 
@@ -64,6 +65,13 @@ scripts/ship.sh p481 "Subject" /abs/path/e481.txt
 - Short desktop screens (p442): the stack widget's own height is the data card's above it. On a screen too short for that the project stack closes up first (`.it04.test4 .col4 > .stack4`, from its 57.5% peek down to 44% at most), then the widget gives. Every laptop-sized window lands at about 46%. The cards' pills keep their place on their card and their foot goes behind the card in front (`holeMask`'s `full`); the hover stops at the names (`CLEAR`). A real browser window is shorter than the screen (1440 × 900 is about 1440 × 780 inside Chrome), so check short sizes too.
 
 - Safari's bars on iPhone: Safari 26 stops fixed layers at its bars and fills behind them with the body's colour. So on the phone the blurred picture is the body's own background (`public/bg-phone-{dark,light}.webp`, baked, mirrored to repeat). If the background picture changes, bake these again. Never put a full-screen fixed layer back on the phone.
+
+## The two hands on the Workflow page (p480, on test)
+
+- Code: `WorkflowHands04.tsx` (the field: opening, strokes, pills; `STROKES`), `hands/scene.ts` (three.js: the drawn hand, the wire hand, the glow, the camera; timings in `T`), `hands/place.ts` and its worker (nudges his pill places so no pill covers a hand and every skill has a clear straight line to the centre), `hands/load.ts`. Views, pill places and connections are at the top of `Workflow04.tsx` (`VIEW_HIS`, `HANDS_HIS`, `HANDS_FIRST`, `HANDS_PHONE`, `NODES_HANDS`, `EDGES_HANDS`).
+- Artwork: `public/workflow/hands.bin` (201 KB), made by `tools/hands/pack.mjs` from the two sources beside it. `load.ts` and `pack.mjs` must agree.
+- His rules for it: plays when the page opens, not on hover; the hands never touch; about 2.5 s; no pill on a hand; straight strokes only, behind the hands; only skills go to the centre; 4 to 5 strokes at a time. No WebGL: the pills and strokes still show. Reduced motion: it starts at the end.
+- He worked it out in a private study page with live controls, which also keeps a realistic hand; that style is not in the portfolio.
 
 ## 05 Night desk (a new iteration, started 30 Dec, on test)
 
@@ -80,6 +88,7 @@ scripts/ship.sh p481 "Subject" /abs/path/e481.txt
 
 ## Open: waiting on Nitish
 
+- p480: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
 - p442: on short screens the pills on the two back project cards sit partly behind the card in front. He was told and shown; his call whether to keep that or keep the pills whole with less overlap (the widget would then be 95 px at 1280×800, not 123).
 - p443: the Numbers card says "16 projects" (his 7 plus the nine on the site). Still his to confirm that none of his seven is already one of the nine.
 - p440 (the phone bar's shadow, cut by Safari) and p444 (the phone bar's rim in the dark theme) are measured in Chrome only: ask him how they look on his iPhone. (p439, the black bars: he confirmed it fixed.)

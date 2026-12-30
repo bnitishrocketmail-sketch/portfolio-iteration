@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
 import StateMachine04 from './StateMachine04';
 import { OrbField, OrbTuner, TUNE0, type OrbTune } from './WorkflowOrb04';
+import { HandsField } from './WorkflowHands04';
 import { AE, FIGMA, LOTTIE, RIVE } from './toolmarks';
 import './workflow.css';
 
@@ -85,6 +86,18 @@ const POS2: Record<string, { x: number; y: number }> = {
   product: { x: 53.3, y: 88 }, figma: { x: 71.4, y: 90.9 }, code: { x: 40.6, y: 82.8 }, handoff: { x: 82.6, y: 73.1 },
   msys: { x: 78.7, y: 43.2 }, review: { x: 91.2, y: 51 },
 };
+/* The hands (Nitish, 29–30 Dec; WorkflowHands04.tsx; on test: ?workflow=hands). The same pills with his changes: Animation gives its place
+   to Design systems, Motion design system is Motion design, After Effects serves only Script-based motion, and Lottie serves Motion
+   design. The orb goes, the light between the two fingertips takes its place, and only skills reach it. */
+const NODES_HANDS: Node[] = NODES.map(n => n.id === 'motion' ? { ...n, id: 'dsys', label: 'Design systems', text: 'Components, styles and tokens kept as one set, so every screen and every motion draws from the same source.', demo: undefined } : n.id === 'msys' ? { ...n, label: 'Motion design' } : n);
+const EDGES_HANDS = EDGES.filter(([a, b]) => !(a === 'ae' && b === 'motion')).map(([a, b, k]) => [a, a === 'lottie' && b === 'motion' ? 'msys' : b === 'motion' ? 'dsys' : b, k] as [string, string, 'ai'?]);
+const SKILLS = NODES_HANDS.filter(n => n.kind === 'core' || n.kind === 'flow').map(n => n.id);
+/* where the pills go, in % of the map: his own arrangement (30 Dec, composed on 1085 × 968); the page moves one only as far as it must to
+   keep it off the hands and the skills' strokes clear (hands/place.ts). HANDS_FIRST: the first default with its own camera, kept at his
+   word (?workflow=hands-first). The phone's: found by a search on the phone's map for his view */
+const HANDS_HIS: Record<string, [number, number]> = { dsys: [55.4, 26.4], interaction: [62, 89.1], product: [18.6, 71.5], ae: [33.5, 20], lottie: [83.3, 33.3], rive: [76.1, 87.9], protopie: [40.8, 88.8], figma: [24.7, 58.2], code: [57.8, 76.4], script: [74.7, 16.1], sm: [73.9, 46.8], handoff: [48.2, 71.2], msys: [62, 36.8], brief: [34.6, 81.8], build: [54.8, 10.7], review: [11.3, 50.1] };
+const HANDS_FIRST: Record<string, [number, number]> = { dsys: [81, 35], interaction: [45, 80.7], product: [20, 75.3], ae: [75.5, 7], lottie: [69, 23.5], rive: [42.9, 67], protopie: [35.9, 69.4], figma: [28.3, 96.1], code: [46.8, 88.2], script: [83.5, 18.4], sm: [57.7, 33.1], handoff: [51.8, 94.6], msys: [69, 46.5], brief: [33, 87.5], build: [94.1, 18.2], review: [12.8, 54.9] };
+const HANDS_PHONE: Record<string, [number, number]> = { dsys: [83.2, 42.6], interaction: [25.3, 60.6], product: [61.5, 79.7], ae: [32, 3.1], lottie: [85, 20.5], rive: [11.7, 47.9], protopie: [14.6, 67.4], figma: [58, 97.2], code: [74.2, 86.1], script: [27.1, 15.7], sm: [55.9, 24.6], handoff: [32.9, 88.6], msys: [69.7, 34.8], brief: [84.6, 51.6], build: [70.6, 4.8], review: [24.1, 79.9] };
 const PINS = NODES.map(n => ({ id: n.id, ...POS2[n.id] }));
 /* the phone (Nitish, 18 Oct: "recreate that layout in a mobile ratio"; 20 Oct: 3 : 4). Re-laid 27 Oct (Nitish: "relocate
    some pills so that they don't overlap… interaction design and motion design… lower on the left and right side…
@@ -126,19 +139,27 @@ function CardBody({ node, onClose }: { node: Node; onClose?: () => void }) {
   </>);
 }
 
+/* the hands' camera: his view (30 Dec), and the first default */
+const VIEW_HIS = { az: 41, el: 54, roll: -9, fov: 26, zoom: .63, fit: .8 }, VIEW_FIRST = { az: 25, el: 67, roll: 0, fov: 42, zoom: .63, fit: 0 };
+
 export default function Workflow04() {
-  const at = Object.fromEntries(NODES.map(n => [n.id, n]));
+  /* the test version (30 Dec): ?workflow=hands shows the hands for the visit, ?workflow=off ends it; without it the page is as it was */
+  const [hands] = useState(() => { try { const q = new URLSearchParams(location.search).get('workflow'); if (q) sessionStorage.setItem('it04-workflow', q); const v = q ?? sessionStorage.getItem('it04-workflow'); return v === 'hands' || v === 'hands-first' ? v : null; } catch { return null; } });
+  const nodes = hands ? NODES_HANDS : NODES;
+  const at = Object.fromEntries(nodes.map(n => [n.id, n]));
   const mapRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<Open | null>(null);
   /* two variants (17 Oct): 1 is the map as it was, 2 the orb; 2 opens first, ?v=1 keeps 1 in the address */
   const [params] = useSearchParams();
-  const v2 = params.get('v') !== '1';
+  const v2 = !!hands || params.get('v') !== '1';
   /* the switch is gone from the page (21 Oct); ?v=1 still shows Variant 1 for comparison */
   const [tune, setTune] = useState<OrbTune>(TUNE0);
   /* the phone's tall map takes its own positions and the orb's smallest size, its wires kept to the minimum */
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1024px)').matches);
   useEffect(() => { const mq = window.matchMedia('(max-width: 1024px)'); const on = () => setPhone(mq.matches); mq.addEventListener('change', on); return () => mq.removeEventListener('change', on); }, []);
-  const pos = (n: Node) => (v2 ? (phone ? POS2_PHONE : POS2)[n.id] : n);
+  const handsHome = nodes.map(n => (phone ? HANDS_PHONE : hands === 'hands-first' ? HANDS_FIRST : HANDS_HIS)[n.id] ?? [50, 50]);
+  const [placed, setPlaced] = useState<[number, number][] | null>(null); /* the hands' own placing of the pills */
+  const pos = (n: Node) => (hands ? (p => ({ x: p[0], y: p[1] }))((placed ?? handsHome)[nodes.indexOf(n)]) : v2 ? (phone ? POS2_PHONE : POS2)[n.id] : n);
   const tuneUsed = phone ? { ...tune, size: Math.min(tune.size, 24), pace: Math.max(tune.pace, 1.6), drift: .5 } : tune;
   const reduce = useReducedMotion();
   /* every card's height, measured off-screen at its width */
@@ -183,14 +204,14 @@ export default function Workflow04() {
             landed on a node — the node opened its card on the tap's focus, so the tap's down and up targets differ and the
             click goes to their common ancestor — so the point is checked, not the target. */}
         <div className={`cm4${v2 ? ' v2' : ''}`} ref={mapRef} onClick={e => { if (!document.elementFromPoint(e.clientX, e.clientY)?.closest('.cc4, .cn4')) setOpen(null); }}>
-          {v2 ? <OrbField key={phone ? 'orb-phone' : 'orb'} pins={phone ? PINS_PHONE : PINS} links={EDGES} wired={WIRED} mapRef={mapRef} openId={open?.id ?? null} tune={tuneUsed} /> : <>
+          {hands ? <HandsField key={phone ? 'hands-phone' : 'hands'} nodes={nodes} home={handsHome} links={EDGES_HANDS} skills={SKILLS} view={hands === 'hands-first' ? VIEW_FIRST : VIEW_HIS} mapRef={mapRef} openId={open?.id ?? null} onPlace={setPlaced} /> : v2 ? <OrbField key={phone ? 'orb-phone' : 'orb'} pins={phone ? PINS_PHONE : PINS} links={EDGES} wired={WIRED} mapRef={mapRef} openId={open?.id ?? null} tune={tuneUsed} /> : <>
             <svg className="cm4-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <ellipse className="ring" cx={RING.cx} cy={RING.cy} rx={RING.rx} ry={RING.ry} />
               {EDGES.map(([a, b, k]) => <line key={a + b} className={k} x1={at[a].x} y1={at[a].y} x2={at[b].x} y2={at[b].y} />)}
             </svg>
             <span className="cm4-cap" style={{ left: `${RING.cx}%`, top: `${RING.cy - RING.ry}%` }}>With AI</span>
           </>}
-          {NODES.map(n => (
+          {nodes.map(n => (
             <button key={n.id} type="button" data-id={n.id} className={`cn4 ${n.kind}${open?.id === n.id ? ' on' : ''}`} style={{ left: `${pos(n).x}%`, top: `${pos(n).y}%` }} aria-expanded={open?.id === n.id}
               onPointerEnter={e => { if (e.pointerType === 'touch') return; hold(); window.clearTimeout(enterT.current); enterT.current = window.setTimeout(() => show(n.id), 70); }}
               onPointerLeave={e => { if (e.pointerType === 'touch') return; window.clearTimeout(enterT.current); letGo(); }}
@@ -212,10 +233,10 @@ export default function Workflow04() {
             )}
           </AnimatePresence>
         </div>
-        {v2 && <OrbTuner tune={tune} setTune={setTune} anchor={mapRef} />}
+        {v2 && !hands && <OrbTuner tune={tune} setTune={setTune} anchor={mapRef} />}
         {/* the cards, off-screen, to be measured */}
         <div className="cc4-measure" ref={measureRef} aria-hidden="true" inert>
-          {NODES.map(n => <div key={n.id} data-m={n.id} className="cc4-in" style={{ width: widthOf(n) }}><CardBody node={n} /></div>)}
+          {nodes.map(n => <div key={n.id} data-m={n.id} className="cc4-in" style={{ width: widthOf(n) }}><CardBody node={n} /></div>)}
         </div>
       </div>
     </section>
