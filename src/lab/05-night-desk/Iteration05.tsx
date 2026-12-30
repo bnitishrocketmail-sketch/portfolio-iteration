@@ -65,11 +65,13 @@ const shiftsFor = (t: number) => Object.fromEntries(Object.entries(DIST).map(([k
 const KEY = 'nd-parallax';
 /* the UI motion frame's ground, on test in two (p466, 30 Dec, Nitish: "we'll try one of the darker variant as well. Let's
    see which one looks better among the light and dark"): `light` is p462's grey; `dark` is the charcoal the approved
-   still shows in that frame. The page opens on the light one, as it was; the second switch at the foot goes to the dark
-   one, and the choice is kept on his machine (also ?motion=dark) */
+   still shows in that frame. p466 opened on the light one. p468 (he, having seen both: "UI motion background … can be
+   dark now that I think. But we can try the light one too"): the page opens on the dark one; the second switch at the
+   foot goes to the light one, and the choice is kept on his machine (also ?motion=light) */
 type Ground = 'light' | 'dark';
-const GKEY = 'nd-motion-ground';
-const savedGround = (): Ground => { try { const q = new URLSearchParams(location.search).get('motion') ?? localStorage.getItem(GKEY); return q === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } };
+const GKEY = 'nd-motion-ground-2';
+const GKEY_OLD = 'nd-motion-ground'; /* p466's key, when the page opened on Light: a choice saved under it is not read any more, so the page opens on Dark for him too */
+const savedGround = (): Ground => { try { localStorage.removeItem(GKEY_OLD); const q = new URLSearchParams(location.search).get('motion') ?? localStorage.getItem(GKEY); return q === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
 const savedStrength = (): Strength => { try { const q = new URLSearchParams(location.search).get('parallax') ?? localStorage.getItem(KEY); return q === 'current' ? 'current' : 'stronger'; } catch { return 'stronger'; } };
 
 type Planes = Record<'wall' | 'desk' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
