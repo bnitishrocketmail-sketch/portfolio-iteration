@@ -135,7 +135,7 @@ export default function Iteration05() {
   const pickGround = (v: Ground) => { setGround(v); try { localStorage.setItem(GKEY, v); } catch { /* as above */ } };
   useParallax(planes, strength);
   const BOX = { gallery: planes.wall, desktop: planes.desk, foreground: planes.him } as Record<string, React.RefObject<HTMLDivElement | null>>;
-  const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
+  const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as unknown as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
 
   useLayoutEffect(() => {
     const el = fit.current; if (!el) return;
@@ -157,7 +157,8 @@ export default function Iteration05() {
               {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
                 ? <Print key={l.id} slot={l.slot!} box={l} dark={l.slot === 'motion' && ground === 'dark'} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
                 : hasScreen(l.slot) ? <Screen key={l.id} slot={l.slot!} /> /* a device's screen, where the package's content for it was */
-                : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} at={OWN[l.id]} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* the watch's face, on the watch in the organizer's picture */
+                : SCREEN_ON[l.id] && OWN[l.id] ? <div key={l.id} className="nd-own nd-grp" ref={OWN[l.id] as React.RefObject<HTMLDivElement | null>}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></div> /* the monitor and what is on it, which move together by the monitor's own amount */
+                : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* a screen on a device painted into this layer (the watch on the organizer, the phone) */
                 : <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
           ))}

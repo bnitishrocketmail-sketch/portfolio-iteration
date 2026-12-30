@@ -1,0 +1,117 @@
+/* The monitor's screen (Monitor05.tsx). All sizes are the flat sheet's own pixels: 2,560 × 1,440. On a 1440-wide window a
+   pixel here is under a fifth of a pixel on screen, so everything is large and plain, and only transform and opacity
+   animate. Each app sets its own colours on its root: --p panel, --l line, --t text bar, --a accent. */
+.mn { position: absolute; inset: 0; overflow: hidden; background: #000; font-family: 'Inter', sans-serif; }
+.mn i, .mn b { display: block; flex: none; font-style: normal; }
+.mn-t { height: 16px; border-radius: 99px; background: var(--t); }
+.mn-r { display: flex; align-items: center; }
+.mn-win { position: absolute; inset: 0; } /* an app comes to the front at once, as on a Mac: no fade (a fade here showed the black glass for a moment) */
+
+/* the menu bar */
+.mn-bar { position: absolute; left: 0; right: 0; top: 0; height: 48px; display: flex; align-items: center; gap: 34px; padding: 0 30px; box-sizing: border-box; background: rgb(24 24 24 / .92); }
+.mn-apple { width: 22px; height: 22px; border-radius: 50%; background: #D0D0D0; } /* the system's own menu, as a plain dot */
+.mn-name { color: #F2F2F2; font-weight: 700; font-size: 26px; letter-spacing: -.01em; }
+.mn-right { margin-left: auto; display: flex; align-items: center; gap: 26px; }
+.mn-stat { width: 30px; height: 18px; border-radius: 6px; background: #BDBDBD; }
+.mn-clock { color: #F2F2F2; font-weight: 500; font-size: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* an app's window fills the screen under the menu bar */
+.mn-app { position: absolute; left: 0; right: 0; top: 48px; bottom: 0; background: var(--g); }
+.mn-side { position: absolute; left: 0; top: 0; bottom: 0; box-sizing: border-box; padding: 34px 30px; background: var(--p); border-right: 2px solid var(--l); }
+.mn-side.r { left: auto; right: 0; border-right: 0; border-left: 2px solid var(--l); }
+.mn-hr { height: 2px; margin: 30px -30px; background: var(--l); }
+.mn-row { display: flex; align-items: center; gap: 16px; height: 54px; margin: 0 -14px; padding: 0 14px; border-radius: 14px; }
+.mn-row.on { background: var(--on); } .mn-row.sel { background: var(--sel); }
+.mn-dot { width: 40px; height: 40px; border-radius: 50%; }
+.mn-sq { width: 30px; height: 30px; border-radius: 8px; background: var(--t); }
+.mn-ic { width: 22px; height: 22px; border-radius: 5px; border: 3px solid var(--t); box-sizing: border-box; }
+.mn-ic.comp { border-color: #9747FF; transform: rotate(45deg) scale(.8); }
+.mn-foot { position: absolute; left: 30px; bottom: 30px; }
+.mn-box { display: flex; align-items: center; height: 56px; padding: 0 18px; border-radius: 10px; background: var(--box); box-sizing: border-box; }
+.mn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.mn-sw { width: 44px; height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18); }
+.mn-prop { display: flex; align-items: center; gap: 16px; margin-top: 22px; } .mn-prop .mn-box { margin-left: auto; width: 180px; }
+.mn-key { width: 18px; height: 18px; transform: rotate(45deg); border: 3px solid var(--t); box-sizing: border-box; } .mn-key.on { background: var(--a); border-color: var(--a); }
+.mn-tools { position: absolute; left: 0; right: 0; top: 0; height: 76px; display: flex; align-items: center; gap: 30px; padding: 0 30px; box-sizing: border-box; background: var(--p); border-bottom: 2px solid var(--l); }
+.mn-stage { position: absolute; left: 440px; right: 480px; top: 76px; }
+.mn-board { position: absolute; left: 50%; top: 50%; width: 1000px; height: 620px; margin: -310px 0 0 -500px; border-radius: 6px; background: var(--board); overflow: hidden; }
+
+/* Claude, in its dark theme */
+.mn-claude { --g: #262624; --p: #1F1E1D; --l: #34332F; --t: #6E6C64; --on: #34332F; --a: #D97757; --box: #30302E; }
+.mn-chat { position: absolute; left: 500px; width: 1000px; top: 0; bottom: 0; padding: 70px 110px 0; box-sizing: border-box; }
+.mn-bubble { margin: 0 0 60px auto; width: 520px; padding: 30px 34px; border-radius: 28px; background: #3A3936; display: grid; gap: 18px; box-sizing: border-box; }
+.mn-lines { display: grid; gap: 22px; padding-top: 14px; }
+.mn-think { animation: mn-think 2.4s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes mn-think { 50% { transform: rotate(60deg) scale(.86); opacity: .7; } }
+.mn-input { position: absolute; left: 110px; right: 110px; bottom: 70px; height: 170px; padding: 34px; border-radius: 32px; background: #30302E; box-shadow: inset 0 0 0 2px #45443F; display: flex; justify-content: space-between; box-sizing: border-box; }
+.mn-input .mn-dot { align-self: flex-end; }
+.mn-artifact { position: absolute; left: 1500px; right: 0; top: 0; bottom: 0; background: #1F1E1D; border-left: 2px solid #34332F; }
+.mn-head { height: 92px; padding: 0 40px; justify-content: space-between; border-bottom: 2px solid #34332F; }
+.mn-pills { display: flex; gap: 6px; padding: 6px; border-radius: 16px; background: #30302E; } .mn-pills i { width: 96px; height: 40px; border-radius: 11px; } .mn-pills i.on { background: #4A4944; }
+.mn-code { padding: 44px 48px; display: grid; gap: 28px; align-content: start; }
+.mn-line { display: flex; gap: 16px; animation: mn-type 6.4s steps(1, end) both; } /* each line arrives in its turn, as the answer is written */
+@keyframes mn-type { from { opacity: 0; } 1%, to { opacity: 1; } }
+.mn-caret { width: 14px; height: 30px; border-radius: 3px; background: #D97757; animation: mn-caret 1s steps(1, end) infinite; }
+@keyframes mn-caret { 50% { opacity: 0; } }
+
+/* Figma */
+.mn-figma { --g: #1E1E1E; --p: #2C2C2C; --l: #3B3B3B; --t: #7A7A7A; --on: #3A3A3A; --sel: rgb(13 153 255 / .32); --a: #0D99FF; --box: #383838; }
+.mn-canvas { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.mn-figma .mn-side { z-index: 1; }
+.mn-frame { position: absolute; top: 330px; width: 300px; height: 650px; background: #F1F1F1; padding: 22px; box-sizing: border-box; display: grid; gap: 18px; align-content: start; }
+.mn-frame .f-head { height: 44px; border-radius: 10px; background: #D6D6D6; } .mn-frame .f-card { height: 200px; border-radius: 16px; background: #DCDCDC; } .mn-frame .f-card.s { height: 130px; }
+.mn-frame .f-l { height: 14px; border-radius: 99px; background: #C4C4C4; } .mn-frame .f-nav { position: absolute; left: 22px; right: 22px; bottom: 22px; height: 56px; border-radius: 28px; background: #D0D0D0; }
+.mn-frame.sel { box-shadow: 0 0 0 5px #0D99FF; }
+.mn-h { position: absolute; width: 20px; height: 20px; background: #fff; box-shadow: 0 0 0 4px #0D99FF; }
+.mn-h.h0 { left: -12px; top: -12px; } .mn-h.h1 { right: -12px; top: -12px; } .mn-h.h2 { right: -12px; bottom: -12px; } .mn-h.h3 { left: -12px; bottom: -12px; }
+.mn-size { position: absolute; left: 50%; bottom: -62px; transform: translateX(-50%); padding: 10px 16px; border-radius: 8px; background: #0D99FF; }
+.mn-cursor { position: absolute; left: 1800px; top: 560px; z-index: 1; animation: mn-cursor 6s ease-in-out infinite; }
+.mn-cursor span { position: absolute; left: 38px; top: 40px; padding: 10px 16px; border-radius: 99px; background: #F24E1E; }
+@keyframes mn-cursor { 0%, 100% { transform: none; } 35% { transform: translate(-70px, 190px); } 70% { transform: translate(60px, 330px); } }
+.mn-share { margin-left: auto; padding: 14px 22px; border-radius: 12px; background: #0D99FF; }
+
+/* LottieFiles Creator */
+.mn-creator { --g: #14171A; --p: #1D2126; --l: #2C3238; --t: #66707A; --on: #2A3037; --a: #00DDB3; --box: #2A3037; --board: #F4F6F6; }
+.mn-export { margin-left: auto; padding: 16px 26px; border-radius: 12px; background: #00DDB3; }
+.mn-creator .mn-stage { bottom: 420px; }
+.mn-board .c-a { position: absolute; left: 90px; top: 140px; width: 200px; height: 200px; border-radius: 50%; background: #00DDB3; animation: mn-bob 2.4s ease-in-out infinite alternate; }
+.mn-board .c-b { position: absolute; right: 110px; top: 200px; width: 230px; height: 230px; border-radius: 40px; background: #1D2126; animation: mn-turn 4.8s linear infinite; }
+.mn-board .c-c { position: absolute; left: 400px; bottom: 90px; width: 220px; height: 44px; border-radius: 99px; background: #C9D2D2; }
+@keyframes mn-bob { to { transform: translateY(160px); } } @keyframes mn-turn { to { transform: rotate(360deg); } }
+.mn-time { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: #181B1F; border-top: 2px solid var(--l); }
+.mn-names { position: absolute; left: 0; top: 52px; width: 440px; padding: 0 30px; box-sizing: border-box; border-right: 2px solid var(--l); bottom: 0; }
+.mn-tracks { position: absolute; left: 440px; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.mn-ruler { position: relative; height: 50px; border-bottom: 2px solid var(--l); } .mn-ruler i { position: absolute; bottom: 0; width: 2px; height: 16px; background: var(--t); }
+.mn-track { position: relative; height: 56px; margin: 0 40px; } .mn-track .bar { position: absolute; top: 18px; height: 20px; border-radius: 99px; background: rgb(0 221 179 / .22); }
+.mn-track .mn-key { position: absolute; top: 19px; margin-left: -9px; }
+.mn-play { position: absolute; left: 40px; top: 0; bottom: 0; width: 4px; background: #00DDB3; animation: mn-play 6s linear infinite; }
+.mn-play::before { content: ''; position: absolute; left: -12px; top: 0; width: 28px; height: 28px; border-radius: 6px 6px 14px 14px; background: #00DDB3; }
+@keyframes mn-play { to { transform: translateX(2040px); } }
+
+/* Rive */
+.mn-rive { --g: #121212; --p: #1E1E1E; --l: #303030; --t: #6C6C6C; --on: #2E2E2E; --a: #57A5FF; --box: #2B2B2B; --board: #202020; }
+.mn-mode { margin-left: auto; display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: #2B2B2B; } .mn-mode i { width: 110px; height: 40px; border-radius: 10px; } .mn-mode i.on { background: #57A5FF; }
+.mn-rive .mn-stage { bottom: 460px; }
+.mn-board .r-a { position: absolute; left: 120px; top: 150px; width: 260px; height: 260px; border-radius: 50%; background: #57A5FF; animation: mn-bob 2s ease-in-out infinite alternate; }
+.mn-board .r-b { position: absolute; right: 140px; top: 190px; width: 240px; height: 240px; border-radius: 48px; background: #F0F0F0; animation: mn-turn 6s linear infinite; }
+.mn-toggle { margin-left: auto; width: 76px; height: 40px; border-radius: 99px; background: #3A3A3A; padding: 5px; box-sizing: border-box; } .mn-toggle i { width: 30px; height: 30px; border-radius: 50%; background: #BDBDBD; }
+.mn-toggle.on { background: #57A5FF; } .mn-toggle.on i { margin-left: 36px; background: #fff; }
+.mn-graph { position: absolute; left: 0; right: 0; bottom: 0; height: 460px; background: #171717; border-top: 2px solid var(--l); }
+.mn-tabs { height: 60px; padding: 0 30px; border-bottom: 2px solid var(--l); }
+.mn-wires { position: absolute; left: 0; top: 60px; width: 100%; height: 400px; } .mn-wires path { fill: none; stroke: #6A6A6A; stroke-width: 4; }
+.mn-graph .mn-node { position: absolute; margin-top: 60px; display: flex; align-items: center; justify-content: center; height: 64px; padding: 0 30px; border-radius: 99px; box-sizing: border-box; }
+.mn-node.entry { background: #5BD47A; width: 180px; } .mn-node.any { background: #4FB7E8; width: 180px; } .mn-node.exit { background: #EF6A6A; width: 150px; }
+.mn-node.st { width: 170px; height: 80px; border-radius: 16px; background: #2B2B2B; box-shadow: inset 0 0 0 3px #4A4A4A; animation: mn-state 5.5s steps(1, end) infinite; }
+@keyframes mn-state { 0% { box-shadow: inset 0 0 0 5px #57A5FF, 0 0 0 6px rgb(87 165 255 / .25); } 20% { box-shadow: inset 0 0 0 3px #4A4A4A; } } /* the state that is running, stepping along */
+
+/* the app switcher: where macOS has it, about 1.8 times its size there, so its ends show past him (Monitor05.tsx) */
+.mn-switch { position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%); display: flex; gap: 36px; padding: 44px; border-radius: 60px; background: rgb(46 46 46 / .94); box-shadow: 0 30px 90px rgb(0 0 0 / .5), inset 0 0 0 2px rgb(255 255 255 / .1); opacity: 0; pointer-events: none; } /* it goes at once, as the system's does; it comes up over 80 ms */
+.mn-switch.up { opacity: 1; transition: opacity .08s ease; }
+.mn-app-ic { position: relative; padding: 14px; border-radius: 44px; }
+.mn-app-ic svg { display: block; width: 230px; height: 230px; border-radius: 52px; }
+.mn-app-ic.on { background: rgb(255 255 255 / .2); }
+.mn-app-ic em { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 6px; color: #F2F2F2; font: 600 26px/1 'Inter', sans-serif; white-space: nowrap; opacity: 0; }
+.mn-app-ic.on em { opacity: 1; }
+.mn-switch { padding-bottom: 76px; }
+
+@media (prefers-reduced-motion: reduce) { .mn * { animation: none !important; transition: none !important; } }

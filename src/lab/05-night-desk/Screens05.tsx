@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LIFE } from '../../lib/data';
 import scene from './scene.json';
+import { MonitorScreen } from './Monitor05';
 
 /* What the devices on the desk show. A device's screen is a slot of the package (scene.json): where it lies in the
    picture, the flat size its content is drawn at, the four corners that flat sheet is carried to where the screen is
@@ -192,14 +193,19 @@ function PhonePrototypes() {
   );
 }
 
+/* 4 · the monitor — the apps he works in, switched by Command-Tab (Monitor05.tsx). The package gives this one a slot
+   and a mask; it is flat, with no corners to carry it to. Its menu bar's clock shares the minute tick. */
+function Monitor() { return <MonitorScreen now={useMinute()} />; }
+
 const SCREENS: Record<string, { label: string; bare?: boolean /* no black behind it: the content lies on the device's own glass */; draw: () => ReactNode }> = {
   watch: { label: 'His watch on its charger, showing the time, the day and the date', bare: true, draw: () => <WatchNightstand /> },
   phone: { label: 'His phone on its stand, playing three of his prototypes in turn', bare: true, draw: () => <PhonePrototypes /> },
+  monitor: { label: 'His monitor: Claude, Figma, LottieFiles Creator and Rive, switched one to the next', draw: () => <Monitor /> },
   ipad: { label: 'His iPad, playing a slideshow of his travel photos under the time', draw: () => <><IpadSlideshow /><IpadClock /></> },
 };
 export const hasScreen = (slot?: string) => !!slot && slot in SCREENS;
 /* screens that stand on a device painted into another layer, drawn straight after that layer: its id → the screen */
-export const SCREEN_ON: Record<string, string> = { organizer: 'watch', phone: 'phone' };
+export const SCREEN_ON: Record<string, string> = { organizer: 'watch', phone: 'phone', monitor: 'monitor' };
 
 export function Screen({ slot }: { slot: string }) {
   const s = SLOTS[slot], m = s.mask ?? { src: '', x: s.rect[0], y: s.rect[1], w: s.rect[2], h: s.rect[3] };

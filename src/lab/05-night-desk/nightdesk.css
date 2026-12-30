@@ -121,6 +121,7 @@
    (the iPad's is 2,420 × 1,668). */
 .nd-screen { overflow: hidden; background: #000; }
 .nd-screen.bare { background: none; }
+.nd-grp { position: absolute; left: 0; top: 0; } /* a layer and the screen on it, moved as one (the monitor) */
 /* the phone's screen (its flat sheet is 460 × 996): black glass with a phone's corners, the clips stacked on it, the island on top */
 .sc-phone { position: absolute; inset: -14px; background: #000; } /* past the sheet all round: the screen's mask is its edge and its corners (p476); the clips run 6 px past the sheet, inside that */
 .sc-phone > video { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: cover; display: block; opacity: 0; transform: scale(.96); transition: opacity .25s ease, transform 0s .25s; }
