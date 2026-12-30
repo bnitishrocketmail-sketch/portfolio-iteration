@@ -20,15 +20,7 @@ import './nightdesk.css';
    below). */
 
 type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; slot?: string; tile?: number };
-/* p473 (30 Dec, Nitish, of the lower-left frame after the phones went into it: "I'm not sure about this whole frame
-   itself. Let's hold on to this for a while. By that I mean let's hide it, the whole frame, and move on to the next").
-   The whole frame is left out of the scene — its shadow on the wall, its print, its shade and its rails — and with it
-   the "UI Motion" test switch. Nothing of it is deleted: the print (Frames05: PrintMotion, the phones, the clips in
-   public/d4/motion), both grounds and the switch are all still here; take 'frame-motion' out of this set and it is back
-   as p472 left it. While it is hidden none of its pictures or clips are fetched. */
-const HIDDEN = new Set<string>(['frame-motion']);
-const SHOWN = (group: string) => !HIDDEN.has(group);
-const LAYERS = (scene.layers as Layer[]).filter(l => SHOWN(l.group));
+const LAYERS = scene.layers as Layer[];
 const PICTURES = LAYERS.filter(l => !l.tile && !hasPrint(l.slot) && !hasScreen(l.slot)).length; /* the pieces waited for before the scene shows (not the runs, nor the art layers the prints stand in for, nor a device's own content where a screen stands in for it) */
 const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
 const DEPTHS = ['gallery', 'desktop', 'foreground'] as const;
@@ -73,15 +65,6 @@ const TRAVEL = { current: 417, stronger: 560 } as const;
 type Strength = keyof typeof TRAVEL;
 const shiftsFor = (t: number) => Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -t * (1 / d - 1 / PIVOT)])) as Record<keyof typeof DIST, number>; /* px per unit of pointer (−1…1), + with the pointer */
 const KEY = 'nd-parallax';
-/* the UI motion frame's ground, on test in two (p466, 30 Dec, Nitish: "we'll try one of the darker variant as well. Let's
-   see which one looks better among the light and dark"): `light` is p462's grey; `dark` is the charcoal the approved
-   still shows in that frame. p466 opened on the light one. p468 (he, having seen both: "UI motion background … can be
-   dark now that I think. But we can try the light one too"): the page opens on the dark one; the second switch at the
-   foot goes to the light one, and the choice is kept on his machine (also ?motion=light) */
-type Ground = 'light' | 'dark';
-const GKEY = 'nd-motion-ground-2';
-const GKEY_OLD = 'nd-motion-ground'; /* p466's key, when the page opened on Light: a choice saved under it is not read any more, so the page opens on Dark for him too */
-const savedGround = (): Ground => { try { localStorage.removeItem(GKEY_OLD); const q = new URLSearchParams(location.search).get('motion') ?? localStorage.getItem(GKEY); return q === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
 const savedStrength = (): Strength => { try { const q = new URLSearchParams(location.search).get('parallax') ?? localStorage.getItem(KEY); return q === 'current' ? 'current' : 'stronger'; } catch { return 'stronger'; } };
 
 type Planes = Record<'wall' | 'desk' | 'float' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
@@ -133,8 +116,6 @@ export default function Iteration05() {
   const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), float: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
   const [strength, setStrength] = useState<Strength>(savedStrength);
   const pick = (v: Strength) => { setStrength(v); try { localStorage.setItem(KEY, v); } catch { /* private mode: the choice lasts for this visit */ } };
-  const [ground, setGround] = useState<Ground>(savedGround);
-  const pickGround = (v: Ground) => { setGround(v); try { localStorage.setItem(GKEY, v); } catch { /* as above */ } };
   useParallax(planes, strength);
   const BOX = { gallery: planes.wall, desktop: planes.desk, foreground: planes.him } as Record<string, React.RefObject<HTMLDivElement | null>>;
   const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as unknown as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
@@ -158,7 +139,7 @@ export default function Iteration05() {
             {d === 'foreground' && <div className="nd-depth nd-float" ref={planes.float as React.RefObject<HTMLDivElement | null>}><Floats /></div> /* his floating cards: over the wall and the desk, behind him */}
             <div className={`nd-depth nd-${d}`} ref={BOX[d]}>
               {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
-                ? <Print key={l.id} slot={l.slot!} box={l} dark={l.slot === 'motion' && ground === 'dark'} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
+                ? <Print key={l.id} slot={l.slot!} box={l} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
                 : hasScreen(l.slot) ? <Screen key={l.id} slot={l.slot!} /> /* a device's screen, where the package's content for it was */
                 : SCREEN_ON[l.id] && OWN[l.id] ? <div key={l.id} className="nd-own nd-grp" ref={OWN[l.id] as React.RefObject<HTMLDivElement | null>}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></div> /* the monitor and what is on it, which move together by the monitor's own amount */
                 : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* a screen on a device painted into this layer (the watch on the organizer, the phone) */
@@ -168,11 +149,7 @@ export default function Iteration05() {
           </Fragment>))}
         </div>
       </div>
-      {/* for him, while 05 is on test: which ground the UI motion frame has (p466) and which parallax plays (p455). Not part of the design; each to be taken out once he has chosen */}
-      {SHOWN('frame-motion') && <div className="nd-ctl up" role="group" aria-label="UI motion frame's ground">
-        <span className="nd-ctl-k">UI Motion</span>
-        {(['light', 'dark'] as const).map(v => <button key={v} type="button" aria-pressed={ground === v} onClick={() => pickGround(v)}>{v === 'light' ? 'Light' : 'Dark'}</button>)}
-      </div>}
+      {/* for him, while 05 is on test: which parallax plays (p455). Not part of the design; to be taken out once he has chosen */}
       <div className="nd-ctl" role="group" aria-label="Parallax strength">
         <span className="nd-ctl-k">Parallax</span>
         {(['current', 'stronger'] as const).map(v => <button key={v} type="button" aria-pressed={strength === v} onClick={() => pick(v)}>{v === 'current' ? 'Current' : 'Stronger'}</button>)}

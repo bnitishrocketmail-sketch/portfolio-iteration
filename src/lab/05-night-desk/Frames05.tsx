@@ -6,7 +6,9 @@ import { PROJECTS } from '../../lib/data';
 import Fintech3D from '../04-profile/Fintech3D';
 import scene from './scene.json';
 
-/* The prints in the frames: the four project prints of the top row, and (5) the UI motion print in the lower-left one.
+/* The prints in the frames: the four project prints of the top row. (The package's fifth frame, lower left, held a
+   "UI motion" print from p460 to p472, was hidden at p473 and taken out at p482: his micro-interactions float in the
+   room as cards instead — Floats05.)
 
    The four top frames (30 Dec, Nitish: "the top line will be for projects"; the names on the package's
    prints — Vela, Spinny, Pace — "are not relevant. We will put the live projects here. And the layouting of the font
@@ -31,10 +33,9 @@ import scene from './scene.json';
    goes back to grey and pauses where it is. A clip is not fetched until its print is first played. On a touch screen
    there is no hover: a tap opens the project. */
 
-type Slot = { id: string; rect: number[]; ground?: string; groundDark?: string };
+type Slot = { id: string; rect: number[]; ground?: string };
 const SLOTS = Object.fromEntries((scene.slots as Slot[]).map(s => [s.id, s.rect]));
 const GROUNDS = Object.fromEntries((scene.slots as Slot[]).filter(s => s.ground).map(s => [s.id, `/d4/${s.ground}`]));
-const DARK_GROUNDS = Object.fromEntries((scene.slots as Slot[]).filter(s => s.groundDark).map(s => [s.id, `/d4/${s.groundDark}`])); /* a print's other ground, on test beside its light one (the UI motion frame, p466) */
 const P = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
@@ -210,117 +211,18 @@ function ClipOnGround({ src, poster, on, from = 0, close }: { src: string; poste
   </>;
 }
 
-/* 5 · UI motion, in the lower-left frame — he: "the left one for UI motion … I'm talking about the floating assets that
-   we currently had on our portfolio, the lotties. So they will play here one by one in this frame"; "the BAI floating
-   asset will not be a part of the UI motion frame, because it is already showing the same animation there"; and of the
-   package's "UI Motion" poster: "Not keeping the poster as it is, but that space will be used for the floating UI
-   motion that we had on our … portfolio … the one which is currently live".
-   The floating cards the live home shows today are four (profile.css: its coin, bottom-nav and notification cards are
-   switched off — the last by him, 27 Nov): B's, and these three, which play here in turn — the Gold success state,
-   the persuasion nudge, Lenskart's loader. Each from its start, for its own length (the loader, a 2.1 s loop, three
-   times round), then the next fades in over it. Under each, the caption its card carries on the live home.
-   This frame is not one of "the top four frames which are for projects", so it is not held grey and paused: it plays by
-   itself, in its colours. Not a link. Under reduced motion it shows the first one, still.
-   The fades — 250 ms out, 350 ms in — are Claude's pick, as he asked for the motion; his to change.
-   p462 (he: "the text style of the last frame from the top left, the one that is now held by launch and campaigns …
-   took the reference from pace … you need to take the font reference and everything from that and the separator also
-   and apply it to the UI motion … frame, and the background of that will also be light"). So the sheet is set as the
-   fourth print is: a separator near the foot from inset to inset, the name under it at the left in the title face, a
-   small label on its last line at the right — at the sizes those come to on the wall (this frame is 1,164 px of the
-   master wide, that one 990, so the units here are smaller numbers). The ground is the first print's light grey, the
-   ink dark. The label at the right is the caption of the animation that is playing, which p460 had centred under it:
-   the same words, moved into the place that format gives "some text on the right". */
-/* p467 (he: "there was a project … that we did for Lottie when we sent them our show reel. Almost all of the micro
-   interactions we've added background screens to them … I'm thinking of showing these assets within their own screens
-   … with a gradient overlay, so the screen is merging and fading out. It will look like that for the titles and heading
-   of that specific Frame", with the Drive folder he sent LottieFiles). So each of the three is now shown in the screen
-   it lives in, from his own recordings in that folder (Lenskart: "Gold membership cart.mov", "B ai Nudge.mov",
-   "lenskart loader.mp4"): the cart with the Gold card, the listing with B's nudge over it, the wait between the listing
-   and the product page with the loader. A recording is a whole phone screen; the frame is wide and small, so each is
-   cut to a window around its animation at the frame's full width (780 × 524 of the recording's 780-wide screen:
-   from 490 down for the cart, 1,160 for the listing, 640 for the loader), 720 px wide, 30 fps, 70 to 200 KB each
-   (public/d4/motion). The screen fills the frame from its top and fades out over its lower third into the frame's
-   ground, light or dark, before the separator. Each plays once through, then the next fades in; a clip is fetched when
-   its turn is next. Under reduced motion: the first one's opening frame. The bare Lotties of p460 are no longer used
-   here. */
-/* p472 (he: the recordings "should be inside a phone, a phone that looks like the one that we have used in T20. So
-   those phones zoomed in and of course merged with faded … with the … merging gradient. … even if the top part of the
-   phone is visible, or the bottom part of the phone is visible, or the mid part of the phone is visible, based on what
-   creative we are showing"). So each recording is on the screen of a drawn phone, made after the T20 clip's (measured
-   off it: a thin grey metal rim 1.2% of the body's width, a black bezel 3.2%, the corner's radius 16%), 760 units wide
-   of the sheet's 1,000 — about the size the T20 phone has on the wall, a little closer in. The phone is far taller than
-   the frame (1,569 units for 673), so each turn shows the part of it where its animation is: the middle for the Gold
-   card and for the loader — the phone runs out of the picture above and below — and the foot for B's nudge, with the
-   phone's lower corners in view above the separator. Where the phone runs on past the picture it fades into the
-   frame's ground: softly at the top, over the lower third at the foot (a mask on the turn, so it is the ground itself
-   that shows, light or dark).
-   The clips are cut to just the part of the screen each turn shows (public/d4/motion: 720 px wide, 71 to 235 KB). */
-const PHONE = { w: 760, rim: 9, bezel: 24, r: 122, px: 1692 /* a recording's whole screen, at 780 px wide */ };
-const PH_S = (PHONE.w - 2 * (PHONE.rim + PHONE.bezel)) / 780; /* units per recording pixel */
-const PH_H = PHONE.px * PH_S + 2 * (PHONE.rim + PHONE.bezel);
-/* `at`: where the animation's middle is on the recording's screen (px down, of 1,692) and where that goes in the frame
-   (units down); `foot`: the phone's foot is in view, at this many units down, in place of `at`. `cut`: the clip's part
-   of the screen — from this px down, this many px tall. */
-type Turn = { id: string; cap: string; ms: number; label: string; part: 'mid' | 'foot'; at?: [number, number]; foot?: number; cut: [number, number] };
-const TURNS: Turn[] = [
-  { id: 'gold', cap: 'Success state', ms: 11030, part: 'mid', at: [710, 300], cut: [356, 790], label: "The Gold membership card in the cart: the offer turns into 'benefits unlocked' in a burst of gold confetti" },
-  { id: 'nudge', cap: 'Persuasion nudges', ms: 7770, part: 'foot', foot: 612, cut: [1024, 668], label: "A product listing: B's nudge opens over a product — 'Ask B about these frames!' — and folds away" },
-  { id: 'loader', cap: 'Brand loader', ms: 8330, part: 'mid', at: [845, 300], cut: [492, 790], label: "Between the listing and a product's page: Lenskart's infinity-glasses loader" },
-];
-const edge = PHONE.rim + PHONE.bezel;
-const phoneTop = (m: Turn) => m.foot != null ? m.foot - PH_H : m.at![1] - m.at![0] * PH_S - edge; /* the body's top, units down the sheet */
-function PrintMotion() {
-  const still = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [i, setI] = useState(0);
-  const vids = useRef<(HTMLVideoElement | null)[]>([]);
-  useEffect(() => {
-    if (still) return;
-    const v = vids.current[i]; if (!v) return;
-    const next = () => setI(n => (n + 1) % TURNS.length);
-    try { v.currentTime = 0; } catch { /* not loaded yet: it starts at its start anyway */ }
-    v.play().catch(() => {});
-    v.addEventListener('ended', next);
-    const late = setTimeout(next, TURNS[i].ms + 4000); /* if a clip never comes, the round still goes on */
-    const on = vids.current[(i + 1) % TURNS.length]; if (on) on.preload = 'auto'; /* the next one, fetched while this one plays */
-    return () => { v.removeEventListener('ended', next); clearTimeout(late); v.pause(); };
-  }, [i, still]);
-  return <>
-    <div className="pr-reel" style={{ height: `calc(${u(673)} + 8px)` }}>
-      {TURNS.map((m, k) => (
-        <div key={m.id} className={`pr-turn ${m.part}${k === i ? ' on' : ''}`} aria-hidden={k !== i}>
-          {/* the reel starts 8 px up and left of the sheet (on under the bezel), so the phone's place has that added */}
-          <div className="pr-phone" style={{ left: `calc(${u((1000 - PHONE.w) / 2)} + 8px)`, top: `calc(${u(phoneTop(m))} + 8px)`, width: u(PHONE.w), height: u(PH_H), borderRadius: u(PHONE.r), padding: u(PHONE.rim) }}>
-            <div className="pr-phone-in" style={{ borderRadius: u(PHONE.r - PHONE.rim), padding: u(PHONE.bezel) }}>
-              <div className="pr-phone-scr" style={{ borderRadius: u(PHONE.r - edge) }}>
-                <video ref={e => { vids.current[k] = e; }} src={`/d4/motion/${m.id}.mp4`} poster={`/d4/motion/${m.id}.webp`} muted playsInline preload="none" aria-label={m.label}
-                  style={m.part === 'foot' ? { bottom: 0, height: u(m.cut[1] * PH_S) } : { top: u(m.cut[0] * PH_S), height: u(m.cut[1] * PH_S) }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-    <i className="pr-rule in" style={{ top: u(673), height: u(2), left: u(55), right: u(55) }} />
-    <span className="pr-row last" style={{ left: u(55), right: u(55), top: u(699) }}>
-      <span className="pr-title" style={{ fontSize: u(71) }}>UI Motion</span>
-      <span key={i} className="pr-label r pr-cap" style={{ fontSize: u(36) }}>{TURNS[i].cap}</span>
-    </span>
-  </>;
-}
-
-type PrintDef = { project?: string; name?: string /* the name the print carries, where it is not the project's title on 04 */; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
+type PrintDef = { project: string; name?: string /* the name the print carries, where it is not the project's title on 04 */; tone: 'paper' | 'ink' | 'scene' | 'photo'; draw: (on: boolean) => ReactNode };
 const PRINTS: Record<string, PrintDef> = {
   intro: { project: 'lenskart-b', tone: 'paper', draw: on => <PrintB on={on} /> },
   vela: { project: 'magic-scale', tone: 'photo', draw: on => <PrintMagic on={on} /> },
   spinny: { project: 'fintech-motion', tone: 'scene', draw: on => <PrintLoans on={on} /> },
   pace: { project: 'launches', name: 'Landing pages', tone: 'ink', draw: on => <PrintLaunches on={on} /> },
-  motion: { tone: 'paper', draw: () => <PrintMotion /> }, /* no project: it plays by itself and opens nothing */
 };
 export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
 
 /* the box is the package's art layer's (bled under the bezel); the sheet inside it is the frame's opening */
-export function Print({ slot, box, dark }: { slot: string; box: { x: number; y: number; w: number; h: number }; dark?: boolean /* its dark ground and light ink, where it has the two on test */ }) {
-  const d = PRINTS[slot], r = SLOTS[slot], p = d.project ? P[d.project] : null;
+export function Print({ slot, box }: { slot: string; box: { x: number; y: number; w: number; h: number } }) {
+  const d = PRINTS[slot], r = SLOTS[slot], p = P[d.project];
   const [over, setOver] = useState(false), [key, setKey] = useState(false); /* the mouse over it; the keyboard on it */
   const on = over || key;
   const sheet = (
@@ -328,7 +230,6 @@ export function Print({ slot, box, dark }: { slot: string; box: { x: number; y: 
       {d.draw(on)}
     </span>
   );
-  if (!p) return <div className={`nd-print ${dark ? 'ink' : d.tone} plain`} data-slot={slot} style={{ left: box.x, top: box.y, width: box.w, height: box.h, ...(dark && DARK_GROUNDS[slot] ? { backgroundImage: `url(${DARK_GROUNDS[slot]})`, backgroundSize: '100% 100%' } : {}) }}>{sheet}</div>;
   return (
     <Link className={`nd-print ${d.tone}${on ? ' on' : ''}`} data-slot={slot}
       onPointerEnter={e => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}

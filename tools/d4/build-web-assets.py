@@ -78,6 +78,7 @@ def pad_even(im, x, y, bleed=0):
 
 
 DROP = {'smoke'}
+DROP_GROUPS = {'frame-motion'}  # p482: the package's lower-left frame ("UI Motion") is not in the scene — its layers, its slot and its group are left out (he, 30 Dec: "Cards do definitely work better than the frame … you can remove the hidden frame from the code")
 BLEED = 6  # master px, under the bezel
 SHADE = 12  # the shade layer's grey (0-255): near black
 PAPER = 251  # the first print's paper, from the package's artwork
@@ -102,17 +103,14 @@ def shade_of(glass):
     return Image.fromarray(np.round(out).astype(np.uint8), 'RGBA'), s
 
 
-def ground_under(glass, s, paper=PAPER, keep=GROUND_KEEP, cap=255):
+def ground_under(glass, s, paper=PAPER, keep=GROUND_KEEP):
     """The paper as the still shows it under the glass, worked back so the shade layer over it gives that same grey.
-    `paper` is the print's own ground under the glass; `keep` is how much of the glass's change to it is kept; `cap`
-    is the lightest the ground may be (under the frame's deepest shadow the working back divides by almost nothing: on a
-    dark ground that left a bright strip along one rail, p466)."""
+    `paper` is the print's own ground under the glass; `keep` is how much of the glass's change to it is kept."""
     g = np.asarray(glass.convert('RGBA')).astype(np.float64)
     a = g[..., 3:4] / 255
     seen = paper * (1 - a) + g[..., :3] * a
     seen = paper - (paper - seen) * keep
     back = (seen - SHADE * s[..., None]) / np.maximum(1 - s[..., None], .05)
-    if cap < 255: back = np.minimum(back, cap)  # only where a cap is asked for: the first print's ground is made as it was
     back = gaussian_filter(np.pad(back, ((40, 40), (40, 40), (0, 0)), mode='edge'), (14, 14, 0))[40:-40, 40:-40]  # its steps smoothed, as the shade's are
     rng = np.random.default_rng(7)  # a fine dither, as on the wall: it is a smooth gradient
     back = back + (rng.random(back.shape[:2]) - rng.random(back.shape[:2]))[..., None] * .5
@@ -146,11 +144,11 @@ def main():
             assert l['id'] not in have, ('already in the scene', l['id'])
             have.add(l['id']); m['layers'].append({**l, '_root': extra})
     os.makedirs(out, exist_ok=True)
-    layers, grounds, grounds_dark = [], {}, {}
+    layers, grounds = [], {}
     for sub in ('frames', 'desk', 'foreground', 'room'):  # made afresh each time, so nothing stale is left behind
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
     for l in m['layers']:
-        if l['id'] in DROP: continue
+        if l['id'] in DROP or l['group'] in DROP_GROUPS: continue
         src = os.path.join(l.get('_root', master), l['src'])
         rel = os.path.splitext(l['src'])[0] + '.webp'
         dst = os.path.join(out, rel)
@@ -173,16 +171,6 @@ def main():
                     grel = os.path.dirname(l['src']) + '/ground.webp'
                     halve_rgba(gim).convert('RGB').save(os.path.join(out, grel), 'WEBP', lossless=True, quality=100, method=6)
                     grounds['intro'] = grel
-                if l['group'] == 'frame-motion':
-                    # the lower-left frame's dark ground (p466; he: "there is some specific type of the gradient which was
-                    # already there in the frame which is on the left … The gradient was dark and a little light also
-                    # based on where the light was coming from. So we'll try one of the darker variant as well"): the
-                    # package's poster there is black (2 of 255), and what the approved still shows is that black under
-                    # the glass — a charcoal, lighter where the room's light falls on the glass. All of it kept.
-                    gim, gx, gy = pad_even(ground_under(glass, s_map, paper=2, keep=1, cap=48), l['x'], l['y'], BLEED)
-                    grel = os.path.dirname(l['src']) + '/ground-dark.webp'
-                    halve_rgba(gim).convert('RGB').save(os.path.join(out, grel), 'WEBP', lossless=True, quality=100, method=6)
-                    grounds_dark['motion'] = grel
             im, x0, y0 = pad_even(im, l['x'], l['y'], BLEED if framed and l['role'] in ('content', 'shade') else 0)
             w, h = im.size
             im = halve_rgba(im)
@@ -213,11 +201,11 @@ def main():
     # the screen masks: alpha only matters; halve the same way
     slots = []
     for s in m['slots']:
+        if s['group'] in DROP_GROUPS: continue
         e = {'id': s['id'], 'group': s['group'], 'type': s['type'], 'rect': s['rect'], 'designSize': s['designSize'], 'default': s['default']}
         for k in ('title', 'ratio', 'shape', 'quad'):
             if k in s: e[k] = s[k]
         if s['id'] in grounds: e['ground'] = grounds[s['id']]
-        if s['id'] in grounds_dark: e['groundDark'] = grounds_dark[s['id']]
         if 'mask' in s:
             x, y, w, h = s['rect']
             im, x0, y0 = pad_even(Image.open(os.path.join(master, s['mask'])), x, y)
@@ -227,10 +215,10 @@ def main():
             e['mask'] = {'src': rel, 'x': x0, 'y': y0, 'w': w, 'h': h}
         slots.append(e)
     scene = {
-        'name': m['name'], 'bitmapScale': 1 / S, 'dropped': sorted(DROP),
+        'name': m['name'], 'bitmapScale': 1 / S, 'dropped': sorted(DROP), 'droppedGroups': sorted(DROP_GROUPS),
         'canvas': {'w': m['canvas']['width'], 'h': m['canvas']['height']},
         'motion': {k: v for k, v in m['motion'].items() if isinstance(v, list)},
-        'groups': [{'id': g['id'], 'label': g['label'], 'parent': g['parent']} for g in m['groups']],
+        'groups': [{'id': g['id'], 'label': g['label'], 'parent': g['parent']} for g in m['groups'] if g['id'] not in DROP_GROUPS],
         'slots': slots, 'layers': layers,
     }
     json.dump(scene, open(sys.argv[3] if len(sys.argv) > 3 else os.path.join(out, 'scene.json'), 'w'), separators=(',', ':'))
