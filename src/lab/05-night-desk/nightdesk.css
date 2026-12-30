@@ -91,6 +91,8 @@
 .nd-ctl button:hover { color: #fff; }
 .nd-ctl button[aria-pressed="true"] { background: rgb(255 255 255 / .16); color: #fff; }
 .nd-ctl button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.nd-ctl.up { bottom: 56px; } /* the cards' switch, above the parallax one */
+.nd-ctl-hint { padding: 0 12px 0 8px; }
 @media (hover: none), (pointer: coarse) { .nd-ctl { display: none; } } /* no parallax on a touch screen, so nothing to switch */
 
 
@@ -154,3 +156,12 @@
 .f-notif .fc-l { position: relative; } .f-notif .fc-l svg { position: absolute; inset: 0; } /* the player's svg carries the file's own size; laid over the stated box, as on the home */
 .f-coin .fc-in { align-items: center; } .f-coin .fc-l svg { transform: scale(1.8) !important; } /* !important: lottie-web sets an inline transform on its svg */
 @media (prefers-reduced-motion: reduce) { .fc-in { animation: none; } }
+/* arranging the cards (p485, Floats05): they stand still, take the pointer, show that they can be moved, and each carries
+   its Hide button on its top edge. Sizes are the master's pixels: the button comes to about 24 px tall on a 1440-wide window */
+.nd-stage.arranging .fc-in { animation: none; }
+.nd-float-card.arr { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 64px; outline: 5px dashed rgb(255 255 255 / .4); outline-offset: 12px; }
+.nd-float-card.arr:active { cursor: grabbing; }
+.nd-float-card.arr:focus-visible { outline: 6px solid #fff; }
+.nd-float-card.arr.off .fc-in { opacity: .28; }
+.fc-hide { position: absolute; z-index: 1; right: 40px; top: -50px; appearance: none; border: 0; margin: 0; height: 100px; padding: 0 40px; border-radius: 999px; background: #303033; color: #fff; font: 500 46px/1 'Inter', system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+.fc-hide:hover { background: #444448; } .fc-hide:focus-visible { outline: 6px solid #fff; outline-offset: 4px; }

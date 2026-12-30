@@ -3,7 +3,7 @@ import scene from './scene.json';
 import { Print, hasPrint } from './Frames05';
 import { Screen, hasScreen, SCREEN_ON } from './Screens05';
 import { Smoke } from './Smoke05';
-import { Floats } from './Floats05';
+import { Floats, CardsControl, useCards } from './Floats05';
 import './nightdesk.css';
 
 /* 05 Night desk (30 Dec 2026). A new iteration of the portfolio, built on the layered scene Nitish made and handed
@@ -68,7 +68,8 @@ const KEY = 'nd-parallax';
 const savedStrength = (): Strength => { try { const q = new URLSearchParams(location.search).get('parallax') ?? localStorage.getItem(KEY); return q === 'current' ? 'current' : 'stronger'; } catch { return 'stronger'; } };
 
 type Planes = Record<'wall' | 'desk' | 'float' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
-function useParallax(el: Planes, strength: Strength) {
+function useParallax(el: Planes, strength: Strength, held: boolean) {
+  const hold = useRef(held); hold.current = held; /* while he arranges the floating cards (p485) the scene goes to its still pose and stays there */
   const travel = useRef(TRAVEL[strength]); travel.current = TRAVEL[strength]; /* read as it draws, so the switch takes effect without starting over */
   useEffect(() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -89,6 +90,7 @@ function useParallax(el: Planes, strength: Strength) {
     const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
     const move = (e: PointerEvent) => {
       if (reduce.matches || !fine.matches || e.pointerType === 'touch') return;
+      if (hold.current) { rest(); return; }
       tx = Math.max(-1, Math.min(1, 2 * e.clientX / innerWidth - 1)); ty = Math.max(-1, Math.min(1, 2 * e.clientY / innerHeight - 1)); go();
     };
     const rest = () => { tx = ty = 0; if (x || y) go(); };          /* the pointer leaves the window: back to the still */
@@ -116,7 +118,8 @@ export default function Iteration05() {
   const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), float: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
   const [strength, setStrength] = useState<Strength>(savedStrength);
   const pick = (v: Strength) => { setStrength(v); try { localStorage.setItem(KEY, v); } catch { /* private mode: the choice lasts for this visit */ } };
-  useParallax(planes, strength);
+  const cards = useCards();
+  useParallax(planes, strength, cards.arrange);
   const BOX = { gallery: planes.wall, desktop: planes.desk, foreground: planes.him } as Record<string, React.RefObject<HTMLDivElement | null>>;
   const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as unknown as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
 
@@ -133,10 +136,10 @@ export default function Iteration05() {
     <main className="it05">
       <div className="nd-fit" ref={fit}>
         {/* the place is part of the transform, not left/top: a half-pixel left or top is snapped to a whole pixel by the browser, a transform is not */}
-        <div className={`nd-stage${ready && t.k ? ' on' : ''}`} role="img" aria-label="Nitish at his desk at night, beneath five framed prints of his design work"
+        <div className={`nd-stage${ready && t.k ? ' on' : ''}${cards.arrange ? ' arranging' : ''}`} role="img" aria-label="Nitish at his desk at night, beneath five framed prints of his design work"
           style={{ width: CANVAS.w, height: CANVAS.h, transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})` }}>
           {DEPTHS.map(d => (<Fragment key={d}>
-            {d === 'foreground' && <div className="nd-depth nd-float" ref={planes.float as React.RefObject<HTMLDivElement | null>}><Floats /></div> /* his floating cards: over the wall and the desk, behind him */}
+            {d === 'foreground' && <div className="nd-depth nd-float" ref={planes.float as React.RefObject<HTMLDivElement | null>}><Floats layout={cards.layout} arrange={cards.arrange} place={cards.place} /></div> /* his floating cards: over the wall and the desk, behind him */}
             <div className={`nd-depth nd-${d}`} ref={BOX[d]}>
               {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
                 ? <Print key={l.id} slot={l.slot!} box={l} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
@@ -149,7 +152,8 @@ export default function Iteration05() {
           </Fragment>))}
         </div>
       </div>
-      {/* for him, while 05 is on test: which parallax plays (p455). Not part of the design; to be taken out once he has chosen */}
+      {/* for him, while 05 is on test: the floating cards' places (p485) and which parallax plays (p455). Not part of the design; each to be taken out once he has chosen */}
+      <CardsControl {...cards} />
       <div className="nd-ctl" role="group" aria-label="Parallax strength">
         <span className="nd-ctl-k">Parallax</span>
         {(['current', 'stronger'] as const).map(v => <button key={v} type="button" aria-pressed={strength === v} onClick={() => pick(v)}>{v === 'current' ? 'Current' : 'Stronger'}</button>)}

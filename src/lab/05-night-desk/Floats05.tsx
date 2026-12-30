@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Lottie } from '../../components/micro/Lottie';
 import { LOTTIES, STILL, GOLD_RECT, dropLoaderText, LOADER_VIEWBOX, NOTIF_VIEWBOX } from '../../lib/lotties';
 
@@ -52,11 +52,92 @@ const CARDS = [
   { id: 'loader', x: 4076, y: 1929, dur: '5.8s', dl: '-1.7s' },
 ] as const;
 
-export function Floats() {
+/* p485 — his own hand on them (30 Dec, Nitish: "I want the control of moving these cards manually, and also hiding one
+   in case I want"). A test tool, like the parallax switch: "Cards · Arrange" at the foot of the page. While it is on,
+   the scene stands still (no parallax, no bobbing — a card is placed in the still pose), each card can be dragged, or
+   nudged with the arrow keys when it has the keyboard (4 px of the master, 40 with Shift), and carries a Hide button; a
+   hidden card stays in view, dimmed, with Show, and is not drawn at all once arranging is done. What he sets is kept in
+   his browser only (`LKEY`): nobody else sees it. "Copy layout" puts the places on the clipboard as one line he can
+   paste into the chat, to be written into `CARDS` as the layout everyone gets; "Reset" goes back to `CARDS`.
+   When `CARDS` changes, give `LKEY` a new number so a layout saved against the old places is not laid over the new. */
+export type CardId = typeof CARDS[number]['id'];
+type Place = { x: number; y: number; hide?: boolean };
+export type Layout = Record<CardId, Place>;
+const NAMES: Record<CardId, string> = { gold: 'Success state', pers: 'Persuasion nudges', notif: 'Notification states', micro: 'Micro interactions', coin: 'Vector 3D plugin', loader: 'Brand loader' };
+const BUILT = () => Object.fromEntries(CARDS.map(c => [c.id, { x: c.x, y: c.y }])) as Layout;
+const LKEY = 'nd-cards-1';
+const savedLayout = (): Layout => {
+  const l = BUILT();
+  try {
+    const got = JSON.parse(localStorage.getItem(LKEY) ?? 'null') as Partial<Layout> | null;
+    for (const c of CARDS) { const g = got?.[c.id]; if (g && Number.isFinite(g.x) && Number.isFinite(g.y)) l[c.id] = { x: g.x, y: g.y, ...(g.hide ? { hide: true } : {}) }; }
+  } catch { /* nothing saved, or not readable: the built layout */ }
+  return l;
+};
+export function useCards() {
+  const [layout, setLayout] = useState<Layout>(savedLayout);
+  const [arrange, setArrange] = useState(false);
+  const place = (id: CardId, to: Partial<Place>) => setLayout(l => {
+    const n = { ...l, [id]: { ...l[id], ...to } };
+    try { localStorage.setItem(LKEY, JSON.stringify(n)); } catch { /* private mode: it lasts for this visit */ }
+    return n;
+  });
+  const reset = () => { setLayout(BUILT()); try { localStorage.removeItem(LKEY); } catch { /* as above */ } };
+  return { layout, arrange, setArrange, place, reset };
+}
+type Cards = ReturnType<typeof useCards>;
+
+/* the switch at the foot of the page, above the parallax one */
+export function CardsControl({ layout, arrange, setArrange, reset }: Cards) {
+  const [copied, setCopied] = useState<'' | 'Copied' | 'Could not copy'>('');
+  const copy = () => {
+    const text = '05 cards: ' + CARDS.map(c => `${c.id} ${layout[c.id].x},${layout[c.id].y}${layout[c.id].hide ? ' hidden' : ''}`).join(' · ');
+    const say = (m: 'Copied' | 'Could not copy') => { setCopied(m); setTimeout(() => setCopied(''), 1600); };
+    navigator.clipboard.writeText(text).then(() => say('Copied'), () => say('Could not copy'));
+  };
+  return (
+    <div className="nd-ctl up" role="group" aria-label="Floating cards">
+      <span className="nd-ctl-k">Cards</span>
+      <button type="button" aria-pressed={arrange} onClick={() => setArrange(!arrange)}>{arrange ? 'Done' : 'Arrange'}</button>
+      {arrange && <>
+        <button type="button" onClick={reset}>Reset</button>
+        <button type="button" onClick={copy}>{copied || 'Copy layout'}</button>
+        <span className="nd-ctl-hint">Drag a card, or nudge it with the arrow keys</span>
+      </>}
+    </div>
+  );
+}
+
+const LIMIT = { x: [-300, 5700], y: [0, 3800] } as const; /* a card cannot be dragged out of reach */
+const within = (v: number, [a, b]: readonly [number, number]) => Math.max(a, Math.min(b, Math.round(v)));
+
+export function Floats({ layout, arrange, place }: Pick<Cards, 'layout' | 'arrange' | 'place'>) {
+  /* a drag moves the card itself and is written to the layout when it ends, so the six Lotties are not re-rendered on every pointer move */
+  const drag = useRef<{ id: CardId; el: HTMLElement; px: number; py: number; x: number; y: number; k: number; nx: number; ny: number } | null>(null);
+  const down = (e: PointerEvent<HTMLDivElement>, id: CardId) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+    const el = e.currentTarget, at = layout[id];
+    el.setPointerCapture(e.pointerId);
+    drag.current = { id, el, px: e.clientX, py: e.clientY, x: at.x, y: at.y, k: el.getBoundingClientRect().width / el.offsetWidth /* the stage's scale: screen px per master px */, nx: at.x, ny: at.y };
+  };
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current; if (!d) return;
+    d.nx = within(d.x + (e.clientX - d.px) / d.k, LIMIT.x); d.ny = within(d.y + (e.clientY - d.py) / d.k, LIMIT.y);
+    d.el.style.left = `${d.nx}px`; d.el.style.top = `${d.ny}px`;
+  };
+  const up = () => { const d = drag.current; if (!d) return; drag.current = null; if (d.nx !== d.x || d.ny !== d.y) place(d.id, { x: d.nx, y: d.ny }); };
+  const key = (e: KeyboardEvent<HTMLDivElement>, id: CardId) => {
+    const by = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key];
+    if (!by || e.target !== e.currentTarget) return;
+    e.preventDefault(); const n = e.shiftKey ? 40 : 4, at = layout[id];
+    place(id, { x: within(at.x + by[0] * n, LIMIT.x), y: within(at.y + by[1] * n, LIMIT.y) });
+  };
   const cw = W / GOLD_RECT.w; /* the Gold Lottie's whole square canvas, of which the card is a band: laid with negative margins so the glass is padded to the card and the confetti flies past it (04's way) */
   return <>
-    {CARDS.map(c => (
-      <div key={c.id} className={`nd-float-card f-${c.id}`} style={{ left: c.x, top: c.y, '--dur': c.dur, '--dl': c.dl } as CSSProperties}>
+    {CARDS.map(c => { const at = layout[c.id]; return at.hide && !arrange ? null : (
+      <div key={c.id} className={`nd-float-card f-${c.id}${arrange ? ' arr' : ''}${at.hide ? ' off' : ''}`} style={{ left: at.x, top: at.y, '--dur': c.dur, '--dl': c.dl } as CSSProperties}
+        {...(arrange ? { tabIndex: 0, 'aria-label': `${NAMES[c.id]} card${at.hide ? ', hidden' : ''}. Drag it, or move it with the arrow keys`, onPointerDown: (e: PointerEvent<HTMLDivElement>) => down(e, c.id), onPointerMove: move, onPointerUp: up, onPointerCancel: up, onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => key(e, c.id) } : {})}>
+        {arrange && <button type="button" className="fc-hide" aria-pressed={!!at.hide} onClick={() => place(c.id, { hide: !at.hide })}>{at.hide ? 'Show' : 'Hide'}</button>}
         <div className="fc-in">
           {c.id === 'gold' && <><div className="fc-box" style={{ width: cw, height: cw, margin: `${-GOLD_RECT.y * cw}px ${-(1 - GOLD_RECT.x - GOLD_RECT.w) * cw}px ${-(1 - GOLD_RECT.y - GOLD_RECT.h) * cw}px ${-GOLD_RECT.x * cw}px` }}>
             <Lottie className="fc-l" src={LOTTIES.gold} still={STILL.gold} playing label="A Gold membership card arriving in a burst of gold confetti" /></div><span className="fc-cap">Success state</span></>}
@@ -67,6 +148,6 @@ export function Floats() {
           {c.id === 'loader' && <><div className="fc-box" style={{ width: W * 5.4 / 17, height: W * 5.4 / 17 * 34 / 72 }}><Lottie className="fc-l" src={LOTTIES.loader} drop={dropLoaderText} viewBox={LOADER_VIEWBOX} still={STILL.loader} playing label="Lenskart's infinity-glasses loader" /></div><span className="fc-cap">Brand loader</span></>}
         </div>
       </div>
-    ))}
+    ); })}
   </>;
 }
