@@ -125,6 +125,10 @@
 .sc-phone { position: absolute; inset: -14px; background: #000; } /* past the sheet all round: the screen's mask is its edge and its corners (p476); the clips run 6 px past the sheet, inside that */
 .sc-phone > video { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: cover; display: block; opacity: 0; transform: scale(.96); transition: opacity .25s ease, transform 0s .25s; }
 .sc-phone > video.on { opacity: 1; transform: none; transition: opacity .35s cubic-bezier(.2, .7, .2, 1), transform .35s cubic-bezier(.2, .7, .2, 1); z-index: 1; }
+/* p477 (he, to "the white screens make the phone the brightest thing on the desk; it can be dimmed": "You can consider
+   dimming the light"): the screen at about four fifths of its brightness, as a phone turns itself down in a dark room —
+   a 22% black veil over the clips, under the island */
+.sc-phone::after { content: ''; position: absolute; inset: 0; z-index: 1; background: rgb(0 0 0 / .22); pointer-events: none; }
 .sc-island { position: absolute; z-index: 2; left: 50%; top: 44px; width: 152px; height: 40px; margin-left: -76px; border-radius: 20px; background: #000; } /* 30 px down the sheet (the box starts 14 px above it) */
 @media (prefers-reduced-motion: reduce) { .sc-phone > video { transition: none !important; transform: none !important; } }
 /* the watch's nightstand face (its flat sheet is 440 × 380): everything flush right, as on the watch */
