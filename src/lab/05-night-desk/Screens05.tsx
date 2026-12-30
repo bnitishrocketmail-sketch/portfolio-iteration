@@ -18,12 +18,23 @@ type Slot = { id: string; rect: number[]; designSize: number[]; quad?: number[][
    nearly square though it is wider than tall: the flat sheet is 440 × 380. */
 const MEASURED: Slot[] = [
   { id: 'watch', rect: [2020, 2969, 89, 87], designSize: [440, 380], quad: [[2022.4, 2973.0], [2100.4, 2971.7], [2106.7, 3049.9], [2028.3, 3053.2]] },
-  /* the phone on its stand: also painted whole into one layer (desk/phone). Its body's four corners were read off the
-     layer brightened (it leans back and is turned a little, so the front is a slanted four-sided shape), and the display
-     taken in from them by the bezel (4.5% at the left, 7.5% at the right where the side's thickness shows, 2.2% at the
-     top, 3% at the foot); the estimate was drawn over the picture and checked by eye. The flat sheet is a phone's
-     screen, 460 × 996. */
-  { id: 'phone', rect: [4262, 2760, 268, 482], designSize: [460, 996], quad: [[4336.1, 2764.3], [4526.1, 2773.1], [4453.3, 3238.5], [4265.8, 3229.7]] },
+  /* the phone on its stand: also painted whole into one layer (desk/phone). It leans back and is turned a little, so its
+     front is a slanted four-sided shape.
+     p475 read the body's corners by eye and took the display well in from them; he saw the result: "the content inside
+     was also not matched with the screen properly. The iPhone Air has very thin bezels, and the bezels are a little much
+     on right and left side, but even uneven on top and bottom, and too much as well". So (p476) the glass itself was
+     measured: the brightness read across each edge, row by row and column by column, to where the metal rim ends and the
+     black glass begins, a line fitted to each of the four edges, and their crossings taken as the glass's corners (in the
+     layer's pixels: 103.6, 8.8 · 303.9, 10.9 · 228.0, 511.7 · 25.4, 503.6 — the top edge is nearly level, which the
+     first reading had 10 px wrong at the right, and the foot was 20 px short). The display is that glass less a thin,
+     even border: 1.6% of the width at each side and 0.65% of the height at top and foot (about 3 px of the master all
+     round). Drawn over the picture and checked. The flat sheet is a phone's screen, 460 × 996.
+     Its edge is a mask picture — the sheet's rounded shape as it lies on the glass, made from these same numbers by
+     tools/d4/make-screen-mask.py — because drawn straight onto the page at this angle the screen's edge was hard and
+     stepped (he: "on the edges, it looks very rough, and some sort of ditherness"). The clips run a little past the
+     sheet all round, so the mask alone is the edge, as the package's mask is for the iPad. */
+  { id: 'phone', rect: [4254, 2756, 278, 504], designSize: [460, 996], quad: [[4334.3, 2759.1], [4528.2, 2761.1], [4453.3, 3255.3], [4257.1, 3247.5]],
+    mask: { src: 'screens/phone-mask.webp', x: 4254, y: 2756, w: 278, h: 504 } },
 ];
 const SLOTS = Object.fromEntries([...(scene.slots as Slot[]), ...MEASURED].map(s => [s.id, s]));
 
@@ -140,7 +151,7 @@ function WatchNightstand() {
    that changes; then, to three proposed from his site: "Go with your three", and for the motion "your pick first").
    Three of his prototypes play in turn, each once through:
    · Swiggy's bottom navigation (04's Lab clip, cut to its screen, its first 9.2 s: the sub-apps changing and the bar
-     following);
+     following; the island that clip draws for itself is painted out, since the phone has its own);
    · RideQuest's way in (04's "entry" clip: the map tips up into the 3D world);
    · Magic Scale's way in from a product page — NOT from 04: Magic Scale's own measuring screens are landscape (the phone
      lies flat under the glasses), and would stand sideways on this upright phone, so this is his recording "Ruler PDP
@@ -148,8 +159,8 @@ function WatchNightstand() {
    The clips are 300 px wide (the display is about 46 px across on a 1440-wide window), 57 to 225 KB (public/d4/phone),
    each with its opening frame as a still, and a clip is fetched while the one before it plays. One gives way to the
    next as an app does to another: the new screen comes up from 96% of its size while it fades in over 350 ms — Claude's
-   pick; his to change. The screen has a phone's rounded corners and its island, drawn here, since the content covers
-   the ones in the picture. Under reduced motion: the first one's opening frame. */
+   pick; his to change. The screen has a phone's rounded corners (its mask) and its island, drawn here, since the content
+   covers the ones in the picture; the island is where the picture has it (its middle 5% down the screen). Under reduced motion: the first one's opening frame. */
 const PROTOS = [
   { id: 'swiggy', ms: 9200, label: "His Swiggy bottom-navigation prototype: switching between Food, Instamart, Dineout and Scenes, the bar changing with each" },
   { id: 'ridequest', ms: 4600, label: 'His RideQuest prototype: the route map tipping up into a 3D world' },
