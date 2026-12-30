@@ -3,6 +3,7 @@ import scene from './scene.json';
 import { Print, hasPrint } from './Frames05';
 import { Screen, hasScreen, SCREEN_ON } from './Screens05';
 import { Smoke } from './Smoke05';
+import { Floats } from './Floats05';
 import './nightdesk.css';
 
 /* 05 Night desk (30 Dec 2026). A new iteration of the portfolio, built on the layered scene Nitish made and handed
@@ -62,7 +63,7 @@ export const CANVAS = scene.canvas; /* { w: 5917, h: 3963 } */
    was 95, which at this travel reads as stuck to the pointer).
    What it costs: a transform on five boxes while the pointer moves, nothing redrawn — no picture is touched. Still on
    a touch screen and for anyone who asks for reduced motion, as the handoff says. */
-const DIST = { wall: 3.0, monitor: 2.75, desk: 2.4, him: 1.7 }, PIVOT = 2.6, RISE = .45, TAU = 140;
+const DIST = { wall: 3.0, monitor: 2.75, desk: 2.4, float: 2.0, him: 1.7 }, PIVOT = 2.6, RISE = .45, TAU = 140; /* float: his floating cards (Floats05), in the air between the desk and him */
 /* Two strengths (p455, 30 Dec, Nitish: "The parallax is good. We can although create one more iteration of it a little
    stronger than this, but which can be changed with a control of going back to what it is currently"). `current` is
    p448's travel, unchanged. `stronger` is a third more: the wall +29 px, the monitor +12, the desk −18, he −114 — he
@@ -83,7 +84,7 @@ const GKEY_OLD = 'nd-motion-ground'; /* p466's key, when the page opened on Ligh
 const savedGround = (): Ground => { try { localStorage.removeItem(GKEY_OLD); const q = new URLSearchParams(location.search).get('motion') ?? localStorage.getItem(GKEY); return q === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
 const savedStrength = (): Strength => { try { const q = new URLSearchParams(location.search).get('parallax') ?? localStorage.getItem(KEY); return q === 'current' ? 'current' : 'stronger'; } catch { return 'stronger'; } };
 
-type Planes = Record<'wall' | 'desk' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
+type Planes = Record<'wall' | 'desk' | 'float' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
 function useParallax(el: Planes, strength: Strength) {
   const travel = useRef(TRAVEL[strength]); travel.current = TRAVEL[strength]; /* read as it draws, so the switch takes effect without starting over */
   useEffect(() => {
@@ -92,7 +93,7 @@ function useParallax(el: Planes, strength: Strength) {
     const put = (e: HTMLElement | null, dx: number, dy: number) => { if (e) e.style.transform = x || y ? `translate3d(${(dx * x).toFixed(3)}px, ${(dy * RISE * y).toFixed(3)}px, 0)` : ''; };
     const pose = () => {
       const SHIFT = shiftsFor(travel.current);
-      put(el.wall.current, SHIFT.wall, SHIFT.wall); put(el.desk.current, SHIFT.desk, SHIFT.desk); put(el.him.current, SHIFT.him, SHIFT.him);
+      put(el.wall.current, SHIFT.wall, SHIFT.wall); put(el.desk.current, SHIFT.desk, SHIFT.desk); put(el.float.current, SHIFT.float, SHIFT.float); put(el.him.current, SHIFT.him, SHIFT.him);
       /* these two sit inside the desk's box, so they are given only what they move beyond it */
       put(el.monitor.current, SHIFT.monitor - SHIFT.desk, SHIFT.monitor - SHIFT.desk); put(el.sleeves.current, SHIFT.him - SHIFT.desk, 0);
     };
@@ -129,7 +130,7 @@ export default function Iteration05() {
   const left = useRef(PICTURES);
   const [ready, setReady] = useState(false); /* shown once every piece is in, so the scene never builds up in view */
   const done = () => { if (--left.current <= 0) setReady(true); };
-  const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
+  const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), float: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
   const [strength, setStrength] = useState<Strength>(savedStrength);
   const pick = (v: Strength) => { setStrength(v); try { localStorage.setItem(KEY, v); } catch { /* private mode: the choice lasts for this visit */ } };
   const [ground, setGround] = useState<Ground>(savedGround);
@@ -153,8 +154,9 @@ export default function Iteration05() {
         {/* the place is part of the transform, not left/top: a half-pixel left or top is snapped to a whole pixel by the browser, a transform is not */}
         <div className={`nd-stage${ready && t.k ? ' on' : ''}`} role="img" aria-label="Nitish at his desk at night, beneath five framed prints of his design work"
           style={{ width: CANVAS.w, height: CANVAS.h, transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})` }}>
-          {DEPTHS.map(d => (
-            <div className={`nd-depth nd-${d}`} key={d} ref={BOX[d]}>
+          {DEPTHS.map(d => (<Fragment key={d}>
+            {d === 'foreground' && <div className="nd-depth nd-float" ref={planes.float as React.RefObject<HTMLDivElement | null>}><Floats /></div> /* his floating cards: over the wall and the desk, behind him */}
+            <div className={`nd-depth nd-${d}`} ref={BOX[d]}>
               {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
                 ? <Print key={l.id} slot={l.slot!} box={l} dark={l.slot === 'motion' && ground === 'dark'} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
                 : hasScreen(l.slot) ? <Screen key={l.id} slot={l.slot!} /> /* a device's screen, where the package's content for it was */
@@ -163,7 +165,7 @@ export default function Iteration05() {
                 : l.id === 'ashtray' ? <Fragment key={l.id}><Img l={l} onDone={done} /><Smoke /></Fragment> /* the live smoke, over the ashtray, where the package's still smoke was */
                 : <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
-          ))}
+          </Fragment>))}
         </div>
       </div>
       {/* for him, while 05 is on test: which ground the UI motion frame has (p466) and which parallax plays (p455). Not part of the design; each to be taken out once he has chosen */}

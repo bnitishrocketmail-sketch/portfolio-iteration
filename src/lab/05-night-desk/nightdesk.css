@@ -158,3 +158,17 @@
 
 /* the live smoke (Smoke05): a small canvas over the ashtray, shown larger than it is drawn, which softens it as smoke is soft */
 .nd-smoke { pointer-events: none; }
+
+/* his floating cards (Floats05), after the live home's (04: .fl4): a glass card, the Lottie in it, its name under it at
+   the left. Sizes are the master's pixels, in 04's proportions to the card's width (620): padding 6.5% and 7.6%, gap
+   4.7%, caption 7%, corner 10%, the one line round the glass about one pixel of a 1440-wide window. No blur behind the
+   glass (see Floats05). Each bobs on its own time, as 04's do (7 px there; the same share of the card here). */
+.nd-float-card { position: absolute; }
+.fc-in { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; padding: 40px 48px; border-radius: 64px; color: #c9c9cc;
+  background: rgb(255 255 255 / .055); border: 4px solid rgb(255 255 255 / .14); box-shadow: 0 4px 4px rgb(0 0 0 / .16), 0 16px 40px -8px rgb(0 0 0 / .3), 0 56px 112px -40px rgb(0 0 0 / .5);
+  animation: nd-bob var(--dur, 6s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+@keyframes nd-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-24px); } }
+.fc-box { flex: none; } .fc-l { display: block; width: 100%; height: 100%; } .fc-l svg { display: block; overflow: visible; }
+.fc-cap { display: block; font: 600 44px/1.25 'Outfit', sans-serif; white-space: nowrap; }
+.f-loader .fc-in { align-items: center; gap: 15px; padding: 34px 42px; }
+@media (prefers-reduced-motion: reduce) { .fc-in { animation: none; } }
