@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LIFE } from '../../lib/data';
 import scene from './scene.json';
 
@@ -18,6 +18,12 @@ type Slot = { id: string; rect: number[]; designSize: number[]; quad?: number[][
    nearly square though it is wider than tall: the flat sheet is 440 × 380. */
 const MEASURED: Slot[] = [
   { id: 'watch', rect: [2020, 2969, 89, 87], designSize: [440, 380], quad: [[2022.4, 2973.0], [2100.4, 2971.7], [2106.7, 3049.9], [2028.3, 3053.2]] },
+  /* the phone on its stand: also painted whole into one layer (desk/phone). Its body's four corners were read off the
+     layer brightened (it leans back and is turned a little, so the front is a slanted four-sided shape), and the display
+     taken in from them by the bezel (4.5% at the left, 7.5% at the right where the side's thickness shows, 2.2% at the
+     top, 3% at the foot); the estimate was drawn over the picture and checked by eye. The flat sheet is a phone's
+     screen, 460 × 996. */
+  { id: 'phone', rect: [4262, 2760, 268, 482], designSize: [460, 996], quad: [[4336.1, 2764.3], [4526.1, 2773.1], [4453.3, 3238.5], [4265.8, 3229.7]] },
 ];
 const SLOTS = Object.fromEntries([...(scene.slots as Slot[]), ...MEASURED].map(s => [s.id, s]));
 
@@ -130,13 +136,59 @@ function WatchNightstand() {
   );
 }
 
+/* 3 · the phone — a prototype on its screen, changing (30 Dec, Nitish: "inside the phone, a prototype is visible", one
+   that changes; then, to three proposed from his site: "Go with your three", and for the motion "your pick first").
+   Three of his prototypes play in turn, each once through:
+   · Swiggy's bottom navigation (04's Lab clip, cut to its screen, its first 9.2 s: the sub-apps changing and the bar
+     following);
+   · RideQuest's way in (04's "entry" clip: the map tips up into the 3D world);
+   · Magic Scale's way in from a product page — NOT from 04: Magic Scale's own measuring screens are landscape (the phone
+     lies flat under the glasses), and would stand sideways on this upright phone, so this is his recording "Ruler PDP
+     entry point (personal favourite)" from his showreel Drive folder, portrait. Said to him; his to swap.
+   The clips are 300 px wide (the display is about 46 px across on a 1440-wide window), 57 to 225 KB (public/d4/phone),
+   each with its opening frame as a still, and a clip is fetched while the one before it plays. One gives way to the
+   next as an app does to another: the new screen comes up from 96% of its size while it fades in over 350 ms — Claude's
+   pick; his to change. The screen has a phone's rounded corners and its island, drawn here, since the content covers
+   the ones in the picture. Under reduced motion: the first one's opening frame. */
+const PROTOS = [
+  { id: 'swiggy', ms: 9200, label: "His Swiggy bottom-navigation prototype: switching between Food, Instamart, Dineout and Scenes, the bar changing with each" },
+  { id: 'ridequest', ms: 4600, label: 'His RideQuest prototype: the route map tipping up into a 3D world' },
+  { id: 'magic', ms: 6900, label: "Magic Scale's entry point on a Lenskart product page" },
+];
+function PhonePrototypes() {
+  const still = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [i, setI] = useState(0);
+  const vids = useRef<(HTMLVideoElement | null)[]>([]);
+  useEffect(() => {
+    if (still) return;
+    const v = vids.current[i]; if (!v) return;
+    const next = () => setI(n => (n + 1) % PROTOS.length);
+    try { v.currentTime = 0; } catch { /* not loaded yet: it starts at its start anyway */ }
+    v.play().catch(() => {});
+    v.addEventListener('ended', next);
+    const late = setTimeout(next, PROTOS[i].ms + 4000); /* if a clip never comes, the round still goes on */
+    const on = vids.current[(i + 1) % PROTOS.length]; if (on) on.preload = 'auto';
+    return () => { v.removeEventListener('ended', next); clearTimeout(late); v.pause(); };
+  }, [i, still]);
+  return (
+    <div className="sc-phone">
+      {PROTOS.map((m, k) => (
+        <video key={m.id} ref={e => { vids.current[k] = e; }} className={k === i ? 'on' : ''} src={`/d4/phone/${m.id}.mp4`} poster={`/d4/phone/${m.id}.webp`}
+          muted playsInline preload="none" aria-label={m.label} aria-hidden={k !== i} />
+      ))}
+      <i className="sc-island" />
+    </div>
+  );
+}
+
 const SCREENS: Record<string, { label: string; bare?: boolean /* no black behind it: the content lies on the device's own glass */; draw: () => ReactNode }> = {
   watch: { label: 'His watch on its charger, showing the time, the day and the date', bare: true, draw: () => <WatchNightstand /> },
+  phone: { label: 'His phone on its stand, playing three of his prototypes in turn', bare: true, draw: () => <PhonePrototypes /> },
   ipad: { label: 'His iPad, playing a slideshow of his travel photos under the time', draw: () => <><IpadSlideshow /><IpadClock /></> },
 };
 export const hasScreen = (slot?: string) => !!slot && slot in SCREENS;
 /* screens that stand on a device painted into another layer, drawn straight after that layer: its id → the screen */
-export const SCREEN_ON: Record<string, string> = { organizer: 'watch' };
+export const SCREEN_ON: Record<string, string> = { organizer: 'watch', phone: 'phone' };
 
 export function Screen({ slot }: { slot: string }) {
   const s = SLOTS[slot], m = s.mask ?? { src: '', x: s.rect[0], y: s.rect[1], w: s.rect[2], h: s.rect[3] };
