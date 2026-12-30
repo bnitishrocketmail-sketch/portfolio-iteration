@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Night desk (05): make the web layers from the D4 master package.
 
-    python3 -I tools/d4/build-web-assets.py /path/to/D4-Portfolio public/d4 src/lab/05-night-desk/scene.json
+    python3 -I tools/d4/build-web-assets.py /path/to/D4-Portfolio public/d4 src/lab/05-night-desk/scene.json tools/d4/d5-additions
+
+Any further arguments are folders of additions to the master: each holds an `additions.json` (layers in the master's own
+coordinates, with `id`, `group`, `z`, `src`, `x`, `y`, `w`, `h`, `role`) and the PNGs it names. Their layers are merged
+into the master's by id and take their place in the draw order by `z`. The first such folder is his "D5" update
+(30 Dec: the USB-C cable to the iPad, the Mac mini on the organizer with the sleeve's edge fill, the Apple Pencil on the
+iPad's top edge); it is small, so it is kept in the repo (tools/d4/d5-additions, with its handoff note).
 
 The master (5,917 x 3,963, 44 PNG layers, ~73 MB) is not kept in the repo. This writes its layers at exactly half
 size, as lossless WebP, plus the two screen masks and the prints' title font, and scene.json (the third argument: the page imports
@@ -132,13 +138,20 @@ def wall(src, dst):
 def main():
     master, out = sys.argv[1], sys.argv[2]
     m = json.load(open(os.path.join(master, 'manifest.json')))
+    have = {l['id'] for l in m['layers']}
+    for extra in sys.argv[4:]:
+        add = json.load(open(os.path.join(extra, 'additions.json')))
+        assert (add['canvas']['width'], add['canvas']['height']) == (m['canvas']['width'], m['canvas']['height']), 'additions are for another canvas'
+        for l in add['layers']:
+            assert l['id'] not in have, ('already in the scene', l['id'])
+            have.add(l['id']); m['layers'].append({**l, '_root': extra})
     os.makedirs(out, exist_ok=True)
     layers, grounds, grounds_dark = [], {}, {}
     for sub in ('frames', 'desk', 'foreground', 'room'):  # made afresh each time, so nothing stale is left behind
         shutil.rmtree(os.path.join(out, sub), ignore_errors=True)
     for l in m['layers']:
         if l['id'] in DROP: continue
-        src = os.path.join(master, l['src'])
+        src = os.path.join(l.get('_root', master), l['src'])
         rel = os.path.splitext(l['src'])[0] + '.webp'
         dst = os.path.join(out, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)

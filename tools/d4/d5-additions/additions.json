@@ -1,0 +1,120 @@
+{
+  "from": "D4",
+  "to": "D5",
+  "canvas": {
+    "width": 5917,
+    "height": 3963,
+    "unit": "px",
+    "origin": "top left",
+    "axes": "+x right, +y down",
+    "rectFormat": "x,y,width,height",
+    "composite": "source-over in sRGB, straight alpha, opacity 1, ascending z"
+  },
+  "edition": "master",
+  "note": "Merge by id on the 5917 × 3963 canvas. Preserve existing artwork and transforms. Draw in numeric z order. Keep the cable under the shelf, iPad and cup. Place the Pencil and its edge shadow over the iPad hardware and below the replaceable screen. The sleeve fill moves with portrait. Toggle each addition with its own shadow.",
+  "additions": {
+    "cable": [
+      "ipad-cable-shadow",
+      "ipad-cable"
+    ],
+    "mini": [
+      "mac-mini-shadow",
+      "mac-mini",
+      "sleeve-fill"
+    ],
+    "pencil": [
+      "apple-pencil-shadow",
+      "apple-pencil"
+    ]
+  },
+  "layers": [
+    {
+      "id": "ipad-cable-shadow",
+      "group": "tablet",
+      "z": 48,
+      "src": "desk/ipad/cable-shadow.png",
+      "role": "shadow",
+      "x": 1416,
+      "y": 3287,
+      "w": 527,
+      "h": 56
+    },
+    {
+      "id": "ipad-cable",
+      "group": "tablet",
+      "z": 56,
+      "src": "desk/ipad/usb-c-cable.png",
+      "role": "object",
+      "x": 1354,
+      "y": 3059,
+      "w": 593,
+      "h": 254,
+      "includes": [
+        "USB-C plug",
+        "white charging cable"
+      ]
+    },
+    {
+      "id": "mac-mini-shadow",
+      "group": "shelf",
+      "z": 57.5,
+      "src": "desk/organizer/mac-mini-shadow.png",
+      "role": "shadow",
+      "x": 3546,
+      "y": 3062,
+      "w": 510,
+      "h": 34
+    },
+    {
+      "id": "mac-mini",
+      "group": "shelf",
+      "z": 59,
+      "src": "desk/organizer/mac-mini.png",
+      "role": "object",
+      "x": 3674,
+      "y": 2942,
+      "w": 343,
+      "h": 149,
+      "includes": [
+        "silver Mac mini",
+        "dark ventilated base",
+        "front I/O and status light"
+      ]
+    },
+    {
+      "id": "apple-pencil-shadow",
+      "group": "tablet",
+      "z": 61.25,
+      "src": "desk/ipad/apple-pencil-shadow.png",
+      "role": "shadow",
+      "x": 804,
+      "y": 2845,
+      "w": 443,
+      "h": 20
+    },
+    {
+      "id": "apple-pencil",
+      "group": "tablet",
+      "z": 61.5,
+      "src": "desk/ipad/apple-pencil.png",
+      "role": "object",
+      "x": 810,
+      "y": 2825,
+      "w": 431,
+      "h": 36
+    },
+    {
+      "id": "sleeve-fill",
+      "group": "portrait",
+      "z": 78,
+      "src": "foreground/sleeve-fill.png",
+      "role": "edge-matte",
+      "x": 3690,
+      "y": 2930,
+      "w": 57,
+      "h": 146,
+      "attachedTo": "shelf"
+    }
+  ],
+  "revision": 2
+}
