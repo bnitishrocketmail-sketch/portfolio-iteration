@@ -63,6 +63,13 @@ const TRAVEL = { current: 417, stronger: 560 } as const;
 type Strength = keyof typeof TRAVEL;
 const shiftsFor = (t: number) => Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -t * (1 / d - 1 / PIVOT)])) as Record<keyof typeof DIST, number>; /* px per unit of pointer (−1…1), + with the pointer */
 const KEY = 'nd-parallax';
+/* the UI motion frame's ground, on test in two (p466, 30 Dec, Nitish: "we'll try one of the darker variant as well. Let's
+   see which one looks better among the light and dark"): `light` is p462's grey; `dark` is the charcoal the approved
+   still shows in that frame. The page opens on the light one, as it was; the second switch at the foot goes to the dark
+   one, and the choice is kept on his machine (also ?motion=dark) */
+type Ground = 'light' | 'dark';
+const GKEY = 'nd-motion-ground';
+const savedGround = (): Ground => { try { const q = new URLSearchParams(location.search).get('motion') ?? localStorage.getItem(GKEY); return q === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } };
 const savedStrength = (): Strength => { try { const q = new URLSearchParams(location.search).get('parallax') ?? localStorage.getItem(KEY); return q === 'current' ? 'current' : 'stronger'; } catch { return 'stronger'; } };
 
 type Planes = Record<'wall' | 'desk' | 'him' | 'monitor' | 'sleeves', React.RefObject<HTMLElement | null>>;
@@ -114,6 +121,8 @@ export default function Iteration05() {
   const planes: Planes = { wall: useRef<HTMLDivElement>(null), desk: useRef<HTMLDivElement>(null), him: useRef<HTMLDivElement>(null), monitor: useRef<HTMLImageElement>(null), sleeves: useRef<HTMLImageElement>(null) };
   const [strength, setStrength] = useState<Strength>(savedStrength);
   const pick = (v: Strength) => { setStrength(v); try { localStorage.setItem(KEY, v); } catch { /* private mode: the choice lasts for this visit */ } };
+  const [ground, setGround] = useState<Ground>(savedGround);
+  const pickGround = (v: Ground) => { setGround(v); try { localStorage.setItem(GKEY, v); } catch { /* as above */ } };
   useParallax(planes, strength);
   const BOX = { gallery: planes.wall, desktop: planes.desk, foreground: planes.him } as Record<string, React.RefObject<HTMLDivElement | null>>;
   const OWN = { monitor: planes.monitor, 'sleeve-contact': planes.sleeves } as Record<string, React.RefObject<HTMLImageElement | null>>; /* pieces of the desk's box with a move of their own */
@@ -136,14 +145,18 @@ export default function Iteration05() {
           {DEPTHS.map(d => (
             <div className={`nd-depth nd-${d}`} key={d} ref={BOX[d]}>
               {LAYERS.filter(l => PARENT[l.group] === d).map(l => hasPrint(l.slot)
-                ? <Print key={l.id} slot={l.slot!} box={l} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
+                ? <Print key={l.id} slot={l.slot!} box={l} dark={l.slot === 'motion' && ground === 'dark'} /> /* a project's print, where the package's art layer was: under the glass, over the shadow */
                 : hasScreen(l.slot) ? <Screen key={l.id} slot={l.slot!} /> /* a device's screen, where the package's content for it was */
                 : <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
           ))}
         </div>
       </div>
-      {/* for him, while 05 is on test (p455): which parallax plays. Not part of the design; to be taken out or hidden once he has chosen */}
+      {/* for him, while 05 is on test: which ground the UI motion frame has (p466) and which parallax plays (p455). Not part of the design; each to be taken out once he has chosen */}
+      <div className="nd-ctl up" role="group" aria-label="UI motion frame's ground">
+        <span className="nd-ctl-k">UI Motion</span>
+        {(['light', 'dark'] as const).map(v => <button key={v} type="button" aria-pressed={ground === v} onClick={() => pickGround(v)}>{v === 'light' ? 'Light' : 'Dark'}</button>)}
+      </div>
       <div className="nd-ctl" role="group" aria-label="Parallax strength">
         <span className="nd-ctl-k">Parallax</span>
         {(['current', 'stronger'] as const).map(v => <button key={v} type="button" aria-pressed={strength === v} onClick={() => pick(v)}>{v === 'current' ? 'Current' : 'Stronger'}</button>)}

@@ -31,9 +31,10 @@ import scene from './scene.json';
    goes back to grey and pauses where it is. A clip is not fetched until its print is first played. On a touch screen
    there is no hover: a tap opens the project. */
 
-type Slot = { id: string; rect: number[]; ground?: string };
+type Slot = { id: string; rect: number[]; ground?: string; groundDark?: string };
 const SLOTS = Object.fromEntries((scene.slots as Slot[]).map(s => [s.id, s.rect]));
 const GROUNDS = Object.fromEntries((scene.slots as Slot[]).filter(s => s.ground).map(s => [s.id, `/d4/${s.ground}`]));
+const DARK_GROUNDS = Object.fromEntries((scene.slots as Slot[]).filter(s => s.groundDark).map(s => [s.id, `/d4/${s.groundDark}`])); /* a print's other ground, on test beside its light one (the UI motion frame, p466) */
 const P = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
 const u = (n: number) => `calc(var(--u) * ${n})`;
 
@@ -259,7 +260,7 @@ const PRINTS: Record<string, PrintDef> = {
 export const hasPrint = (slot?: string) => !!slot && slot in PRINTS;
 
 /* the box is the package's art layer's (bled under the bezel); the sheet inside it is the frame's opening */
-export function Print({ slot, box }: { slot: string; box: { x: number; y: number; w: number; h: number } }) {
+export function Print({ slot, box, dark }: { slot: string; box: { x: number; y: number; w: number; h: number }; dark?: boolean /* its dark ground and light ink, where it has the two on test */ }) {
   const d = PRINTS[slot], r = SLOTS[slot], p = d.project ? P[d.project] : null;
   const [over, setOver] = useState(false), [key, setKey] = useState(false); /* the mouse over it; the keyboard on it */
   const on = over || key;
@@ -268,7 +269,7 @@ export function Print({ slot, box }: { slot: string; box: { x: number; y: number
       {d.draw(on)}
     </span>
   );
-  if (!p) return <div className={`nd-print ${d.tone} plain`} data-slot={slot} style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>{sheet}</div>;
+  if (!p) return <div className={`nd-print ${dark ? 'ink' : d.tone} plain`} data-slot={slot} style={{ left: box.x, top: box.y, width: box.w, height: box.h, ...(dark && DARK_GROUNDS[slot] ? { backgroundImage: `url(${DARK_GROUNDS[slot]})`, backgroundSize: '100% 100%' } : {}) }}>{sheet}</div>;
   return (
     <Link className={`nd-print ${d.tone}${on ? ' on' : ''}`} data-slot={slot}
       onPointerEnter={e => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}

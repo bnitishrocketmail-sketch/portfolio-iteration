@@ -86,6 +86,7 @@
 .nd-ctl { position: absolute; right: 16px; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
   background: rgb(255 255 255 / .07); font: 500 12px/1 'Inter', system-ui, sans-serif; color: rgb(255 255 255 / .62); opacity: .7; transition: opacity .2s; }
 .nd-ctl:hover, .nd-ctl:focus-within { opacity: 1; }
+.nd-ctl.up { bottom: 56px; } /* the second test switch, above the first */
 .nd-ctl-k { padding: 0 8px 0 10px; }
 .nd-ctl button { appearance: none; border: 0; margin: 0; height: 26px; padding: 0 12px; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .nd-ctl button:hover { color: #fff; }
