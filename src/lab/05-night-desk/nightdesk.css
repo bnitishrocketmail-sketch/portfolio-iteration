@@ -120,7 +120,10 @@
 .sc-slide { position: absolute; inset: -40px; overflow: hidden; }
 .sc-slide.in { animation: sc-in 1.2s ease-in-out both; }
 .sc-slide > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: var(--k0); animation: sc-drift 7.2s linear both; will-change: transform; }
-.sc-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .6)); }
+.sc-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / 0) 34%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .6)); } /* darker at the foot for the caption, and a little at the top for the time (p471) */
+.sc-clock { position: absolute; z-index: 2; right: 150px; top: 120px; display: flex; flex-direction: column; align-items: flex-end; color: rgb(255 255 255 / .86); font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 6px 40px rgb(0 0 0 / .28); }
+.sc-date { font-weight: 600; font-size: 92px; line-height: 1; letter-spacing: -.01em; margin-right: 10px; }
+.sc-time { font-weight: 600; font-size: 330px; line-height: 1; letter-spacing: -.035em; margin-top: 14px; }
 .sc-cap { position: absolute; z-index: 1; left: 200px; right: 620px; bottom: 190px; font: 700 128px/1.1 'Inter', sans-serif; letter-spacing: -.02em; color: #fff; }
 .sc-slide.in .sc-cap { animation: sc-in .6s ease .7s both; }
 .sc-slide.out .sc-cap { opacity: 0; transition: opacity .4s ease; }

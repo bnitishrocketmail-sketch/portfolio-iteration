@@ -71,8 +71,31 @@ function IpadSlideshow() {
   </>;
 }
 
+/* the time over the photos, at the upper right (p471; he: "since the images that you're showing in the iPad, I think the
+   top right area can be there for a merged clock sort of a thing that Apple also has and UI like that"). As the iPad's
+   lock screen sets it over a photo: the day and date small, the time large under it, in white the photo shows through a
+   little, flush right. It is the visitor's own time, 12-hour without AM or PM as Apple shows it, and it changes on the
+   minute. It stays put while the photos change under it; each photo is darkened a little at its top so the time reads
+   on a bright one (the snow). The typeface is Inter (the site's), semi-bold, with figures of one width. */
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function IpadClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let t = 0;
+    const tick = () => { setNow(new Date()); t = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 50); }; /* on the minute */
+    t = window.setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="sc-clock" aria-hidden="true">
+      <span className="sc-date">{DAYS[now.getDay()]} {now.getDate()} {MONTHS[now.getMonth()]}</span>
+      <span className="sc-time">{now.getHours() % 12 || 12}:{String(now.getMinutes()).padStart(2, '0')}</span>
+    </div>
+  );
+}
+
 const SCREENS: Record<string, { label: string; draw: () => ReactNode }> = {
-  ipad: { label: 'His iPad, playing a slideshow of his travel photos', draw: () => <IpadSlideshow /> },
+  ipad: { label: 'His iPad, playing a slideshow of his travel photos under the time', draw: () => <><IpadSlideshow /><IpadClock /></> },
 };
 export const hasScreen = (slot?: string) => !!slot && slot in SCREENS;
 
