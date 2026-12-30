@@ -155,3 +155,6 @@
 @keyframes sc-in { from { opacity: 0; } }
 @keyframes sc-drift { from { transform: var(--k0); } to { transform: var(--k1); } }
 @media (prefers-reduced-motion: reduce) { .sc-slide, .sc-slide > img, .sc-slide .sc-cap { animation: none !important; transition: none !important; } }
+
+/* the live smoke (Smoke05): a small canvas over the ashtray, shown larger than it is drawn, which softens it as smoke is soft */
+.nd-smoke { pointer-events: none; }

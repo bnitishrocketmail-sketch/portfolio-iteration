@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import scene from './scene.json';
 import { Print, hasPrint } from './Frames05';
 import { Screen, hasScreen, SCREEN_ON } from './Screens05';
+import { Smoke } from './Smoke05';
 import './nightdesk.css';
 
 /* 05 Night desk (30 Dec 2026). A new iteration of the portfolio, built on the layered scene Nitish made and handed
@@ -159,6 +160,7 @@ export default function Iteration05() {
                 : hasScreen(l.slot) ? <Screen key={l.id} slot={l.slot!} /> /* a device's screen, where the package's content for it was */
                 : SCREEN_ON[l.id] && OWN[l.id] ? <div key={l.id} className="nd-own nd-grp" ref={OWN[l.id] as React.RefObject<HTMLDivElement | null>}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></div> /* the monitor and what is on it, which move together by the monitor's own amount */
                 : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* a screen on a device painted into this layer (the watch on the organizer, the phone) */
+                : l.id === 'ashtray' ? <Fragment key={l.id}><Img l={l} onDone={done} /><Smoke /></Fragment> /* the live smoke, over the ashtray, where the package's still smoke was */
                 : <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}
             </div>
           ))}
