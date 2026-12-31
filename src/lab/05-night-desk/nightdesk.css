@@ -120,27 +120,26 @@
 .sc-w-day { top: 232px; font-weight: 600; font-size: 50px; letter-spacing: -.01em; }
 .sc-w-date { top: 294px; font-weight: 500; font-size: 50px; letter-spacing: -.01em; color: #a9a9ae; }
 .sc-flat { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-/* a box in the design's own pixels inside a sheet that is laid out at its shown size (Screens05, p487): never moved or faded itself */
-.sc-d { position: absolute; left: 0; top: 0; width: var(--dw); height: var(--dh); transform: scale(var(--z)); transform-origin: 0 0; }
-.sc-d.top { z-index: 2; }
-/* the iPad's slideshow. Its sheet is laid out at its shown size (p487), so the slide and the photo are sized in
-   parts of the sheet, and only the type is in the design's pixels (2,420 × 1,668), inside .sc-d. A photo runs 40 design
-   px past the sheet all round: the mask cuts the true screen, so no engine's rounding of the projection can leave a
-   sliver of the bare screen at an edge */
-.sc-slide, .sc-capfade { position: absolute; inset: 0; }
+/* the iPad's slideshow. Its sheet is laid out at its shown size (Screens05, p487–p488): the slide and the photo are sized
+   in parts of the sheet, and every measure from the design (2,420 × 1,668) is written times --z, the sheet's pixels per
+   design pixel. Nothing here may be laid out larger than it is shown. A photo runs 40 design px past the sheet all
+   round: the mask cuts the true screen, so no engine's rounding of the projection can leave a sliver of the bare
+   screen at an edge */
+.sc-slide { position: absolute; inset: 0; }
 .sc-slide.in { animation: sc-in 1.2s ease-in-out both; }
 .sc-ph { position: absolute; inset: -2.4% -1.65%; overflow: hidden; }
 .sc-ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: var(--k0); animation: sc-drift 7.2s linear both; will-change: transform; }
 .sc-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / 0) 34%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .6)); } /* darker at the foot for the caption, and a little at the top for the time (p471) */
-.sc-clock { position: absolute; right: 150px; top: 120px; display: flex; flex-direction: column; align-items: flex-end; color: rgb(255 255 255 / .86); font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 6px 40px rgb(0 0 0 / .28); }
-.sc-date { font-weight: 600; font-size: 92px; line-height: 1; letter-spacing: -.01em; margin-right: 10px; }
-.sc-time { font-weight: 600; font-size: 330px; line-height: 1; letter-spacing: -.035em; margin-top: 14px; }
-.sc-cap { position: absolute; left: 160px; right: 580px; bottom: 150px; font: 700 128px/1.1 'Inter', sans-serif; letter-spacing: -.02em; color: #fff; }
-.sc-slide.in .sc-capfade { animation: sc-in .6s ease .7s both; }
-.sc-slide.out .sc-capfade { opacity: 0; transition: opacity .4s ease; }
+.sc-clock { position: absolute; z-index: 2; right: calc(150px * var(--z)); top: calc(120px * var(--z)); display: flex; flex-direction: column; align-items: flex-end; color: rgb(255 255 255 / .86); font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 calc(6px * var(--z)) calc(40px * var(--z)) rgb(0 0 0 / .28); }
+.sc-date { font-weight: 600; font-size: calc(92px * var(--z)); line-height: 1; letter-spacing: -.01em; margin-right: calc(10px * var(--z)); }
+.sc-time { font-weight: 600; font-size: calc(330px * var(--z)); line-height: 1; letter-spacing: -.035em; margin-top: calc(14px * var(--z)); }
+.sc-cap { position: absolute; z-index: 1; left: calc(160px * var(--z)); right: calc(580px * var(--z)); bottom: calc(150px * var(--z)); font: 700 calc(128px * var(--z))/1.1 'Inter', sans-serif; letter-spacing: -.02em; color: #fff; }
+.sc-clock, .sc-cap { will-change: transform; } /* each a picture of its own, made at its own small size: left to the browser, the clock is sometimes drawn into a picture of the screen's whole box at the master's size and shrunk (p488) */
+.sc-slide.in .sc-cap { animation: sc-in .6s ease .7s both; }
+.sc-slide.out .sc-cap { opacity: 0; transition: opacity .4s ease; }
 @keyframes sc-in { from { opacity: 0; } }
 @keyframes sc-drift { from { transform: var(--k0); } to { transform: var(--k1); } }
-@media (prefers-reduced-motion: reduce) { .sc-slide, .sc-ph > img, .sc-capfade { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sc-slide, .sc-ph > img, .sc-cap { animation: none !important; transition: none !important; } }
 
 /* the live smoke (Smoke05): a small canvas over the ashtray, shown larger than it is drawn, which softens it as smoke is soft */
 .nd-smoke { pointer-events: none; }

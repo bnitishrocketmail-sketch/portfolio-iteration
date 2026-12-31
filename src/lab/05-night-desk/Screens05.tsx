@@ -90,7 +90,7 @@ function IpadSlideshow() {
         <div key={k} className={`sc-slide${k === at.i ? (at.prev == null ? ' first' : ' in') : ' out'}`}>
           <div className="sc-ph"><img src={p.src} alt="" draggable={false} decoding="async"
             style={{ '--k0': `translate(${d.x0}%, ${d.y0}%) scale(${d.s0})`, '--k1': `translate(${d.x1}%, ${d.y1}%) scale(${d.s1})` } as CSSProperties} /></div>
-          <div className="sc-capfade"><div className="sc-d"><span className="sc-cap">{p.caption}</span></div></div>
+          <span className="sc-cap">{p.caption}</span>
         </div>
       );
     })}
@@ -107,10 +107,10 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['Jan',
 function IpadClock() {
   const now = useMinute(); /* on the minute (declared with the watch, below) */
   return (
-    <div className="sc-d top"><div className="sc-clock" aria-hidden="true">
+    <div className="sc-clock" aria-hidden="true">
       <span className="sc-date">{DAYS[now.getDay()]} {now.getDate()} {MONTHS[now.getMonth()]}</span>
       <span className="sc-time">{now.getHours() % 12 || 12}:{String(now.getMinutes()).padStart(2, '0')}</span>
-    </div></div>
+    </div>
   );
 }
 
@@ -216,10 +216,13 @@ export const SCREEN_ON: Record<string, string> = { organizer: 'watch', phone: 'p
    The cure, for the slots in `FIT`: the sheet is laid out at about the size it has on the page — the design's size
    times `--z` — and enlarged back by the same factor in front of the projection, so where it stands is unchanged and
    nothing is shrunk afterwards. `--z` follows the stage's scale (`--k`, set on the stage by Iteration05) and is the
-   shown size times `OVER` (1). What is written in the design's own pixels (the clock, a caption) goes in an `.sc-d` box,
-   which is the design's size scaled by `--z`: the browser draws type and pictures through a plain scale properly.
-   Anything that moves or fades must be a box of the sheet's own (small) layout, never a box inside `.sc-d` — a moving
-   or fading box is again a picture of its own at its layout's size. */
+   shown size times `OVER` (1): one pixel of the design is `--z` pixels of the sheet.
+   p488 — everything on such a sheet is sized in the sheet's own small pixels: a design measure n is written
+   `calc(n px * var(--z))`, type included (the date line comes to 4 to 8 px). p487 had kept the type in the design's
+   pixels inside a box scaled down by `--z`; he still saw the clock and the text rough, and so did a close-up taken in
+   the Claude app's browser on his Mac. The reason: the clock lies over the moving photo, so the browser keeps it as a
+   picture of its own too, and it made that picture at the box's full 2,420 px and shrank it — the same fault, one
+   level down. So: no box on a fitted sheet may be laid out larger than it is shown, whatever transform it carries. */
 const FIT = new Set(['ipad']);
 const OVER = 1; /* how much larger than shown the sheet is laid out. Tried at 1, 1.25 and 2 (close-ups at three window sizes): 1 gives the cleanest type; at 2 the letters start to break up again on an ordinary-density screen. The photos grow up to 12% as they drift, which at this size does not show */
 
@@ -229,7 +232,7 @@ export function Screen({ slot }: { slot: string }) {
   const [w, h] = s.designSize, fit = FIT.has(slot);
   return (
     <div className={`nd-l nd-screen${SCREENS[slot].bare ? ' bare' : ''}`} data-slot={slot} role="img" aria-label={SCREENS[slot].label}
-      style={{ left: m.x, top: m.y, width: m.w, height: m.h, WebkitMask: mask, mask, ...(fit ? { '--z': `calc(var(--k, 1) * ${+(OVER * m.w / w).toFixed(5)})`, '--dw': `${w}px`, '--dh': `${h}px` } : {}) } as CSSProperties}>
+      style={{ left: m.x, top: m.y, width: m.w, height: m.h, WebkitMask: mask, mask, ...(fit ? { '--z': `calc(var(--k, 1) * ${+(OVER * m.w / w).toFixed(5)})` } : {}) } as CSSProperties}>
       <div className="sc-flat" style={fit
         ? { width: `calc(${w}px * var(--z))`, height: `calc(${h}px * var(--z))`, transform: `${projection(s, m.x, m.y)} scale(calc(1 / var(--z)))` }
         : { width: w, height: h, transform: projection(s, m.x, m.y) }}>
