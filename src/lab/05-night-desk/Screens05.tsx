@@ -88,9 +88,9 @@ function IpadSlideshow() {
       const p = PHOTOS[k], d = DRIFTS[k % DRIFTS.length];
       return (
         <div key={k} className={`sc-slide${k === at.i ? (at.prev == null ? ' first' : ' in') : ' out'}`}>
-          <img src={p.src} alt="" draggable={false} decoding="async"
-            style={{ '--k0': `translate(${d.x0}%, ${d.y0}%) scale(${d.s0})`, '--k1': `translate(${d.x1}%, ${d.y1}%) scale(${d.s1})` } as CSSProperties} />
-          <span className="sc-cap">{p.caption}</span>
+          <div className="sc-ph"><img src={p.src} alt="" draggable={false} decoding="async"
+            style={{ '--k0': `translate(${d.x0}%, ${d.y0}%) scale(${d.s0})`, '--k1': `translate(${d.x1}%, ${d.y1}%) scale(${d.s1})` } as CSSProperties} /></div>
+          <div className="sc-capfade"><div className="sc-d"><span className="sc-cap">{p.caption}</span></div></div>
         </div>
       );
     })}
@@ -107,10 +107,10 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONTHS = ['Jan',
 function IpadClock() {
   const now = useMinute(); /* on the minute (declared with the watch, below) */
   return (
-    <div className="sc-clock" aria-hidden="true">
+    <div className="sc-d top"><div className="sc-clock" aria-hidden="true">
       <span className="sc-date">{DAYS[now.getDay()]} {now.getDate()} {MONTHS[now.getMonth()]}</span>
       <span className="sc-time">{now.getHours() % 12 || 12}:{String(now.getMinutes()).padStart(2, '0')}</span>
-    </div>
+    </div></div>
   );
 }
 
@@ -207,13 +207,32 @@ export const hasScreen = (slot?: string) => !!slot && slot in SCREENS;
 /* screens that stand on a device painted into another layer, drawn straight after that layer: its id → the screen */
 export const SCREEN_ON: Record<string, string> = { organizer: 'watch', phone: 'phone', monitor: 'monitor' };
 
+/* p487 — a screen drawn at the size it is shown (31 Dec, Nitish, of the iPad: "the text seems a little low resolution,
+   or the all over picture looks like it is grainy. Some sort of weird effect is going on there").
+   The cause: the iPad's flat sheet is 2,420 px wide and is shown about 150 to 190 px wide. A sheet carried by a
+   perspective transform is a picture of its own to the browser, drawn at the sheet's full size and then shrunk about
+   fifteen times by the graphics card, which shrinks by sampling a few pixels and skipping the rest: letters lose parts
+   of their strokes and a photo turns to grain.
+   The cure, for the slots in `FIT`: the sheet is laid out at about the size it has on the page — the design's size
+   times `--z` — and enlarged back by the same factor in front of the projection, so where it stands is unchanged and
+   nothing is shrunk afterwards. `--z` follows the stage's scale (`--k`, set on the stage by Iteration05) and is the
+   shown size times `OVER` (1). What is written in the design's own pixels (the clock, a caption) goes in an `.sc-d` box,
+   which is the design's size scaled by `--z`: the browser draws type and pictures through a plain scale properly.
+   Anything that moves or fades must be a box of the sheet's own (small) layout, never a box inside `.sc-d` — a moving
+   or fading box is again a picture of its own at its layout's size. */
+const FIT = new Set(['ipad']);
+const OVER = 1; /* how much larger than shown the sheet is laid out. Tried at 1, 1.25 and 2 (close-ups at three window sizes): 1 gives the cleanest type; at 2 the letters start to break up again on an ordinary-density screen. The photos grow up to 12% as they drift, which at this size does not show */
+
 export function Screen({ slot }: { slot: string }) {
   const s = SLOTS[slot], m = s.mask ?? { src: '', x: s.rect[0], y: s.rect[1], w: s.rect[2], h: s.rect[3] };
   const mask = m.src ? `url(/d4/${m.src}) 0 0 / 100% 100% no-repeat` : undefined;
+  const [w, h] = s.designSize, fit = FIT.has(slot);
   return (
     <div className={`nd-l nd-screen${SCREENS[slot].bare ? ' bare' : ''}`} data-slot={slot} role="img" aria-label={SCREENS[slot].label}
-      style={{ left: m.x, top: m.y, width: m.w, height: m.h, WebkitMask: mask, mask }}>
-      <div className="sc-flat" style={{ width: s.designSize[0], height: s.designSize[1], transform: projection(s, m.x, m.y) }}>
+      style={{ left: m.x, top: m.y, width: m.w, height: m.h, WebkitMask: mask, mask, ...(fit ? { '--z': `calc(var(--k, 1) * ${+(OVER * m.w / w).toFixed(5)})`, '--dw': `${w}px`, '--dh': `${h}px` } : {}) } as CSSProperties}>
+      <div className="sc-flat" style={fit
+        ? { width: `calc(${w}px * var(--z))`, height: `calc(${h}px * var(--z))`, transform: `${projection(s, m.x, m.y)} scale(calc(1 / var(--z)))` }
+        : { width: w, height: h, transform: projection(s, m.x, m.y) }}>
         {SCREENS[slot].draw()}
       </div>
     </div>

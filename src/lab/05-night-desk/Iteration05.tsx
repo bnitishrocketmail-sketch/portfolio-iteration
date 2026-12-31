@@ -137,7 +137,7 @@ export default function Iteration05() {
       <div className="nd-fit" ref={fit}>
         {/* the place is part of the transform, not left/top: a half-pixel left or top is snapped to a whole pixel by the browser, a transform is not */}
         <div className={`nd-stage${ready && t.k ? ' on' : ''}${cards.arrange ? ' arranging' : ''}`} role="img" aria-label="Nitish at his desk at night, beneath five framed prints of his design work"
-          style={{ width: CANVAS.w, height: CANVAS.h, transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})` }}>
+          style={{ width: CANVAS.w, height: CANVAS.h, transform: `translate(${t.x}px, ${t.y}px) scale(${t.k})`, '--k': t.k || 1 /* the stage's scale, for what is drawn at the size it is shown (Screens05, p487) */ } as React.CSSProperties}>
           {DEPTHS.map(d => (<Fragment key={d}>
             {d === 'foreground' && <div className="nd-depth nd-float" ref={planes.float as React.RefObject<HTMLDivElement | null>}><Floats layout={cards.layout} arrange={cards.arrange} place={cards.place} /></div> /* his floating cards: over the wall and the desk, behind him */}
             <div className={`nd-depth nd-${d}`} ref={BOX[d]}>
