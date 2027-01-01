@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ASSIGNMENTS04, HOME04, LAB04, LINKS, NAV04 as NAV, PROJECT_TABS04, PROJECTS04, type ViewName } from '../../lib/data';
+import { ASSIGNMENTS04, HOME04, LAB04, LAB_COVERS04, LINKS, NAV04 as NAV, PROJECT_TABS04, PROJECTS04, type ViewName } from '../../lib/data';
 import { useTheme } from '../../lib/theme';
 import Island from '../../components/island/Island';
 import { PhotoStack } from '../../components/tiles/Tiles';
@@ -471,6 +471,8 @@ export default function Iteration04() {
   const tweaks = useMemo(() => withPublished(isDark, stored), [isDark, stored]); /* the published set under this browser's own (tokens.ts, 5 Nov) */
   const picV = tweaks['--pic-v'] ?? 'illo-bw'; /* the drawing in black and white by default (28 Oct, his desktop settings, then his phone's) */
   const [deskTest] = useState(readDeskTest); /* the flag itself is read in testFlags04.ts (p510), where the other tries ask for it too */
+  /* the Lab's list on the test version: the two studies in the Lab handoff's style show its covers' artwork (p522, LAB_COVERS04) */
+  const labItems = useMemo(() => (deskTest ? LAB04.map(p => (LAB_COVERS04[p.id] ? { ...p, cover: LAB_COVERS04[p.id] } : p)) : LAB04), [deskTest]);
   /* p514 (Nitish, 1 Jan 2027: "we will remove these controls … including the older parallax effect and its assets … the idea is to keep the
      website as light as possible, since the new parallax that we've done is already lighter weight"): on the test version the spatial
      picture — the drawing warped by its depth map in WebGL, with the five files it fetches from /depth/ — never starts. On the desktop the
@@ -590,8 +592,8 @@ export default function Iteration04() {
           /* the experiments (Lab04.tsx); the Motion system's card opens its page */
           <motion.div key={lid ? `lab-${lid}` : 'lab'} className="page4" {...PAGE_IN}>
             {/* the Lab is the Projects page with the Lab's list (23 Oct); the Motion system's arrow opens its page */}
-            {lid ? <Case04 id={lid} items={LAB04} backTo="Lab" back={() => go('lab')} onOpen={id => (id === 'motion-system' && !deskTest ? go('motion') : go('lab', id))} />
-              : <Projects04 items={LAB04} title="Lab" note="Experiments: the rigs, the plugin, the systems and the concepts, built to be played with." onOpen={id => (id === 'motion-system' && !deskTest ? go('motion') : go('lab', id))} /> /* on test (p517) the Motion design system's card opens its Lab study; without the flag, its own pages as before */}
+            {lid ? <Case04 id={lid} items={labItems} backTo="Lab" back={() => go('lab')} onOpen={id => (id === 'motion-system' && !deskTest ? go('motion') : go('lab', id))} />
+              : <Projects04 items={labItems} title="Lab" note="Experiments: the rigs, the plugin, the systems and the concepts, built to be played with." onOpen={id => (id === 'motion-system' && !deskTest ? go('motion') : go('lab', id))} /> /* on test (p517) the Motion design system's card opens its Lab study; without the flag, its own pages as before */}
           </motion.div>
         ) : tab === 'articles' ? (
           <motion.div key={tab} className="page4" {...PAGE_IN}>

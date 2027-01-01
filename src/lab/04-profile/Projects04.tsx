@@ -44,7 +44,7 @@ function Visual({ p, on, mid = false }: { p: Project; on: boolean; mid?: boolean
   /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on its own ground —
      shown and faded as every project's visual is. The handoff's small picture on the folded card and its hover were taken out in p497 (Nitish:
      "Let's keep it the way that we have been handling till now with other projects. We'll keep the thumbnail image") */
-  if (c && 'image' in c) return <div className={`pp4-vl pp4-art${c.flat ? ' flat' : ''}`} style={{ background: c.bg }}><img src={c.image} alt="" draggable={false} decoding="async" /></div>;
+  if (c && 'image' in c) return <div className={`pp4-vl pp4-art${c.flat ? ' flat' : ''}${c.fill ? ' fill' : ''}`} style={{ background: c.bg, ...(c.fill ? { '--art-x': c.fill.x, '--art-y': c.fill.y } : null) } as React.CSSProperties}><img src={c.image} alt="" draggable={false} decoding="async" /></div>;
   if (c && 'lottie' in c) return <div className="pp4-vl" style={{ background: c.bg }}><Lottie className="pp4-vl-in" src={c.lottie} still={c.still} playing={on && !reduce} /></div>;
   if (c && 'comp' in c && c.comp === 'motion') return <div className="pp4-vms"><MotionThumb on={on} /></div>;
   if (c && 'comp' in c) return <div className="pp4-vc">{c.comp === 'fintech' ? <Fintech3D on={on} fit={.95} at={mid ? 50 : 66} /> : <Launches3D on={on} fit={.95} at={mid ? 50 : 66} />}</div>;
@@ -70,7 +70,8 @@ function useDark(p: Project) {
 }
 function Card({ children, p, open, flat = false, ...rest }: { children: React.ReactNode; p: Project; open: boolean; flat?: boolean /* the phone: the text sits under the visual, not on it, so it keeps its ink */ } & React.ComponentProps<typeof motion.article>) {
   const dark = useDark(p);
-  return <motion.article {...rest} data-id={p.id} className={`pp4-card${open ? ' open' : ''}${open && dark && !flat ? ' inv' : ''}${p.cover && 'image' in p.cover ? ' art' : ''}`}>{children}</motion.article>;
+  const ink = p.cover && 'image' in p.cover ? p.cover.ink : undefined; /* a picture that brings its text colour (p522) */
+  return <motion.article {...rest} style={ink ? { ...rest.style, '--art-ink': ink } as typeof rest.style : rest.style} data-id={p.id} className={`pp4-card${open ? ' open' : ''}${open && dark && !flat ? ' inv' : ''}${p.cover && 'image' in p.cover ? ' art' : ''}`}>{children}</motion.article>;
 }
 
 const OPEN = .58; /* the open card, of the viewport's width (ref 7: 66% with two folded; five here) */

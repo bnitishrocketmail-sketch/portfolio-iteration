@@ -817,7 +817,7 @@ button.sw4-hit { cursor: pointer; }
 /* on a dark visual (Projects04 useDark): the open layout's ink becomes the card's light grey — title, blurb, meta, the
    chips and their panel (all drawn from the ink) — the letter too, and the arrow turns light with a dark mark */
 .pp4-card.inv { --ink-dark: var(--pcard-open-ink); }
-.pp4-card.inv .pp4-open { --pcard-open-ink: var(--pcard-open); }
+.pp4-card.inv .pp4-open { --pcard-open-ink: var(--art-ink, var(--pcard-open)); } /* --art-ink: a picture's own text colour, when it brings one (the Lab covers', p522) */
 .pp4-card.inv .pletter { color: var(--pcard-open); }
 .pp4-card.inv .pp4-arrow { color: var(--ink-dark); }
 .pp4-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -839,6 +839,7 @@ button.sw4-hit { cursor: pointer; }
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent), linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent), linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 @media (min-width: 1025px) and (max-height: 720px) { .pp4-art { --art-h: 81cqh; } }
 .pp4-art.flat img { --by: 0px; } /* its top and bottom are the ground's own colour: nothing to dissolve (OneApp's two logos sit there and went faint) */
+.pp4-art.fill img { left: auto; right: 0; top: 0; translate: none; width: auto; height: 100%; aspect-ratio: 1; -webkit-mask-image: none; mask-image: none; } /* the Lab's two pictures (p522): square, on a see-through ground, as tall as the card and at its right edge — the card's ground is the picture's, so nothing dissolves */
 .pp4-card.art.open .pp4-cover .pletter { opacity: 0; }
 .pp4-vid.side { inset: auto; top: 50%; height: var(--vid-h, 92%); width: auto; right: 4%; transform: translateY(-50%); object-fit: contain; -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); } /* the phone whole, at its own proportion (the clip is cropped round it), centred on the card's height, at the card's right (4% in: a long title, Swiggy's, ran into it when it was centred at 68%) */
 /* the parts (28 Oct, Nitish: centred on the card's height they floated away from their title — "top align them…
@@ -1166,6 +1167,7 @@ button.sw4-hit { cursor: pointer; }
   .pp4-cover { display: contents; }
   .pp4-vis { position: relative; inset: auto; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(var(--r) * var(--ios-k, 1)) calc(var(--r) * var(--ios-k, 1)) 0 0; corner-shape: var(--ios-shape, round); -webkit-mask-image: linear-gradient(#000 0 0); /* the card's top corners, for Safari's clip */ background: color-mix(in srgb, var(--pcard-open-ink) 7%, var(--pcard-open)); }
   .pp4-vis:has(.pp4-art) { aspect-ratio: 700 / 756; } /* a card's own picture (p494): whole, in a box of its proportion */
+  .pp4-art.fill img { height: auto; width: calc(50cqw / (1 - var(--art-x, .5))); top: 50%; translate: 0 calc(-100% * var(--art-y, .5)); } /* the Lab's two (p522): no text beside the picture here, so its art is centred in the box — the square stays at the box's right edge (its rings end there, as at the card's) and is sized so the art's middle falls on the box's; up or down by the art's own middle */
   .pp4-vis:has(.pp4-vc) { background: none; } .pp4-card:has(.pp4-vc) { background: linear-gradient(transparent 60px, var(--pcard-open) 0); } /* under a scene, no light ground at the top corners (it showed through their anti-aliased curve, 26 Oct): the box's own goes, and the card's starts below them, under the scene */
   .pp4-ph { right: auto; left: 50%; translate: -50% -50%; height: 84%; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .35); } /* centred in the phone's visual box */
   .pp4-vid.side { right: auto; left: 50%; transform: translate(-50%, -50%); height: 92%; } /* the phone's short visual box keeps the clips at its height (a project's own size is the desktop card's) */ .pp4-vl-in { left: 4%; right: 4%; } .pp4-vms { left: 12px; right: 12px; top: 12px; bottom: 12px; } /* each scene centred in its box */

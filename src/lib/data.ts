@@ -9,7 +9,7 @@ export type Project = {
   features?: string[]; /* listed beside the visual where there's room (RideQuest's, 23 Oct) */
   featuresTitle?: string; /* the list's heading */
   href?: string; /* a project that lives elsewhere: its card's arrow is a link out to it (Coin Rig's plugin page, 28 Oct) */
-  cover?: { video: string; poster: string; tall?: { video: string; poster: string } /* the same clip with more of its own ground above and below, for a card that is about square (p515) */; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; bg: string; flat?: boolean } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
+  cover?: { video: string; poster: string; tall?: { video: string; poster: string } /* the same clip with more of its own ground above and below, for a card that is about square (p515) */; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; bg: string; flat?: boolean; ink?: string /* the colour of the card's text over this picture, when the picture's own source has one (the Lab covers' text colours, p522); otherwise the card's usual light ink */; fill?: { x: number; y: number } /* a square picture on a see-through ground, as tall as the card and at its right edge, the card's ground (`bg`) showing through (the Lab's two cards, p522); x, y: where its art's middle is in the square (0–1), for the phone's box, which centres the art */ } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
 };
 
 /* PLACEHOLDER set: these are projects I know exist; confirm which are showable. */
@@ -76,6 +76,15 @@ export const MOTION_SYSTEM: Project = { id: 'motion-system', title: 'Motion desi
   blurb: 'One set of motion decisions, defined once and inherited by every screen.', tags: ['Motion tokens', 'Interaction', 'System'],
   cover: { comp: 'motion' } }; /* its open card plays the system's journey phone beside the three levels (MotionThumb) */
 export const LAB04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM, ...pick(['coin-rig', 'ridequest'])];
+/* The Lab list's new thumbnails for the two studies in the Lab handoff's style, on test (p522; Nitish, 2 Jan 2027: "the thumbnails of
+   these need to be updated on the labs page as well"). Each is the handoff cover's artwork without the cover's own words (the card has its
+   title, line and list), drawn from the cover's live layers by tools/lab-study/card-art.mjs on a see-through ground; `bg` is the cover's own
+   ground, word for word from the handoff's sheet (.hero-nav, .hero-motion), so picture and card meet without an edge; `ink` is the colour the cover sets its own words in on that ground. Iteration04 puts
+   these in LAB04's place when the test flag is on; the live Lab keeps the recording and the MotionThumb scene. */
+export const LAB_COVERS04: Record<string, Project['cover']> = {
+  'swiggy-nav': { image: '/cases/lab/card-swiggy-nav.webp', bg: 'radial-gradient(circle at 95% 0%, #ffac53, transparent 62%), linear-gradient(120deg, #ff6d12, #fb4900 52%, #ec4000)', ink: '#fff8ed', fill: { x: .695, y: .52 } },
+  'motion-system': { image: '/cases/lab/card-motion-system.webp', bg: 'radial-gradient(ellipse at 88% 85%, #32382c, transparent 35%), radial-gradient(ellipse at 56% 5%, #303238, transparent 48%), linear-gradient(140deg, #222328, #111216 75%)', ink: '#fafafa', fill: { x: .56, y: .52 } },
+};
 /* The Projects page's second list, on test (p489; 1 Jan 2027, Nitish: "I am planning to add the assignments that I have
    done in previous months… this will live in projects page, but then now there are two pills on the top near projects.
    So one about the projects that are already there… with the companies that I've worked with… and the other one is about
