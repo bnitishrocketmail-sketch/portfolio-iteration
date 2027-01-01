@@ -20,6 +20,14 @@ const src = process.argv[2]; if (!src) throw new Error('give the handoff folder'
 /* every picture's width and height (assets.py writes it): a picture that waits to load keeps its place at its own
    proportion, so the page does not grow under the reader and the index lands where it points (p493) */
 const SIZES = JSON.parse(fs.readFileSync(new URL('./sizes.json', import.meta.url), 'utf8'));
+/* and the size each was designed at (p502): the pages were laid out round the first handoffs' pictures, at their own pixel
+   sizes. The replacements of 1 Jan 2027 are the same pictures at up to three times that (assets.py). A picture's place is
+   kept by its design proportion, as before, and the browser is told how dense the file is — `srcset="… 3x"`, with no
+   `src` beside it, which the browser would take as the same file at 1x on a 1x screen — so its natural size is still the
+   design size: nothing that was sized by the picture itself (the viewer's fitted view) changes. */
+const DESIGN = JSON.parse(fs.readFileSync(new URL('./design-sizes.json', import.meta.url), 'utf8'));
+const AR = Object.fromEntries(Object.entries(SIZES).map(([k, [w, h]]) => { const [dw, dh] = DESIGN[k] ?? [w, h]; return [k, dw + '/' + dh]; }));
+const DENS = Object.fromEntries(Object.entries(SIZES).filter(([k, [w]]) => DESIGN[k] && w / DESIGN[k][0] > 1.01).map(([k, [w]]) => [k, +(w / DESIGN[k][0]).toFixed(3)]));
 const out = 'src/lab/04-profile/assign';
 const VARS = ['ink', 'sheet', 'drop', 'p', 'r', 'y', 'h', 'left', 'space', 'max', 'accent', 'pale', 'deep'];
 const reVar = new RegExp(`--(${VARS.join('|')})(?![\\w-])`, 'g');
@@ -80,7 +88,7 @@ must("'use strict';\n", '');
 must('company:"CashKaro",year:""', 'company:"CashKaro",year:"2026"');
 must("const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];\n", '');
 must("function img(id,cl='',alt=''){return `<img class=\"${cl}\" src=\"assets/${id}.${id==='y-hero'?'jpeg':'png'}\" alt=\"${alt}\" draggable=\"false\">`}",
-  "const BASE='/cases/assignments/',AR=" + JSON.stringify(Object.fromEntries(Object.entries(SIZES).map(([k, [w, h]]) => [k, w + '/' + h]))) + ";\nexport function img(id,cl='',alt='',eager=false){return `<img class=\"${cl}\" src=\"${BASE}${id}.webp\" alt=\"${alt}\" draggable=\"false\" decoding=\"async\"${AR[id]?' style=\"--ar:'+AR[id]+'\"':''}${eager?'':' loading=\"lazy\"'}>`}");
+  "const BASE='/cases/assignments/',AR=" + JSON.stringify(AR) + ",DENS=" + JSON.stringify(DENS) + ";\nexport function img(id,cl='',alt='',eager=false){return `<img class=\"${cl}\" ${DENS[id]?'srcset=\"'+BASE+id+'.webp '+DENS[id]+'x\"':'src=\"'+BASE+id+'.webp\"'} alt=\"${alt}\" draggable=\"false\" decoding=\"async\"${AR[id]?' style=\"--ar:'+AR[id]+'\"':''}${eager?'':' loading=\"lazy\"'}>`}");
 { const ids = new Set([...code.matchAll(/'([sydc]-[a-z0-9-]+)'|"([sydc]-[a-z0-9-]+)"/g)].map(m => m[1] || m[2])); const lost = [...ids].filter(i => !SIZES[i]); if (lost.length) throw new Error('no picture for: ' + lost.join(' ') + ' — run tools/assignments/assets.py'); }
 /* the cover's own pictures load at once (the rest wait until they are near the view): inside hero(), img → imgE */
 { const a = code.indexOf('function hero('), b = code.indexOf('const captions='); if (a < 0 || b < a) throw new Error('no hero()');
