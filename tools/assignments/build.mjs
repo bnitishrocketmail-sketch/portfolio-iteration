@@ -76,6 +76,8 @@ const end = js.findIndex(l => l.startsWith('function project(')); if (end < 0) t
 let code = js.join('\n');
 const must = (a, b) => { if (!code.includes(a)) throw new Error('not found: ' + a.slice(0, 50)); code = code.replace(a, b); };
 must("'use strict';\n", '');
+/* CardGenius's year: the handoff leaves it out ("absent from the source"); Nitish, 1 Jan 2027: "Cash Karo assignment was in last year, August somewhere, I think" — so 2026, as the other three show their year (p495) */
+must('company:"CashKaro",year:""', 'company:"CashKaro",year:"2026"');
 must("const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];\n", '');
 must("function img(id,cl='',alt=''){return `<img class=\"${cl}\" src=\"assets/${id}.${id==='y-hero'?'jpeg':'png'}\" alt=\"${alt}\" draggable=\"false\">`}",
   "const BASE='/cases/assignments/',AR=" + JSON.stringify(Object.fromEntries(Object.entries(SIZES).map(([k, [w, h]]) => [k, w + '/' + h]))) + ";\nexport function img(id,cl='',alt='',eager=false){return `<img class=\"${cl}\" src=\"${BASE}${id}.webp\" alt=\"${alt}\" draggable=\"false\" decoding=\"async\"${AR[id]?' style=\"--ar:'+AR[id]+'\"':''}${eager?'':' loading=\"lazy\"'}>`}");

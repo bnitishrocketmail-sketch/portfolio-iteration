@@ -88,11 +88,15 @@ export const QUALIFYING04: Project[] = [
   assignment('spinny-test-drive', 'Test drive & car booking', 'Spinny', '2026', 'S', '#64229F', '#F3EDFC', 'A timeline for the test drive, the reservation and the loan check.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('spinny', 'linear-gradient(150deg, #fbf7ff, #e4d4ff 47%, #f8f4ff)')),
   assignment('yesmadam-babysitter', 'Babysitter at home', 'YesMadam', '2026', 'Y', '#9F104B', '#FCEEF1', 'Helping parents choose a sitter and book someone familiar next time.', ['Design challenge', 'User research', 'UI/UX'], thumb('yesmadam', '#ffede4', true)),
   assignment('oneapp-home-services', 'OneApp in Germany & Greece', 'DTDL', '2026', 'O', '#C70062', '#FCE9F3', 'Exploring a home services partnership with Urban Company.', ['Design challenge', 'Product design', 'Localisation'], thumb('oneapp', '#d5066e', true)),
-  assignment('cardgenius', 'CardGenius', 'CashKaro', '', 'C', '#205577', '#E8F0F5', 'Matching credit cards to the way people spend each month.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('cardgenius', 'radial-gradient(ellipse at 53% 51%, #385782 0%, #1a2e49 40%, #101b2e 79%)')),
+  assignment('cardgenius', 'CardGenius', 'CashKaro', '2026', 'C', '#205577', '#E8F0F5', 'Matching credit cards to the way people spend each month.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('cardgenius', 'radial-gradient(ellipse at 53% 51%, #385782 0%, #1a2e49 40%, #101b2e 79%)')),
 ];
 export const ASSIGNMENTS04: Project[] = [...QUALIFYING04, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
 export const PROJECT_TABS04 = [
-  { id: 'work', label: 'Company work', items: PROJECTS04, note: 'Product work: features, motion and campaigns for the companies I’ve worked with.' },
+  /* the first pill's name (p495): "Company work" went — Nitish, 1 Jan 2027: "company work is not a word that I'm satisfied with… we can look
+     into some other name for the first tab, the default one". "Product work" is a draft for him to change: it is the page's own word for
+     this list (its note began with it — with the pill saying it, the note here starts after it). Not "Live" or "Shipped": I can't confirm
+     every project in the list is live. */
+  { id: 'work', label: 'Product work', items: PROJECTS04, note: 'Features, motion and campaigns for the companies I’ve worked with.' },
   { id: 'assignments', label: 'Qualifying assignments', items: ASSIGNMENTS04, note: 'Assignments from the qualifying rounds of hiring for senior product design roles.' },
 ];
 

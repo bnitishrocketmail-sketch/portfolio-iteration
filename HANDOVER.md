@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p494. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p495. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p494. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p495 "Subject" /abs/path/e495.txt
+scripts/ship.sh p496 "Subject" /abs/path/e496.txt
 ```
 
-`e495.txt` holds the log entry, starting `- p495 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p495.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e496.txt` holds the log entry, starting `- p496 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p496.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -52,7 +52,7 @@ scripts/ship.sh p495 "Subject" /abs/path/e495.txt
 - `?test=off` shows the old home (4 project cards, Off duty). On by default: 3 project cards, See more link, the two multi-purpose cards.
 - `?card=tiles` shows the earlier two square tiles; `?card=p1`…`m3` holds one data card.
 - `?frame=open|solid`.
-- `/lab/04-profile/projects?assignments=on` (p489, on test): the Projects page with two pills, "Company work" and "Qualifying assignments" (`PROJECT_TABS04`, `ASSIGNMENTS04` in `src/lib/data.ts`; `tabs` in `Projects04.tsx`). `?assignments=off` ends it. Without the flag the page is unchanged.
+- `/lab/04-profile/projects?assignments=on` (p489, on test): the Projects page with two pills, "Product work" (a draft since p495: he did not like "Company work" and has not picked a name) and "Qualifying assignments" (he said this one is fine) (`PROJECT_TABS04`, `ASSIGNMENTS04` in `src/lib/data.ts`; `tabs` in `Projects04.tsx`). `?assignments=off` ends it. Without the flag the page is unchanged.
 - `/lab/04-profile/workflow?workflow=hands` (p481, on test): the Workflow page with the two hands. `?workflow=hands-first` is the first default camera and pill places, kept at his request; `?workflow=off` ends the test. Without the flag the page is unchanged.
 
 ## Things that bite
@@ -89,7 +89,7 @@ scripts/ship.sh p495 "Subject" /abs/path/e495.txt
 
 ## Open: waiting on Nitish
 
-- p489–p494, the qualifying assignments (on test behind `?assignments=on`, NOT live until he says: "let's finalize everything first"): the two pills on Projects (p489) and the four pages in the style of ChatGPT's handoff — its second draft since p493 (1 Jan 2027, `Portfolio-Claude-Handoff-v2.zip`: six chapters a page in the presentations' own order, because he was "not completely satisfied" with the first draft's information hierarchy). The pages are the handoff's markup and styles brought in by `tools/assignments/build.mjs` and `assets.py` (sources in `tools/assignments/handoff`, output in `src/lab/04-profile/assign` and `public/cases/assignments`; never edit `assign.css` or `studies.js` by hand — edit `assign-host.css`, `Assign04.tsx` or the tool). If he sends a newer handoff: replace the source files, rerun both tools (assets.py also writes `sizes.json`, which build.mjs needs), rerun the class-clash scan described in build.mjs, and compare with the handoff's own `index.html` at the same column width. The four cards on Projects carry the handoff's thumbnails since p494 (`cover: { image, small, bg, flat }` in `src/lib/data.ts`, `.pp4-art` / `.pp4-crop` in `profile.css`; `assets.py` makes `thumb-<slug>.webp` and `-s.webp` from the handoff's `thumbnails/`): whole and centred on any card shape, its edges dissolving into the project's ground where the card is another shape than 700 × 756 — filling the card was tried and ran under the title on short wide cards, do not go back to it. Swiggy nav and the motion system, in the same list, keep their own covers and have no folded picture. Left out of the handoff on purpose: its own Projects listing ("Focus / All four"), rail and shortcuts — 04 has its own. Waiting on him: whether the pages should say "qualifying" where the handoff says "Design challenge" / "Interview assignment" (asked after p492, not answered); when to take the flag off and go live.
+- p489–p495, the qualifying assignments (on test behind `?assignments=on`, NOT live until he says: "let's finalize everything first"): the two pills on Projects (p489) and the four pages in the style of ChatGPT's handoff — its second draft since p493 (1 Jan 2027, `Portfolio-Claude-Handoff-v2.zip`: six chapters a page in the presentations' own order, because he was "not completely satisfied" with the first draft's information hierarchy). The pages are the handoff's markup and styles brought in by `tools/assignments/build.mjs` and `assets.py` (sources in `tools/assignments/handoff`, output in `src/lab/04-profile/assign` and `public/cases/assignments`; never edit `assign.css` or `studies.js` by hand — edit `assign-host.css`, `Assign04.tsx` or the tool). If he sends a newer handoff: replace the source files, rerun both tools (assets.py also writes `sizes.json`, which build.mjs needs), rerun the class-clash scan described in build.mjs, and compare with the handoff's own `index.html` at the same column width. The four cards on Projects carry the handoff's thumbnails since p494 (`cover: { image, small, bg, flat }` in `src/lib/data.ts`, `.pp4-art` / `.pp4-crop` in `profile.css`; `assets.py` makes `thumb-<slug>.webp` and `-s.webp` from the handoff's `thumbnails/`): whole and centred on any card shape, its edges dissolving into the project's ground where the card is another shape than 700 × 756 — filling the card was tried and ran under the title on short wide cards, do not go back to it. Swiggy nav and the motion system, in the same list, keep their own covers and have no folded picture. Left out of the handoff on purpose: its own Projects listing ("Focus / All four"), rail and shortcuts — 04 has its own. CardGenius shows 2026 since p495 (he said August of last year, "I think"; the tool patches the handoff's empty year). Waiting on him: whether the pages should say "qualifying" where the handoff says "Design challenge" / "Interview assignment" (asked after p492, not answered); the first pill's name; when to take the flag off and go live.
 
 - p481: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
 - p442: on short screens the pills on the two back project cards sit partly behind the card in front. He was told and shown; his call whether to keep that or keep the pills whole with less overlap (the widget would then be 95 px at 1280×800, not 123).
