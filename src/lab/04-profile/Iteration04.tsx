@@ -470,7 +470,14 @@ export default function Iteration04() {
   const [stored, setTweaks] = useState<Record<string, string>>(() => readTweaks(isDark));
   const tweaks = useMemo(() => withPublished(isDark, stored), [isDark, stored]); /* the published set under this browser's own (tokens.ts, 5 Nov) */
   const picV = tweaks['--pic-v'] ?? 'illo-bw'; /* the drawing in black and white by default (28 Oct, his desktop settings, then his phone's) */
-  const depthOn = (tweaks['--pic-depth'] ?? 'warp') === 'warp' && !(typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); /* the spatial picture (Spatial04, 23 Oct; a control) */
+  const [deskTest] = useState(readDeskTest); /* the flag itself is read in testFlags04.ts (p510), where the other tries ask for it too */
+  /* p514 (Nitish, 1 Jan 2027: "we will remove these controls … including the older parallax effect and its assets … the idea is to keep the
+     website as light as possible, since the new parallax that we've done is already lighter weight"): on the test version the spatial
+     picture — the drawing warped by its depth map in WebGL, with the five files it fetches from /depth/ — never starts. On the desktop the
+     Night desk stands in its place; on the phone layout, which has no Night desk yet, the drawing and his cut-out are plain pictures.
+     The live page (no flag) still runs it, so Spatial04.tsx and public/depth/ stay in the repository until the test version goes live:
+     delete them, the depth controls and the cut-out then. */
+  const depthOn = (tweaks['--pic-depth'] ?? 'warp') === 'warp' && !deskTest && !(typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); /* the spatial picture (Spatial04, 23 Oct; a control) */
   const ios = (tweaks['--corners'] ?? 'ios') === 'ios'; /* iOS corners (a control, 22 Oct) */
   const glass = tweaks['--frame-v'] === 'glass'; /* the main container as glass (a control, 22 Oct) */
   /* the open version (5 Dec): no main container — a control (Main container → Version), or ?frame=open in the address,
@@ -489,7 +496,6 @@ export default function Iteration04() {
   /* on test (p499): ?desk=on puts the Night desk scene (05's layered picture, without its frames) in the home's picture card, with
      its parallax, and shows a strip to switch it with the drawing and to move and zoom it; for the visit (sessionStorage), ?desk=off
      ends it. The desktop only for now. Without it the home is as it was and none of the scene loads */
-  const [deskTest] = useState(readDeskTest); /* the flag itself is read in testFlags04.ts (p510), where the other tries ask for it too */
   const [deskFront, setDeskFront] = useState<HTMLDivElement | null>(null);
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && matchMedia('(min-width: 1025px)').matches);
   useEffect(() => { const q = matchMedia('(min-width: 1025px)'), on = () => setWide(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
