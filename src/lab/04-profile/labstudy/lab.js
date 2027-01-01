@@ -892,7 +892,19 @@ motion.addEventListener('change',ev=>{
     f.onload = () => {
       if (f.dataset.serial !== serial) return;
       const d = f.contentDocument; if (!d || !d.body || !d.querySelector('.phone')) return;
+      /* the handoff's style lines reach the prototype after it has started (in the handoff's preview they are in the
+         document before it starts). The Foundation prototype moves everything about a tab over .22 s, so its tabs
+         would be seen shrinking; they take the lines at once (hold), and the hold is let go a frame later */
+      const hold = d.createElement('style'); hold.textContent = '.phone .ttab{transition:none!important}'; d.head.appendChild(hold);
       const st = d.createElement('style'); st.textContent = sheet; d.head.appendChild(st);
+      void d.body.offsetWidth;
+      /* the selection pill behind the store tabs, put back on its tab (p519; Nitish, 2 Jan 2027: "it is not properly
+         aligned to the selected one … Once I select something else and select food back, then it becomes okay"). The
+         prototype has placed its pill by the time the lines arrive, and the tabs change size under it. Placed again
+         now, and once its typeface is in (a tab is as wide as its letters); without a move, as its own first
+         placement */
+      const again = d.createElement('script'); again.textContent = '(function(){var put=function(){var t=document.querySelector(".ttab.active"),h=document.getElementById("tabhl");if(!t||!h||typeof placeTabHL!=="function")return;var was=h.style.transition;h.style.transition="none";placeTabHL(t);void h.offsetWidth;h.style.transition=was;};put();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(put);})();'; d.body.appendChild(again);
+      (f.contentWindow || window).requestAnimationFrame(() => hold.remove());
       const sc = d.createElement('script'); sc.textContent = 'window.hostOptions=' + JSON.stringify(opts) + ';window.startReduced=' + (still ? 'true' : 'false') + ';(' + FRAME4 + ')();'; d.body.appendChild(sc);
     };
     f.src = HOST4.proto(id) + '?s=' + serial;
