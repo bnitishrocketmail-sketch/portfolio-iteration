@@ -3,9 +3,9 @@
 export type DeskPic = 'current' | 'night';
 export type DeskView = { x: number; y: number; zoom: number; below: number }; /* x, y: −100…100, the whole of the room the picture has to move in at that zoom, + to the right / down; zoom: 1 (the scene just covers the card) … 3; below (p503): how far the card looks past the first picture's foot into the part drawn under it, in the master's px, 0…1954 */
 export const BELOW_MAX = 1954;
-/* the first framing (Claude's pick, his to move): him a little right of the card's middle, about where the drawing has
-   him, the monitor whole, the desk's line low in the card */
-export const DESK_VIEW0: DeskView = { x: 22, y: -60, zoom: 1.25, below: 0 };
+/* the framing the card opens on: his own (p504, 1 Jan 2027, pasted from "Copy values": "04 home night desk: x 0 · y 44 ·
+   zoom 1.03 · below 852 … Let's make them default for now"). Before it, Claude's first pick: x 22, y −60, zoom 1.25, below 0. */
+export const DESK_VIEW0: DeskView = { x: 0, y: 44, zoom: 1.03, below: 852 };
 const PIC = 'it04-desk-pic', VIEW = 'it04-desk-view';
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 export const readDeskPic = (): DeskPic => { try { return localStorage.getItem(PIC) === 'current' ? 'current' : 'night'; } catch { return 'night'; } };
