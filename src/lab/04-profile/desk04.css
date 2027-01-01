@@ -24,12 +24,12 @@
 .dk4-ctl { position: fixed; left: 0; right: 0; top: 8px; margin: 0 auto; width: fit-content; z-index: 60; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 6px; max-width: calc(100vw - 24px); padding: 4px 8px; border-radius: 18px;
   background: rgb(18 18 20 / .92); color: rgb(255 255 255 / .72); font: 500 12px/1 var(--f-copy, system-ui, sans-serif); letter-spacing: .01em; box-shadow: 0 6px 22px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .08); }
 .dk4-row { display: flex; align-items: center; gap: 2px; }
-.dk4-k { padding: 0 8px 0 6px; }
-.dk4-ctl button { appearance: none; border: 0; margin: 0; height: 26px; padding: 0 10px; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.dk4-k { padding: 0 6px 0 4px; }
+.dk4-ctl button { appearance: none; border: 0; margin: 0; height: 26px; padding: 0 9px; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
 .dk4-ctl button:hover { color: #fff; }
 .dk4-ctl button[aria-pressed="true"] { background: rgb(255 255 255 / .16); color: #fff; }
 .dk4-ctl button:focus-visible, .dk4-ctl input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-.dk4-r { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; height: 26px; }
-.dk4-r input { width: 84px; accent-color: #fff; margin: 0; }
-.dk4-r output { min-width: 3.1em; color: #fff; font-variant-numeric: tabular-nums; }
+.dk4-r { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; height: 26px; }
+.dk4-r input { width: 66px; accent-color: #fff; margin: 0; }
+.dk4-r output { min-width: 2.9em; color: #fff; font-variant-numeric: tabular-nums; }
 @media (max-width: 1024px) { .dk4-ctl { display: none; } } /* the try is the desktop's for now */

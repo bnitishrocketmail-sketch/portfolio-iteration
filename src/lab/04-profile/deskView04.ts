@@ -1,14 +1,15 @@
 /* The home picture's test (p499): which picture shows and where the Night desk scene sits in the card. Kept apart from
    Desk04.tsx so the page can hold these values without loading the scene. */
 export type DeskPic = 'current' | 'night';
-export type DeskView = { x: number; y: number; zoom: number }; /* x, y: −100…100, the whole of the room the picture has to move in at that zoom, + to the right / down; zoom: 1 (the scene just covers the card) … 3 */
+export type DeskView = { x: number; y: number; zoom: number; below: number }; /* x, y: −100…100, the whole of the room the picture has to move in at that zoom, + to the right / down; zoom: 1 (the scene just covers the card) … 3; below (p503): how far the card looks past the first picture's foot into the part drawn under it, in the master's px, 0…1954 */
+export const BELOW_MAX = 1954;
 /* the first framing (Claude's pick, his to move): him a little right of the card's middle, about where the drawing has
    him, the monitor whole, the desk's line low in the card */
-export const DESK_VIEW0: DeskView = { x: 22, y: -60, zoom: 1.25 };
+export const DESK_VIEW0: DeskView = { x: 22, y: -60, zoom: 1.25, below: 0 };
 const PIC = 'it04-desk-pic', VIEW = 'it04-desk-view';
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 export const readDeskPic = (): DeskPic => { try { return localStorage.getItem(PIC) === 'current' ? 'current' : 'night'; } catch { return 'night'; } };
-export const readDeskView = (): DeskView => { try { const v = JSON.parse(localStorage.getItem(VIEW) ?? 'null') ?? {}; return { x: num(v.x, -100, 100, DESK_VIEW0.x), y: num(v.y, -100, 100, DESK_VIEW0.y), zoom: num(v.zoom, 1, 3, DESK_VIEW0.zoom) }; } catch { return DESK_VIEW0; } };
+export const readDeskView = (): DeskView => { try { const v = JSON.parse(localStorage.getItem(VIEW) ?? 'null') ?? {}; return { x: num(v.x, -100, 100, DESK_VIEW0.x), y: num(v.y, -100, 100, DESK_VIEW0.y), zoom: num(v.zoom, 1, 3, DESK_VIEW0.zoom), below: num(v.below, 0, BELOW_MAX, DESK_VIEW0.below) }; } catch { return DESK_VIEW0; } };
 export const saveDeskPic = (p: DeskPic) => { try { localStorage.setItem(PIC, p); } catch { /* private mode: it lasts for the visit */ } };
 export const saveDeskView = (v: DeskView) => { try { localStorage.setItem(VIEW, JSON.stringify(v)); } catch { /* private mode */ } };
 

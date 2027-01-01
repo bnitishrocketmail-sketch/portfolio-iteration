@@ -1,0 +1,66 @@
+{
+  "target": "04 Profile / Night desk",
+  "path": "/lab/04-profile?desk=on",
+  "units": "master px",
+  "canvas": {
+    "before": {
+      "w": 5917,
+      "h": 3963
+    },
+    "after": {
+      "w": 5917,
+      "h": 5917
+    }
+  },
+  "camera": {
+    "framingHeight": 3963,
+    "extraBelow": 0,
+    "min": 0,
+    "max": 1954,
+    "example": 320
+  },
+  "layers": {
+    "wall": {
+      "file": "/d4/room/wall.webp",
+      "before": {
+        "x": 0,
+        "y": 0,
+        "w": 5918,
+        "h": 3964
+      },
+      "after": {
+        "x": 0,
+        "y": 0,
+        "w": 5918,
+        "h": 5918
+      },
+      "rasterPx": [
+        2959,
+        2959
+      ],
+      "previousSHA256": "eb1e17027b3064a00a03f73e8fc4568b23304cf5668681323fa6d0a74d531dfb",
+      "newSHA256": "05f5da038512d02c33c6f0a3f3224e11a1f630fbfd355404bec3bc53847b6742"
+    },
+    "portrait": {
+      "file": "/d4/foreground/nitish-and-chair.webp",
+      "before": {
+        "x": 2054,
+        "y": 1724,
+        "w": 1786,
+        "h": 2336
+      },
+      "after": {
+        "x": 2054,
+        "y": 1724,
+        "w": 1786,
+        "h": 4290
+      },
+      "rasterPx": [
+        893,
+        2145
+      ],
+      "previousSHA256": "3a1434061f9cd6d2b0f92bc64f9899e10f7eeb08e0e0ea830fbb8c6c8a58d9df",
+      "newSHA256": "eb578b4d8a6251bdebf5857216ef5d8223ec12ef0703fb195fe21c6fedd6dc35"
+    }
+  }
+}

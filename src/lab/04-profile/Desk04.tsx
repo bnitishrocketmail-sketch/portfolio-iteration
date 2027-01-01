@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import scene from '../05-night-desk/scene.json';
-import { DESK_VIEW0, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
+import { BELOW_MAX, DESK_VIEW0, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
 import './desk04.css';
 
 /* The Night desk scene in the home's picture card — a try (p499). Nitish, 1 Jan 2027: "On this new design of the portfolio
@@ -30,7 +30,15 @@ import './desk04.css';
    Lottie showcase is open and while the pointer is on the test controls (so he places the picture from its still pose). */
 
 type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; tile?: number };
-const LAYERS = (scene.layers as Layer[]).filter(l => !l.group.startsWith('frame-')); /* no frames on the wall */
+/* The scene drawn further down (p503). Nitish, 1 Jan 2027, with ChatGPT's "Night Desk D4 · Lower canvas extension": "There are
+   a few changes that I got done with this illustration, the new illustration that we're trying on homepage" … "Now let's fix
+   this." The first picture stopped midway down the chair; the wall and he-with-the-chair are drawn 1,954 px further down
+   (the seat, his legs, the chair's lift, base and casters), every other layer as it was. Two new files, each the old one
+   with more below it — the wall identical in the old rectangle, he identical but for the last row, which was a soft
+   edge and is now drawn through. They are here under names of their own (…-tall): 05's page draws the same two layers
+   from the old files at the old heights, and a taller file under the old name would be squeezed into them. */
+const TALL: Record<string, { src: string; h: number }> = { wall: { src: 'room/wall-tall.webp', h: 5918 }, portrait: { src: 'foreground/nitish-and-chair-tall.webp', h: 4290 } };
+const LAYERS = (scene.layers as Layer[]).filter(l => !l.group.startsWith('frame-')).map(l => (TALL[l.id] ? { ...l, ...TALL[l.id] } : l)); /* no frames on the wall */
 const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
 const OF = (d: string) => LAYERS.filter(l => PARENT[l.group] === d);
 const WALL = OF('gallery'), DESK = OF('desktop'), HIM = OF('foreground');
@@ -45,12 +53,16 @@ const SHIFT = Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -TRAVE
 const MX = 34, MY = 16;
 
 /* the stage's scale and place for a card of this size: zoom 1 is the scene just covering the card; x and y move it
-   through whatever room is left at that zoom */
+   through whatever room is left at that zoom. The framing is still worked out on the first picture's size (CANVAS,
+   5,917 × 3,963), as the extension's handoff asks — "Using the new height to re-centre or rescale the camera would move
+   every visible object" — so x, y and zoom mean what they meant, and with `below` at 0 the card shows exactly what it
+   showed. `below` then lowers the card's view into the new part, by that many of the master's px, both halves together. */
 function place(W: number, H: number, v: DeskView) {
   const k = Math.max(W / (CANVAS.w - 2 * MX), H / (CANVAS.h - 2 * MY)) * v.zoom, vw = W / k, vh = H / k;
   const rx = Math.max(0, (CANVAS.w - vw) / 2 - MX), ry = Math.max(0, (CANVAS.h - vh) / 2 - MY);
   const cx = CANVAS.w / 2 - v.x / 100 * rx, cy = CANVAS.h / 2 - v.y / 100 * ry; /* + x: the picture goes right, so the card looks further left */
-  return { k, x: W / 2 - cx * k, y: H / 2 - cy * k };
+  const below = Math.max(0, Math.min(BELOW_MAX, v.below || 0));
+  return { k, x: W / 2 - cx * k, y: H / 2 - (cy + below) * k };
 }
 
 function Img({ l, onDone, at }: { l: Layer; onDone: () => void; at?: RefObject<HTMLImageElement | null> }) {
@@ -127,7 +139,7 @@ export default function Desk04({ area, front, view, still }: { area: RefObject<H
    settles on can be made the default. */
 export function DeskControl({ pic, setPic, view, setView, onHold, cut, setCut, name, setName }: { pic: DeskPic; setPic: (p: DeskPic) => void; view: DeskView; setView: (v: DeskView) => void; onHold: (h: boolean) => void; cut: CutPos; setCut: (c: CutPos) => void; name: NameLines; setName: (n: NameLines) => void }) {
   const [copied, setCopied] = useState(false);
-  const line = `04 home night desk: x ${view.x} · y ${view.y} · zoom ${view.zoom.toFixed(2)}`;
+  const line = `04 home night desk: x ${view.x} · y ${view.y} · zoom ${view.zoom.toFixed(2)} · below ${view.below}`;
   const copy = () => { navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {}); };
   const range = (name: string, key: keyof DeskView, min: number, max: number, step: number, show: string) => (
     <label className="dk4-r"><span>{name}</span><input type="range" min={min} max={max} step={step} value={view[key]} onChange={e => setView({ ...view, [key]: Number(e.target.value) })} aria-label={`Night desk, ${name}`} /><output>{show}</output></label>
@@ -152,6 +164,7 @@ export function DeskControl({ pic, setPic, view, setView, onHold, cut, setCut, n
         {range('X', 'x', -100, 100, 1, String(view.x))}
         {range('Y', 'y', -100, 100, 1, String(view.y))}
         {range('Zoom', 'zoom', 1, 3, .01, `${view.zoom.toFixed(2)}×`)}
+        {range('Below', 'below', 0, BELOW_MAX, 2, String(view.below))}
         <button type="button" onClick={() => setView(DESK_VIEW0)}>Reset</button>
         <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy values'}</button>
       </div>}
