@@ -34,6 +34,7 @@ import { SigWall } from './Sig4';
 import { GOLD_RECT, LOADER_VIEWBOX, LOTTIES, NOTIF_VIEWBOX, STILL, dropLoaderText } from '../../lib/lotties';
 import { readTweaks, tweakKey, withPublished } from './tokens';
 import { SOCIAL } from './social';
+import { deskTest as readDeskTest } from './testFlags04';
 import { CARDS0, readCards, readCutPos, readDeskPic, readDeskView, readNameLines, saveCards, saveCutPos, saveDeskPic, saveDeskView, saveNameLines, type CardAt, type CardId as FloatId, type CardsAt, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
 import './profile.css';
 
@@ -491,7 +492,7 @@ export default function Iteration04() {
   /* on test (p499): ?desk=on puts the Night desk scene (05's layered picture, without its frames) in the home's picture card, with
      its parallax, and shows a strip to switch it with the drawing and to move and zoom it; for the visit (sessionStorage), ?desk=off
      ends it. The desktop only for now. Without it the home is as it was and none of the scene loads */
-  const [deskTest] = useState(() => { try { const q = new URLSearchParams(location.search).get('desk'); if (q) sessionStorage.setItem('it04-desk', q); return (q ?? sessionStorage.getItem('it04-desk')) === 'on'; } catch { return false; } });
+  const [deskTest] = useState(readDeskTest); /* the flag itself is read in testFlags04.ts (p510), where the other tries ask for it too */
   const [deskPic, setDeskPicS] = useState<DeskPic>(readDeskPic), [deskView, setDeskViewS] = useState<DeskView>(readDeskView);
   const setDeskPic = (v: DeskPic) => { setDeskPicS(v); saveDeskPic(v); }, setDeskView = (v: DeskView) => { setDeskViewS(v); saveDeskView(v); };
   const [deskHold, setDeskHold] = useState(false), [deskFront, setDeskFront] = useState<HTMLDivElement | null>(null);

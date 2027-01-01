@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p509. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p510. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p509. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p510 "Subject" /abs/path/e510.txt
+scripts/ship.sh p511 "Subject" /abs/path/e511.txt
 ```
 
-`e510.txt` holds the log entry, starting `- p510 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p510.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e511.txt` holds the log entry, starting `- p511 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p511.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -53,6 +53,7 @@ scripts/ship.sh p510 "Subject" /abs/path/e510.txt
 - `?card=tiles` shows the earlier two square tiles; `?card=p1`…`m3` holds one data card.
 - `?frame=open|solid`.
 - `/lab/04-profile/projects?assignments=on` (p489, on test): the Projects page with two pills, "Shipped work" (his pick, p496) and "Qualifying assignments" (he said this one is fine) (`PROJECT_TABS04`, `ASSIGNMENTS04` in `src/lib/data.ts`; `tabs` and `Pills` in `Projects04.tsx`). The selected pill's ground is one shape that travels between the pills with the bottom navigation's two springs (p498, his rule: a selection travels, as in both navigations — it does not fade out on one and in on the other). The motion system page's switcher (`.ms4-views`), which the pills were copied from, still fades: he has been told, not asked to change it. `?assignments=off` ends it. Without the flag the page is unchanged.
+- **The test version is `/lab/04-profile?desk=on`** (p510, his ask: the tries he is looking at should be in one place). With `desk=on` the Night desk home card is on and so are the other tries unless their own flag says otherwise (`testFlags04.ts`): the hands on Workflow since p510 (`?workflow=off` ends it). Without any flag the page is the live one.
 - `/lab/04-profile/workflow?workflow=hands` (p481, on test): the Workflow page with the two hands. `?workflow=hands-first` is the first default camera and pill places, kept at his request; `?workflow=off` ends the test. Without the flag the page is unchanged.
 
 ## Things that bite

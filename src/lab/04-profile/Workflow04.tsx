@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import StateMachine04 from './StateMachine04';
 import { OrbField, OrbTuner, TUNE0, type OrbTune } from './WorkflowOrb04';
 import { HandsField } from './WorkflowHands04';
+import { deskTest } from './testFlags04';
 import { AE, FIGMA, LOTTIE, RIVE } from './toolmarks';
 import './workflow.css';
 
@@ -143,8 +144,9 @@ function CardBody({ node, onClose }: { node: Node; onClose?: () => void }) {
 const VIEW_HIS = { az: 41, el: 54, roll: -9, fov: 26, zoom: .63, fit: .8 }, VIEW_FIRST = { az: 25, el: 67, roll: 0, fov: 42, zoom: .63, fit: 0 };
 
 export default function Workflow04() {
-  /* the test version (30 Dec): ?workflow=hands shows the hands for the visit, ?workflow=off ends it; without it the page is as it was */
-  const [hands] = useState(() => { try { const q = new URLSearchParams(location.search).get('workflow'); if (q) sessionStorage.setItem('it04-workflow', q); const v = q ?? sessionStorage.getItem('it04-workflow'); return v === 'hands' || v === 'hands-first' ? v : null; } catch { return null; } });
+  /* the test version (30 Dec): ?workflow=hands shows the hands for the visit, ?workflow=off ends it; without it the page is as it was.
+     p510: the hands are also on in the test version as a whole (?desk=on; testFlags04.ts) unless this flag says otherwise */
+  const [hands] = useState(() => { try { const q = new URLSearchParams(location.search).get('workflow'); if (q) sessionStorage.setItem('it04-workflow', q); const v = q ?? sessionStorage.getItem('it04-workflow') ?? (deskTest() ? 'hands' : null); return v === 'hands' || v === 'hands-first' ? v : null; } catch { return null; } });
   const nodes = hands ? NODES_HANDS : NODES;
   const at = Object.fromEntries(nodes.map(n => [n.id, n]));
   const mapRef = useRef<HTMLDivElement>(null);
