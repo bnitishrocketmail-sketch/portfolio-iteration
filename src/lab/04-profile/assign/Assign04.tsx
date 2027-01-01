@@ -24,9 +24,11 @@ export default function Assign04({ k, slot, onProjects }: { k: AssignKey; slot: 
   const p = projects[k];
   const root = useRef<HTMLDivElement>(null), dlg = useRef<HTMLDialogElement>(null);
   const [here, setHere] = useState(0);
-  const html = useMemo(() => hero(k) + facts(p) + stories[k](), [k, p]);
+  /* the second draft (p493): six chapters a page; on the phone "In this project" is a button under the facts that opens the
+     chapters as a list (the side column's index is the desktop's) */
+  const html = useMemo(() => hero(k) + facts(p) + `<button class="smallGuide" data-action="chapters">In this project ${icon('grid')}</button>` + stories[k](), [k, p]);
   const toProjects = useRef(onProjects); toProjects.current = onProjects; /* the parent hands a new function each render: read through a ref, so the page's listeners are bound once */
-  const api = useRef<{ jump: (n?: number) => void; open: (mode: 'gallery' | 'zoom', id?: string) => void }>({ jump: () => {}, open: () => {} });
+  const api = useRef<{ jump: (n?: number) => void; open: (mode: 'gallery' | 'zoom' | 'chapters', id?: string) => void }>({ jump: () => {}, open: () => {} });
 
   useEffect(() => {
     const el = root.current, viewer = dlg.current; if (!el || !viewer) return;
@@ -46,18 +48,19 @@ export default function Assign04({ k, slot, onProjects }: { k: AssignKey; slot: 
     };
     const mark = () => {
       const line = top() + (inBox() ? body!.clientHeight : innerHeight) * .36; let cur = 0;
-      for (const s of $$('.chapter,.storyEnd')) if (s.getBoundingClientRect().top <= line) cur = +(s.dataset.section ?? 0);
+      for (const s of $$('[data-section]')) if (s.getBoundingClientRect().top <= line) cur = +(s.dataset.section ?? 0);
       const sc = inBox() ? body! : document.scrollingElement!;
-      if (sc.scrollTop < 3) cur = 0; else if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = 4;
+      if (sc.scrollTop < 3) cur = 0; else if (inBox() && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = p.sections.length; /* the body's end is the study's end; on the phone the page goes on past it */
       setHere(cur);
     };
 
     /* the viewer: one screen at a time, or the project's whole set */
     let mode = '', slide = 0;
     const title = (t: string) => `<div class="dialogTop"><h2 id="asg4-modal-title">${t}</h2><button class="dismiss" data-action="close" aria-label="Close">${icon('close')}</button></div>`;
-    const open = (m: 'gallery' | 'zoom', id?: string) => {
+    const open = (m: 'gallery' | 'zoom' | 'chapters', id?: string) => {
       const g = p.gallery; mode = m; viewer.className = `asg4v ${m} ${k}`;
       if (m === 'gallery') viewer.innerHTML = title(p.title) + `<div class="galleryBody">${g.map(([a, t]) => shot(a, t)).join('')}</div>`;
+      else if (m === 'chapters') viewer.innerHTML = title('In this project') + '<div class="jumpList">' + p.sections.map((n, i) => `<button data-jump="${i + 1}"><span>0${i + 1}</span>${n}${icon('arrow')}</button>`).join('') + '</div>';
       else {
         slide = Math.max(0, g.findIndex(x => x[0] === id)); const [asset, name] = g[slide];
         viewer.innerHTML = title(name) + `<div class="zoomarea"><button data-action="fit" aria-label="Change magnification">${img(asset, '', name, true)}</button></div><div class="zoomctrl"><button class="dismiss" data-step="-1" aria-label="Previous screen">${icon('back')}</button><button class="screenCount" data-action="gallery">${icon('grid')} ${slide + 1} / ${g.length}</button><button class="dismiss" data-step="1" aria-label="Next screen">${icon('arrow')}</button></div>`;
@@ -98,7 +101,7 @@ export default function Assign04({ k, slot, onProjects }: { k: AssignKey; slot: 
       if (a.zoom) open('zoom', a.zoom);
       if (a.step) step(+a.step);
       if (a.action === 'top') jump();
-      if (a.action === 'gallery') open('gallery');
+      if (a.action === 'gallery' || a.action === 'chapters') open(a.action);
       if (a.action === 'close') viewer.close();
       if (a.action === 'fit') { const z = $('.zoomarea', viewer)!; z.classList.toggle('fitted'); z.scrollTop = 0; }
       if (a.cat) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); spend(a.cat); }

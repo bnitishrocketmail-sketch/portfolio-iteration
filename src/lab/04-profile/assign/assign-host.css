@@ -10,4 +10,11 @@
 .asg4 .toc nav button, .asg4 .toc .all { cursor: pointer; text-align: left; }
 /* the viewer is a dialog in the top layer: it keeps the handoff's own ground, not the card token */
 .asg4 .asg4v { font-family: var(--f-copy); }
-@media (max-width: 1024px) { .cs4-asg { display: block; } }
+/* the phone layout is 04's from 1,024 px down, the handoff's from 900: between the two the page is already one column,
+   so the index is the button under the facts there too, as the handoff has it on its phone (p493) */
+@media (max-width: 1024px) {
+  .cs4-asg { display: block; }
+  .asg4 .toc { display: none; }
+  .asg4 .smallGuide { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #ebebed; border-radius: 30px; padding: 13px 20px; font-weight: 510; box-shadow: 0 4px 9px #0001; cursor: pointer; }
+}
+.asg4 .jumpList button, .asg4 .inline-link, .asg4 .plain { cursor: pointer; }

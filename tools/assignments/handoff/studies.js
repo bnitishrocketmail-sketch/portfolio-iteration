@@ -28,7 +28,7 @@ const keys=Object.keys(projects), label=p=>(p.short||p.company)+(p.year?" · "+p
 const tags=p=>`<ul class="tags">${p.tags.map(t=>`<li>${t}</li>`).join('')}</ul>`;
 const arrow=`<span class="round">${icon('arrow')}</span>`;
 function rail(index=false){
- const options=[['home','Back to top','data-action="top"'],['folder','Projects','data-go="projects"'],['flow','Project sections','data-action="chapters"'],['lab','Screen gallery','data-action="gallery"'],['note','What I’d test','data-jump="4"']];
+ const options=[['home','Back to top','data-action="top"'],['folder','Projects','data-go="projects"'],['flow','Project sections','data-action="chapters"'],['lab','Screen gallery','data-action="gallery"'],['note','Closing decisions','data-jump="6"']];
  return `<nav class="rail" aria-label="Project preview">${options.map(([k,t,a],i)=>`<button ${index&&i!==1?'data-go="'+keys[i===0?0:i-1]+'"':a} class="${i===1?'active':''}" aria-label="${index&&i!==1?projects[keys[i===0?0:i-1]].title:t}" data-tip="${index&&i!==1?projects[keys[i===0?0:i-1]].title:t}">${icon(k)}</button>`).join('')}</nav>`;
 }
 function side(key){
@@ -75,30 +75,73 @@ function explain(title,copy,after='',pre=''){
 function feature(id,title,copy,after='',pre=''){
  return `<div class="feature">${shot(id)}${explain(title,copy,after,pre)}</div>`;
 }
-function wrapup(question,nextTest,foot=''){
- return `<section class="panel storyEnd" data-section="4"><div><div class="endlabel">What I’d test</div><h2>${question}</h2><p>${nextTest}</p>${foot?`<small>${foot}</small>`:''}</div><button class="plain" data-action="gallery">View all screens ${icon('grid')}</button></section><div class="endnav"><button data-go="projects">${icon('back')} All projects</button><button data-action="top">Back to top ${icon('up')}</button></div>`;
+
+const plans={
+ s:['The drop-off','Buyer journey','Drive or book','After confirmation','Decision & expiry','Trade-offs'],
+ y:['The trust gap','Parent research','A family’s journey','Booking flow','Updates & decisions','Measures & next steps'],
+ d:['Service & partner','Two households','Discover & set up','Book & complete','Updates & markets','Launch choices'],
+ c:['The risk','Three hypotheses','Choose categories','Estimate spending','Compare & decide','Explorations']
+};
+Object.keys(plans).forEach(k=>projects[k].sections=plans[k]);
+const notation=(n,name)=>`<div class="reading"><span>${String(n).padStart(2,'0')}</span>${name}</div>`;
+function stage(k,n,title,body,content='',cl='white'){
+ return exhibit(title,body,content,n,cl).replace('<h2>',notation(n,plans[k][n-1])+'<h2>')
 }
+const panel=(title,body,html,cl='white')=>exhibit(title,body,html,0,cl+' continuation').replace(' data-section="0"','');
+const notes=arr=>`<div class="reasonGrid r${arr.length}">${arr.map(([label,body])=>`<div><h3>${label}</h3><p>${body}</p></div>`).join('')}</div>`;
+const ledger=arr=>`<div class="ledger">${arr.map(([label,body])=>`<div><b>${label}</b><p>${body}</p></div>`).join('')}</div>`;
+const trail=arr=>`<ol class="trail">${arr.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+const conclusion=(title,body)=>`<div class="lastNote"><div><b>${title}</b><p>${body}</p></div><button class="plain" data-action="gallery">View all screens ${icon('grid')}</button></div>`;
+const pictureLink=(id,label)=>`<button class="inline-link" data-zoom="${id}">${label} ${icon('diagonal')}</button>`;
+const screenStep=(title,id,head,body,link='')=>[title,feature(id,head,body,link)];
+const sub=(k,n,panel)=>panel.replace(/data-section="[0-9]+"/,`data-section="${n}"`).replace('<h2>',notation(n,plans[k][n-1])+'<h2>');
 function spinny(){
+ const prep=stage('s',1,'Why do buyers drop off after a test drive?',
+ 'The brief put the biggest drop-off after the drive, even among buyers who had paid to hold the car. A family might need another visit, the loan might fall short, or someone else might book the car while they decide.',
+ `<div class="splitStudy"><div class="assumption"><div><strong>60%</strong><strong>40%</strong></div><div class="splitBar"></div><div><span>Book first</span><span>Drive first</span></div><small>Assumed starting split for the exercise</small></div><div><h3>What the buyer needs to know</h3><p>Is the car mine to buy? How long do I have? If I use a loan, how much will I still need to pay?</p></div></div>`)+
+ stage('s',2,'Two ways in, one timeline.',
+ 'A buyer can start with a free drive or a refundable booking. Either way, the next step should reflect what they’ve already done.',
+ `<div class="paths"><div class="startPair"><div><h3>Free test drive</h3><p>Choose a slot. The car stays available to other buyers.</p></div><div><h3>Book the car</h3><p>Hold it for three days with a refundable ₹10,000 payment.</p></div></div>
+ <svg viewBox="0 0 760 55" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M185 0V14Q185 28 201 28H559Q575 28 575 14V0M380 28V55" stroke="currentColor" stroke-width="2"/></svg>
+ <div class="join"><b>Confirm the visit and see the hold status</b><p>Check loan eligibility before the drive if it helps.</p></div></div>`+trail(['Buy the car','Drive again with family','Cancel the booking']).replace('class="trail"','class="trail choices"')+
+ `<div class="routeGallery"><p>Follow the buyer through the screens</p><button class="plain" data-zoom="s-car">Start at the car page ${icon('arrow')}</button></div>`,'road');
+ const before=stage('s',3,'What would you like to do first?',
+ 'I kept the two actions together on the car page. The buyer can pick a time without paying, or reserve the car straight away. Loan eligibility sits beside the EMI.',
+ switcher('Starting point',[
+ screenStep('Car page','s-car','Give both routes equal weight.','The price, loan check and two actions are visible together. The actions stay in reach as the buyer scrolls.'),
+ screenStep('Schedule a drive','s-slot','Start with a place and a time.','A buyer choosing a test drive picks a slot before deciding whether to add a hold.'),
+ screenStep('Book directly','s-direct','Show the commitment upfront.','A buyer who is ready to reserve can review the amount and refund terms here. They can add a test drive later.')
+ ]));
+ const confirm=stage('s',4,'What’s confirmed, and what’s left?',
+ 'After checkout I carry the same timeline through confirmation, Home and the car page. A buyer can leave the app and come back to the decision they still have to make.',
+ switcher('After confirmation',[
+ screenStep('Visit booked','s-test','The visit is confirmed.','The appointment is in place. The next action lets the buyer reserve the car if they want to.'),
+ screenStep('Car held','s-locked','The hold has an end date.','When the buyer starts with a booking, the confirmation makes room to add a drive.'),
+ screenStep('Home','s-home','Keep the visit in sight.','The appointment and the next action can be found without reopening the listing.'),
+ screenStep('Car page','s-booked','Keep both commitments visible.','When the drive and hold are in place, the car page shows their dates together.')
+ ]));
+ const close=stage('s',6,'What does the simpler flow cost?',
+ 'Leaving the drive free by default gives the buyer control. It also means someone else can book the car before they arrive.',
+ ledger([['One reminder','A buyer may miss it. The end date stays on the timeline without a countdown that rushes a large purchase.'],['Optional loan check','A buyer can reserve before knowing the loan amount. I offer the check again after scheduling.'],['Terms to confirm','This exercise assumes a three-day hold and a fully refundable ₹10,000. I’d confirm the exact cut-off and what happens if a lender is late.']])+
+ conclusion('First check with buyers','After checkout, ask a first-time buyer what they reserved, when it ends and what happens to the money if they walk away.'));
+ // Existing comparison panels retain their screen states and artwork.
  const option=(id,kind,title,body,sub)=>`<div class="feature reverse">${shot(id)}<div class="explain"><div class="timeline">${img(kind,'',title)}</div><h3>${title}</h3><p>${body}</p><div class="decision">${sub}</div></div></div>`;
- return exhibit("Does a test drive hold the car?",
+ return prep+before+panel("Does a test drive hold the car?",
  "Some buyers want to drive the car before putting any money down. Others want to make sure it’s still available afterwards. I separated those two decisions and put both on the same timeline.",
  switcher('Booking choice',[
  ["Test drive only",option("s-visit","s-free","The slot is yours. Other buyers can still book the car.","I selected the free visit by default. The grey line ends with “Not booked”, so the buyer can see the risk before confirming a time.","If another buyer books the car, your hub visit can still go ahead.")],
  ["Test drive + booking",option("s-both","s-options","The hold extends beyond the drive.","Choosing the refundable ₹10,000 booking fills the rest of the line. The date of the drive stays put, and the end of the hold appears on the right.","The action changes to Continue to book. The amount comes off the car price.")]
- ],'choice'),1,'spinchoice')+
- exhibit("I’ve driven it. What can I afford?",
+ ],'choice'),'spinchoice')+confirm+sub('s',5,exhibit("I’ve driven it. What can I afford?",
  "Once the drive is over, the same timeline points to the next decision. I put the loan result next to the price so the buyer can see what they’ll need upfront. The action at the bottom follows that state.",
  sequence([['s-pending','<b>Check in progress</b>Continue where you left off.'],['s-done','<b>Offer ready</b>₹3.2 lakh covers most of the price.'],['s-short','<b>A smaller offer</b>See the ₹1.31 lakh balance.']],'spinRow')+
- `<div class="asideNote"><b>Why keep the loan check out of checkout?</b><p>It could take someone away just as they’re ready to book. I kept it beside the EMI on the car page and offered it again once the visit was confirmed.</p></div>`,2,'white')+
- exhibit("When the booking changes",
+ `<div class="asideNote"><b>Why keep the loan check out of checkout?</b><p>It could take someone away just as they’re ready to book. I kept it beside the EMI on the car page and offered it again once the visit was confirmed.</p></div>`,2,'white'))+panel("When the booking changes",
  "A countdown could push someone into a decision they’re still thinking through. I kept the end date visible and used a single reminder the day before.",
  switcher('Booking state',[
  ["Ends tomorrow",feature("s-tomorrow","Keep the deadline in view.","The reminder says when the hold ends and what happens to the ₹10,000. A buyer with an unfinished loan check can carry on from here.")],
  ["Expired",feature("s-expiry","Answer the refund question first.","The booking has ended. Show that the refund has started, let the buyer track it, then offer to book again if the car is still available.")],
  ["Another buyer",feature("s-sold","There’s still a reason to visit.","If someone else books the car, keep the appointment. Suggest other cars at the same hub and let the buyer ask for an alert if this one opens up.")],
  ["During payment",feature("s-payment","Was I charged?","When someone else books first, the payment screen has to explain the outcome before it offers similar cars. A bank debit, if it appears, is refunded automatically in this concept.")]
- ],'changeState'),3,'purple')+
- wrapup("Can a buyer say exactly what they’ve reserved?","I’d show first-time buyers both confirmation screens and ask which car they can count on driving, when the hold ends and what happens to their money if they walk away.","The three-day hold and ₹10,000 amount are assumptions in this exercise.");
+ ],'changeState'),'purple')+close
 }
 function yesmadam(){
  const first=switcher('First visit',[
@@ -107,72 +150,117 @@ function yesmadam(){
  ['Care notes',feature("y-notes","What would you tell her at the door?","One parent described how the grandparents could tell when their daughter was hungry. That’s the sort of detail the care card needs to carry, in the parent’s own words.",'<div class="decision">Only a sitter the parent books can see the care notes.</div>')],
  ['First booking',feature("y-pay","Make room for a handover.","The first hour is free in this proposal. A parent can stay while the child gets comfortable. I left that as a suggestion so it works for someone who has to leave straight away.")]
  ],'berrypick');
- return exhibit("How do you choose someone you’ve never met?",
- "I spoke with three parents and a playschool owner. None of the families had used an app or an agency for childcare. One parent wanted to watch how gently a sitter spoke to her son. Another wanted a recommendation from someone nearby.",
- first,1,'berry')+
- exhibit("Did she eat? Has she settled in?",
- "The playschool owner told me how important it was to let parents know whether their child had eaten. So a lunch update says what Aanya ate and how much. Photos stay behind the lock screen.",
- `<div class="updates"><div class="timeNotes"><div><strong>1:55 pm</strong><span>Sunita’s identity is confirmed when she arrives.</span></div><div><strong>2:10 pm</strong><span>Aanya ate most of her khichdi, in her chair, with her song on.</span></div><div><strong>2:46 pm</strong><span>A message says there’s a photo. Unlocking the phone opens her afternoon.</span></div></div>${shot("y-alert","On the lock screen")}${shot("y-sit","Inside the app")}</div>`,2,'warm')+
- exhibit("Next time, start with Sunita.",
+ const context=stage('y',1,'Can I trust someone I’ve never met?',
+ 'The brief described a gap between new and repeat bookings. A parent needs help this afternoon, but there’s little time to find out who will arrive or how their child will react.',
+ notes([['The first visit','Help a parent decide who to trust before asking for payment.'],['The next visit','Let a family book someone familiar without describing their child all over again.']]),'berry');
+ const research=stage('y',2,'What parents wanted to know',
+ 'I started with one interview and three calls in Delhi NCR. The conversations kept coming back to what happens in the first few minutes and what a parent can learn once they leave.',
+ ledger([['A gentle start','One parent wanted to see how a sitter spoke to her son before letting her pick him up.'],['A familiar face','Changing nannies meant going through the settling-in period again. Someone the child already knew mattered.'],['A useful update','A daycare owner described parents wanting to know whether their child actually ate lunch.']])+
+ `<div class="researchBand"><strong>8</strong><div><h3>Products reviewed</h3><p>I compared Maasi, LegUp, Zipnny, Bubble, Snuglet, Snabbit, Pronto and Urban Company InstaHelp. I kept verification on each profile, a call before booking and a child profile the family could reuse.</p></div></div>`);
+ const journey=stage('y',3,'Daycare is closed. A meeting starts in two hours.',
+ 'I used a situation from the calls. A working mother in Noida needs three hours of care for her two-year-old. The grandparents aren’t nearby.',
+ trail(['Discover','Compare','Book','Hand over','Check in','Rebook'])+
+ notes([['First-time parent','Show three people who can come, explain why they fit and offer a video call.'],['Returning parent','Start with the last sitter, saved notes and a familiar backup.'],['Both','Keep the child’s age, the kind of help and the time together.']]),'warm');
+ const flow=stage('y',4,'Finding a sitter inside YesMadam',
+ 'Parents know the app for salon visits. I introduced babysitting on Home and gave it a permanent place to return to. The same questions work for a visit today, one planned ahead or regular help.',
+ sequence([['y-open','<b>Discover</b>Introduce the new service.'],['y-main','<b>Understand</b>Explain verification and care.'],['y-form','<b>Set up</b>Share the need, age and time.']]));
+ const screens=panel('Meet the person who can come today.','The shortlist reflects the family’s timing and needs. From there, the parent can meet a sitter, share care notes and review the first visit.',first,'berry')+
+ panel('From the doorstep to the recap','The parent can follow the arrival, check on the child during the visit and leave feedback afterwards.',sequence([['y-eta','<b>On the way</b>Know who to expect.'],['y-sit','<b>During the visit</b>Check Aanya’s afternoon.'],['y-after','<b>Afterwards</b>Tell YesMadam how it went.']]))+
+ panel("Next time, start with Sunita.",
  "One parent told me each change of nanny made it harder for his daughter to settle. I made the familiar sitter the starting point for the next visit and kept the care notes editable.",
- `<div class="yagain">${shot("y-rebook","<b>She’s available</b>Check the hours and confirm.")}${shot("y-unavailable","<b>She’s busy</b>Keep the time or keep the sitter.")}<div class="asideNote"><h3>Which part can change?</h3><p>If the hours are fixed, the family can book a backup Aanya already knows. If seeing Sunita matters more, her next slots are right there.</p><p>A new match is still available if neither works.</p></div></div>`,3,'white')+
- wrapup("Would a parent feel ready to book the first visit?","I’d ask parents to choose a sitter and talk me through the point where they felt sure, or still had doubts. I’d then compare first-booking completion and repeat bookings within 30 days.");
+ `<div class="yagain">${shot("y-rebook","<b>She’s available</b>Check the hours and confirm.")}${shot("y-unavailable","<b>She’s busy</b>Keep the time or keep the sitter.")}<div class="asideNote"><h3>Which part can change?</h3><p>If the hours are fixed, the family can book a backup Aanya already knows. If seeing Sunita matters more, her next slots are right there.</p><p>A new match is still available if neither works.</p></div></div>`,'white');
+ const decisions=panel('Three decisions behind the flow','Parents can request care now, plan ahead or set regular hours in the same flow. The first visit gives them more help choosing someone.',ledger([['One free hour','The first hour is free once per family in this proposal. A parent can stay for the handover if it helps.'],['One place for guidance','The same yellow tip explains why a sitter matches, what to ask on a call and how to help a child settle.'],['Private updates','A lock-screen message can say there’s an update. The child’s photo, the address and payment details stay inside the app.']]));
+ const next=stage('y',6,'Would the family book again?','I’d compare first-time and returning parents at payment, then follow the first group for another 30 days.',notes([['Before payment','Where do new parents stop, and does a call help?'],['Within 30 days','How many families return for a second paid visit?'],['Cost of the trial','Does repeat use justify the free first hour?']])+conclusion('After the first version','I’d explore regular-hour plans, other kinds of care and optional help preparing questions for the sitter.'),'berry');
+ return context+research+journey+flow+screens+sub('y',5,exhibit("Did she eat? Has she settled in?",
+ "The playschool owner told me how important it was to let parents know whether their child had eaten. So a lunch update says what Aanya ate and how much. Photos stay behind the lock screen.",
+ `<div class="updates"><div class="timeNotes"><div><strong>1:55 pm</strong><span>Sunita’s identity is confirmed when she arrives.</span></div><div><strong>2:10 pm</strong><span>Aanya ate most of her khichdi, in her chair, with her song on.</span></div><div><strong>2:46 pm</strong><span>A message says there’s a photo. Unlocking the phone opens her afternoon.</span></div></div>${shot("y-alert","On the lock screen")}${shot("y-sit","Inside the app")}</div>`,2,'warm'))+decisions+next
 }
 function oneapp(){
  const compare=(l,r,lc,rc)=>`<div class="twins"><div>${shot(l)}<div><small>Germany</small><h3>Martin</h3><p>${lc}</p></div></div><div>${shot(r)}<div><small>Greece</small><h3>Eleni</h3><p>${rc}</p></div></div></div>`;
  const booking=(ids,caps)=>sequence(ids.map((id,i)=>[id,caps[i]]),'bookrow');
  const bill=(a,b,job,before,total,payment)=>`<div class="bill">${shot(a)}<div class="billtext"><h3>${job}</h3><p>${before} booked</p><div class="amount">+ €25</div><div class="sum">${total} total</div><p>${payment}</p></div>${shot(b)}</div>`;
- return exhibit("Where would you look for a plumber in a telecom app?",
- "The brief was to make OneApp useful beyond telecom in Germany and Greece. I used Urban Company as a proposed service partner. I designed two ways to discover the service, based on the people in the brief.",
+ const rationale=stage('d',1,'Who can fix it, when, and at what price?',
+ 'I looked at how households find tradespeople in Germany and followed an AC service booking in Greece. I wanted the customer to know what the quote covers and who decides if the work changes.',
+ notes([['Why OneApp','A household already manages its connection here. A saved address starts the visit, and the booking gives them somewhere to return if the fault comes back.'],['Why Urban Company','Its repair process gave me a model for scheduling a specialist, inspecting the problem and asking before adding work. The partnership is a proposal.']]),'pink');
+ const people=stage('d',2,'Two households, one service journey.',
+ 'I used two scenarios from the brief and desk research to decide what to adapt for each market.',
+ `<div class="households"><div><small>Hamburg · Germany</small><h3>Martin</h3><p>He wants to follow the plumbing repair, check who is coming and see how each change affects his bill.</p></div><div><small>Greece</small><h3>Eleni</h3><p>She’s moved home and needs two AC units serviced. Finding a time and splitting the payment matter to her.</p></div></div>`+
+ trail(['Discover','Set up','Choose & book','Follow the visit','Approve & close']));
+ const setup=sub('d',3,exhibit("Where would you look for a plumber in a telecom app?",
+ "In Germany, Martin can find the new Wohnen tab after dismissing the prompt. In Greece, Eleni sees a launch sheet and a permanent way back from Home.",
  switcher('Entry points',[
  ["First open",compare("d-entry","d-launch","Martin wants a reliable place to come back to. A short message points him to the new Wohnen tab.","Eleni has just moved. A launch sheet shows what she can get done. She can dismiss it and still find Home services at the top.")],
  ["Service hub",compare("d-germany","d-greece","Tap repair is the search example. His bookings and the service guide sit in the same place.","AC cleaning is the example here. The categories and booking steps stay familiar across markets.")],
  ["Outside coverage",feature("d-wait","An address outside the service area.","I let people look through the offer before asking for an address. If the service hasn’t reached them yet, they can join the waiting list and leave it later.",'<button class="inline-link" data-zoom="d-invite">See the waiting list '+icon('diagonal')+'</button>')]
- ],'markets'),1,'market')+
- exhibit("One visit can cover two jobs.",
+ ],'markets'),1,'market'))+panel('Change one thing without losing the booking.','A bottom sheet keeps the rest of the order in view when the customer changes an arrival window or payment method. The service address determines availability before payment.',ledger([['On return','The service hub brings the booking back into view and keeps help for the same job easy to find.'],['Outside coverage','Someone can join a waiting list for the address and leave it later. '+pictureLink('d-invite','See the waiting list')]]));
+ const close=stage('d',5,'When is an interruption useful?','I reserved updates outside the app for three moments when the customer could act.',notes([['Coverage opens','Return to a service that wasn’t available at this address.'],['Arrival is close','Check the specialist and make sure someone can let them in.'],['Work is paused','Approve or decline a new cost before the visit continues.']])+ledger([['Shared','Both markets use the same booking stages, components and approval rules.'],['Local','The entry point, service examples, addresses and ways to pay follow the market.']]));
+ const follow=panel('How close is the specialist?','Before the visit, the arrival window matters most. As it gets closer, the household needs to know who is coming and how to reach them.',switcher('Visit progress',[screenStep('Next appointment','d-stay','Return from the overview.','The appointment remains visible alongside the customer’s usual account information.'),screenStep('On the way','d-visit','Get ready for the visit.','Check the specialist and contact them directly from the booking.')]));
+ return rationale+people+setup+sub('d',4,exhibit("One visit can cover two jobs.",
  "I kept the selected jobs together through scheduling and review. Both markets share that order. The example jobs, address and payment options change with the customer.",
  switcher('Booking example',[
  ["Martin · Germany",booking(["d-pick","d-date","d-order"],['<b>Choose the work</b>Tap repair and a blocked drain.','<b>Plan the visit</b>Confirm a service address and time.','<b>Review together</b>€153 on the Telekom bill.'])],
  ["Eleni · Greece",booking(["d-grjob","d-gdate","d-gorder"],['<b>Choose the work</b>Service one AC, deep-clean the other.','<b>Plan the visit</b>Check the new address and access.','<b>Review together</b>€113 across three instalments.'])]],
- 'orderFlow')+`<div class="asideNote access"><div><b>After booking</b><p>The visit stays on the overview so the customer can find the arrival window and contact the specialist.</p></div><button class="inline-link" data-zoom="d-stay">View the reminder ${icon('diagonal')}</button></div>`,2,'white')+
- exhibit("Who approves the extra €25?",
+ 'orderFlow')+`<div class="asideNote access"><div><b>After booking</b><p>The visit stays on the overview so the customer can find the arrival window and contact the specialist.</p></div><button class="inline-link" data-zoom="d-stay">View the reminder ${icon('diagonal')}</button></div>`,2,'white'))+follow+panel("Who approves the extra €25?",
  "An inspection can uncover more work. I paused the visit at that point so the customer could see the reason, the time involved and the new total. Payment comes after they’ve reviewed the final bill.",
  switcher('Extra work',[
  ["Germany",bill('d-add','d-pay','A worn pipe connector','€153','€178','Martin can approve the repair or decline it. If he approves it, the final bill shows the new line item before he confirms the charge.')],
  ["Greece",bill('d-eli','d-eleni','A damaged AC hose','€113','€138','Eleni sees the same request. With the replacement approved, each of her three instalments comes to €46.')]],
- 'billFlow'),3,'pink')+
- wrapup("Can someone find the service after dismissing the introduction?","I’d ask people in each market to return a day later, find their appointment and explain what they’re approving when a repair costs more.","The Urban Company partnership, service prices and local payment options are proposals for the challenge.");
+ 'billFlow'),'pink')+close+stage('d',6,'What needs agreement before launch?','Browsing before setup lets people judge the service, but it also means some discover later that their home is outside the service area.',ledger([['Coverage','Confirm the address before taking a payment. Give unsupported areas a way to register interest.'],['Responsibility','Agree who verifies each specialist and who owns a return visit if the fault reappears.']])+conclusion('Commercial assumptions','The proposed partnership, service prices, billing and instalment options all need local approval.'),'pink')
 }
-
-
 function cardgenius(){
  const categories=[["Travel","c-plane"],["Shopping","c-shopping-bag"],["Food","c-food"],["Fuel","c-fuel"]];
  const choose=`<div class="selectGrid"><div class="pickarea"><h3>Where do you spend the most?</h3><div class="catlist">${categories.map(([name,id],i)=>`<button class="cat" data-cat="${name}" aria-pressed="${i===0||i===1}"><span>${icon('tick')}</span>${img(id,'')}<b>${name}</b></button>`).join('')}</div><p class="catmessage" aria-live="polite">Travel and Shopping selected</p></div><div class="catAside"><div class="moneyPanel" data-active="Travel"><div class="moneyRow"><b>Travel</b><span>₹6,000</span></div><input type="range" min="0" max="25000" step="500" value="6000" aria-label="Monthly travel spend"><div class="chips"><button data-amount="1000">+ ₹1k</button><button data-amount="5000">+ ₹5k</button></div></div><div class="calcTotal"><span>Monthly spend</span><strong>₹12,000</strong></div><p>Pick a category and adjust the amount. Only the categories you choose count towards the total.</p></div></div>`;
- return exhibit("How much do you need to ask upfront?",
- "CardGenius asked people to fill in a long list of expenses before they saw a single credit card. I started with four familiar categories. Someone who mostly spends on travel and shopping can skip the rest.",choose,1,"night")+
- exhibit("I dropped the separate summary screen.",
- "In the early flow, people entered their expenses, checked them again on a separate screen, then asked for a match. I moved the total and the start of the recommendations onto the same screen as the sliders.",
- `<div class="iterations"><div class="before"><span class="micro">Early wireframes</span>${shot("c-wire")}<p>Both versions made the user take another step to see their cards.</p></div><div class="after"><span class="micro">Final direction</span>${shot("c-spend")}<p>The first result peeks out below the inputs.</p></div></div>`,2,'white')+
- exhibit("Show me where the savings come from.",
- "I kept the total at the top of the drawer. Opening it shows how each category contributes to the estimate. The apply button names the card that’s currently in view.",
+ const risk=stage('c',1,'Why share my spending before I see a card?','The flow I reviewed asked for a long list of expenses before showing a recommendation. Someone could leave halfway through, or reach a result without understanding the calculation.',
+ notes([['Effort upfront','Which fields actually matter to my recommendation?'],['Trust at the end','Where does the savings estimate come from?']]));
+ const hypotheses=stage('c',2,'Three hypotheses guided the redesign.','I wanted to test whether people would finish the flow and understand their match.',ledger([['Simpler entry','Let people start with the categories that matter and use sliders or quick amounts.'],['Visible calculation','Keep the total in sight and show the contribution of each category inside the result.'],['Guided nudges','Test whether an inline AI hint helps someone see how changing a spending estimate affects the match.']]));
+ const cat=stage('c',3,'Start with the categories that matter.','A traveller who spends mainly on flights and shopping can choose those two categories and skip the rest. Selection changes the tile colour and animates its icon.',
+ `<div class="previewLink">${pictureLink('c-entry','See the category screen')}</div>`+choose,'night');
+ const spendPanel=stage('c',4,'How much do you spend each month?','I put a rough estimate first. A slider and quick additions handle everyday spending. Someone who knows their merchant totals can expand a category.',
+ switcher('Entering expenses',[
+ screenStep('Monthly spend','c-spend','Keep the running total in view.','The estimate changes next to the inputs. A first look at the recommendation sits below them, so the next step is visible.'),
+ screenStep('Result unavailable','c-error','Give the user a way back.','A failed recommendation needs a clear retry action. The person should be able to try again without re-entering every amount.')
+ ]));
+ const result=stage('c',5,'Which card fits, and why?','The drawer keeps the monthly total in view. Swiping changes the card, the recommendation, the savings breakdown and the apply action together.',
  switcher('Card view',[
- ["Compare cards",feature("c-swipe","Keep the comparison in one place.","Swiping would change the selected card, the reason for the match, the breakdown and the apply action together. The viewer can still go back and edit spending.")],
- ["Estimate",feature("c-spend","Start with an estimate.","There’s room for a rough amount, quick additions and a more detailed merchant breakdown. The estimate stays close to the inputs that change it.",img('c-wallet','detail cardPeek','Preview of the recommended cards'))],
- ["Card details",feature("c-final","What’s left after the fee?","I put the fee, joining bonus and reward rate above the savings breakdown. Benefits and eligibility follow, with the option to edit spending still close by.",'<button class="inline-link" data-zoom="c-final">View the full screen '+icon('diagonal')+'</button>')]],'compare')+
- `<p class="disclosure">The figures in these screens are sample data. Each screen explores a separate state.</p>`,3,'blue')+
- wrapup("Can someone explain why a card was recommended?","I’d check how many people reach their first result, open the savings breakdown and go on to view a card. Then I’d ask them which expense made the biggest difference to the match.");
+ screenStep('Compare cards','c-swipe','Connect each estimate to the selected card.','A category breakdown explains the match. Someone who spots an inaccurate estimate can still go back and edit it.'),
+ screenStep('Card details','c-final','What’s left after the fee?','The fee, joining bonus and reward rate sit above the savings breakdown. Benefits and eligibility follow.','<button class="inline-link" data-zoom="c-final">Read the full page '+icon('more')+'</button>')
+ ],'compare')+'<p class="disclosure">The screen amounts are separate examples. The interactive total adds expenses only.</p>','blue');
+ return risk+hypotheses+cat+spendPanel+result+sub('c',6,exhibit("I dropped the separate summary screen.",
+ "In the early flow, people entered their expenses, checked them again on a separate screen, then asked for a match. I moved the total and the start of the recommendations onto the same screen as the sliders.",
+ `<div class="iterations"><div class="before"><span class="micro">Early wireframes</span>${shot("c-wire")}<p>Both versions made the user take another step to see their cards.</p></div><div class="after"><span class="micro">Final direction</span>${shot("c-spend")}<p>The first result peeks out below the inputs.</p></div></div>`,2,'white'))+panel('Visual explorations','I explored how to signal a selected category and how much detail to show before people enter an amount.',
+ switcher('Playground',[screenStep('Category cards','c-early','Make the first choice easy to scan.','The earlier layout paired each category with an explanation. The later version gives the icon and the selected state more room.'),screenStep('Earlier sliders','c-mid','Keep edits close to the result.','Spending inputs and recommendations eventually shared a single screen.'),screenStep('3D icons','c-icons','Use an object people recognise.','The plane, bag and fuel nozzle make the choices distinguishable before someone reads every label.')])+
+ conclusion('What I’d check','Can someone explain the recommendation and identify which expense changed it most?'))
 }
+
 const stories={s:spinny,y:yesmadam,d:oneapp,c:cardgenius};
 function project(k){
  const p=projects[k];
  return `<div class="layout ${k}">${rail()}<div class="stage"><header class="head"><div><button class="back" data-go="projects">${icon('back')} Projects</button><h1>${p.title}</h1></div><div class="blurb"><p>${p.summary}</p>${tags(p)}</div></header>
  <div class="work"><div class="scroller-box"><div class="scroller" aria-label="${p.title} case study" tabindex="0"><article class="story">${hero(k)}${facts(p)}${stories[k]()}</article></div><div class="scroll-line" aria-hidden="true"><i></i></div></div>${side(k)}</div></div></div>`;
 }
+
+function thumbnail(k){
+ const art={
+ s:()=>`<svg viewBox="0 0 700 756" aria-hidden="true" fill="none" class="street"><g stroke="#962daf" stroke-opacity=".14" stroke-width="2"><path d="M-30 337H99q50 0 50 50v247q0 44 49 44h170q61 0 61 61v132M450 -30V91q0 48-48 48H287q-43 0-43 43v118q0 48-48 48H72q-55 0-55 55v340"/><path stroke-width="18" d="M560 -30V77q0 108 159 108M-10 530h147q71 0 71-66V345q0-48 48-48H740"/></g>
+ <path d="M-11 419H89q57 0 57-53v-68q0-42 42-42H411q30 0 30-30V109q0-37 37-37h272" stroke="#672199" stroke-width="6" stroke-linecap="round"/>
+ <path d="M-12 585H262q40 0 40-40v-71q0-47 47-47h190q62 0 62-62V250q0-47 47-47h69" stroke="#f22e62" stroke-width="6"/>
+ <circle fill="white" cx="145" cy="360" r="12" stroke="#672199" stroke-width="6"/><circle fill="#fff" cx="601" cy="294" r="12" stroke="#f22e62" stroke-width="6"/></svg>
+ <div class="deviceArt">${img('s-car','','Spinny car details')}</div><div class="holdArt"><strong>Your car is booked</strong>${img('s-options','','Test drive and hold timeline')}</div>`,
+ y:()=>`${img('y-hero','family','Sunita and Aanya together')}<svg class="doodle" aria-hidden="true" viewBox="0 0 92 95" fill="none"><path d="M37 83C-1 50 0 16 17 15C32 14 37 32 39 48C46 12 72 1 79 14C94 37 53 71 37 83" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.4"/></svg>${img('y-push','messageArt','A message from Sunita')}`,
+ d:()=>`${img('d-house','living','A model home for OneApp')}<div class="houseLockup">${img('d-logo','','Telekom')}<span>×</span>${img('d-urban-company','','Urban Company')}</div>`,
+ c:()=>`<div class="orbitRing"></div>${img('c-credit-card','bankCard','CardGenius card')+img('c-airplane','jet')+img('c-petrol-nozzle','pump')+img('c-burger-art','meal')}`
+ };
+ return `<div class="thumbnail art-${k}"><div class="artwork">${art[k]()}</div></div>`
+}
+function largeCard(k){
+ let p=projects[k];return `<div class="tilewide">${thumbnail(k)}<div class="tileintro"><h2>${p.title}</h2><p>${p.summary}</p></div><div class="tilefoot"><small>${label(p)} · Product designer</small>${tags(p)}</div><button class="opentile" data-go="${k}" aria-label="Open ${p.title}">${arrow}</button></div>`
+}
 function indexPage(selected){
- return `<div class="layout index">${rail(true)}<div class="stage"><header class="indexTop"><h1>Projects</h1><p>Design challenges I worked on during interviews, from the brief to the final interaction.</p></header><div class="tiles">${keys.map(k=>{let p=projects[k];return `<div class="indexTile ${k} ${k===selected?'expanded':''}" data-tile="${k}"><div class="letter" aria-hidden="true">${p.initial}</div><button class="tilenarrow" data-expand="${k}" aria-label="Show ${p.title}" aria-expanded="${k===selected}"><div><b>${p.title}</b><small>${label(p)}</small><small>${p.tags.join(' · ')}</small></div></button><div class="tilewide"><div class="tileintro"><h2>${p.title}</h2><p>${p.summary}</p></div>${hero(k,true)}<div class="tilefoot"><small>${label(p)} · Product designer</small>${tags(p)}</div><button class="opentile" data-go="${k}" aria-label="Open ${p.title}">${arrow}</button></div></div>`}).join('')}</div></div></div>`;
+ return `<div class="layout index">${rail(true)}<div class="stage"><header class="indexTop"><h1>Projects</h1><div class="viewMode"><button data-layout="stack" aria-pressed="${!gridView}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="8" height="12" rx="1.4"/><rect x="10" y="2" width="2" height="12" rx="1"/><rect x="13.5" y="2" width="2" height="12" rx="1"/></svg> Focus</button><button data-layout="grid" aria-pressed="${gridView}">${icon('grid')} All four</button></div></header><div class="tiles ${gridView?'allFour':''}">${keys.map(k=>{let p=projects[k];return `<div class="indexTile ${k} ${k===selected?'expanded':''}" data-tile="${k}"><div class="letter" aria-hidden="true">${p.initial}</div><button class="tilenarrow" data-expand="${k}" aria-label="Show ${p.title}" aria-expanded="${k===selected}"><span class="artCrop">${thumbnail(k)}</span><div><b>${p.title}</b><small>${label(p)}</small><small>${p.tags.join(' · ')}</small></div></button>${largeCard(k)}</div>`}).join('')}</div></div></div>`;
 }
 
 
+let gridView=false;
 const view=$('#view'),viewer=$('#viewer'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 let key='s',isIndex=false,viewerMode='',slide=0;
 function refreshProgress(){
@@ -183,8 +271,8 @@ function refreshProgress(){
  line.style.height=handle*100+'%';line.style.top=progress*(1-handle)*100+'%';
  const nav=$$('.toc nav button'),start=box.getBoundingClientRect().top+92;
  let current=0;
- for(const s of $$('.chapter,.storyEnd')){if(s.getBoundingClientRect().top<=start+max*.36)current=+s.dataset.section}
- if(progress>.98)current=4;else if(box.scrollTop<3)current=0;
+ for(const s of $$('[data-section]')){if(s.getBoundingClientRect().top<=start+max*.36)current=+s.dataset.section}
+ if(progress>.98)current=projects[key].sections.length;else if(box.scrollTop<3)current=0;
  nav.forEach((b,i)=>b.classList.toggle('here',current===i+1));
 }
 let watchLayout=new ResizeObserver(()=>requestAnimationFrame(refreshProgress));
@@ -192,10 +280,12 @@ function render(){
  watchLayout.disconnect();
  let part=location.hash.slice(1),nextKey=keys.find(k=>projects[k].slug===part);
  if(nextKey)key=nextKey;
- isIndex=part==='projects';view.className="";view.innerHTML=isIndex?indexPage(key):project(key);
+ isIndex=part==='projects'||!part;view.className="";view.innerHTML=isIndex?indexPage(key):project(key);
  document.title=(isIndex?'Projects':projects[key].title)+' · Nitish Bhardwaj';
  window.scrollTo({top:0,behavior:'instant'});void view.offsetWidth;view.className="newView";
- if(!isIndex){watchLayout.observe($('.story'));if(key==='c')spend('Travel');let box=$('.scroller');box.addEventListener('scroll',refreshProgress,{passive:true});requestAnimationFrame(refreshProgress)}
+ if(!isIndex){
+ const guide=document.createElement('button');guide.className='smallGuide';guide.dataset.action='chapters';guide.innerHTML='In this project '+icon('grid');$('.facts').after(guide);
+ watchLayout.observe($('.story'));if(key==='c')spend('Travel');let box=$('.scroller');box.addEventListener('scroll',refreshProgress,{passive:true});requestAnimationFrame(refreshProgress)}
 }
 function go(to){
  if(viewer.open)viewer.close();
@@ -256,6 +346,7 @@ document.addEventListener('click',e=>{
   const sw=b.closest('.switcher');sw.classList.add('switched');
   if(sw.classList.contains('choice'))sw.dataset.booked=a.state;
  }
+ if(a.layout){gridView=a.layout==='grid';$('.tiles').classList.toggle('allFour',gridView);$$('[data-layout]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));return}
  if(a.go)go(a.go);
  if(a.expand){if(matchMedia('(max-width:900px)').matches)go(a.expand);else expand(a.expand)}
  if(a.jump)jump(+a.jump);
@@ -274,10 +365,10 @@ window.addEventListener('keydown',e=>{
  if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='Escape')go('projects');
  if(/^[1-4]$/.test(e.key))go(keys[+e.key-1]);
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){let n=keys[(keys.indexOf(key)+(e.key==='ArrowRight'?1:-1)+4)%4];if(isIndex)expand(n);else go(n)}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){let n=keys[(keys.indexOf(key)+(e.key==='ArrowRight'?1:-1)+4)%4];if(isIndex){if(gridView)$(`.indexTile.${n} .opentile`).focus();expand(n)}else go(n)}
  if(e.key==='Enter'&&isIndex&&e.target===document.body)go(key);
  if(!isIndex&&e.key==='Home')jump();
- if(!isIndex&&e.key==='End')jump(4);
+ if(!isIndex&&e.key==='End')jump(6);
 });
 window.addEventListener('resize',refreshProgress);window.addEventListener('hashchange',render);
 window.addEventListener('load',refreshProgress);
