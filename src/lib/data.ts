@@ -97,7 +97,10 @@ export const QUALIFYING04: Project[] = [
   assignment('oneapp-home-services', 'OneApp in Germany & Greece', 'DTDL', '2026', 'O', '#C70062', '#FCE9F3', 'Exploring a home services partnership with Urban Company.', ['Design challenge', 'Product design', 'Localisation'], thumb('oneapp', '#d5066e', true)),
   assignment('cardgenius', 'CardGenius', 'CashKaro', '2026', 'C', '#205577', '#E8F0F5', 'Matching credit cards to the way people spend each month.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('cardgenius', 'radial-gradient(ellipse at 53% 51%, #385782 0%, #1a2e49 40%, #101b2e 79%)')),
 ];
-export const ASSIGNMENTS04: Project[] = [...QUALIFYING04, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
+/* p516 (Nitish, 2 Jan 2027, with the Lab projects' own handoff: "we will keep the lab projects that we are talking about here in the
+   lab section only. We'll not bring them to qualifying assignments"): the Swiggy navigation and the Motion design system are no longer
+   in this list — they are Lab projects (LAB04) and nothing else. This takes back his earlier "Show them in both" (p489). */
+export const ASSIGNMENTS04: Project[] = [...QUALIFYING04];
 export const PROJECT_TABS04 = [
   /* the first pill's name: "Shipped work" (p496) — Nitish, 1 Jan 2027, picking from the options after "Product work" (p495's draft; "Company
      work" before it, which he was not satisfied with): "The first pill name could be Shipped work" (dictated; it arrived as "Shaped Work").
