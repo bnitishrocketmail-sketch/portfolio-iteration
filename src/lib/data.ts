@@ -92,11 +92,10 @@ export const QUALIFYING04: Project[] = [
 ];
 export const ASSIGNMENTS04: Project[] = [...QUALIFYING04, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
 export const PROJECT_TABS04 = [
-  /* the first pill's name (p495): "Company work" went — Nitish, 1 Jan 2027: "company work is not a word that I'm satisfied with… we can look
-     into some other name for the first tab, the default one". "Product work" is a draft for him to change: it is the page's own word for
-     this list (its note began with it — with the pill saying it, the note here starts after it). Not "Live" or "Shipped": I can't confirm
-     every project in the list is live. */
-  { id: 'work', label: 'Product work', items: PROJECTS04, note: 'Features, motion and campaigns for the companies I’ve worked with.' },
+  /* the first pill's name: "Shipped work" (p496) — Nitish, 1 Jan 2027, picking from the options after "Product work" (p495's draft; "Company
+     work" before it, which he was not satisfied with): "The first pill name could be Shipped work" (dictated; it arrived as "Shaped Work").
+     With the pill no longer saying "Product work", the note is the page's own again, as on the live page. */
+  { id: 'work', label: 'Shipped work', items: PROJECTS04, note: 'Product work: features, motion and campaigns for the companies I’ve worked with.' },
   { id: 'assignments', label: 'Qualifying assignments', items: ASSIGNMENTS04, note: 'Assignments from the qualifying rounds of hiring for senior product design roles.' },
 ];
 

@@ -68,7 +68,7 @@ const OPEN = .58; /* the open card, of the viewport's width (ref 7: 66% with two
 const SPRING = { type: 'spring', stiffness: 260, damping: 32, mass: 1 } as const;
 
 /* the Lab uses this page as it is (23 Oct): `items`, `title` and `note` are its list and its words */
-/* `tabs` (p489, on test): the page's lists as pills beside its title — Projects' "Product work" (p495; was "Company work") and "Qualifying
+/* `tabs` (p489, on test): the page's lists as pills beside its title — Projects' "Shipped work" (p496; "Product work" in p495, "Company work" before) and "Qualifying
    assignments" (PROJECT_TABS04). A pill swaps the row's cards, the note at the right and the open card (the list's
    first); the pill last picked is kept for the visit, so coming back from a case study returns to its list. The pills
    are the system's view switcher (the motion system page's `.ms4-views`), at the title's side. The new list's cards fade
