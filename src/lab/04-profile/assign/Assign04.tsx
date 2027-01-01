@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { facts, hero, icon, img, projects, shot, stories, type AssignKey } from './studies.js';
 import './assign.css';
 import './assign-host.css';
+import './assignment-phones.css'; /* the phone frames (ChatGPT's correction, 1 Jan 2027), after the page's own styles as its notes ask */
 
 /* A qualifying assignment's page, in the style of ChatGPT's handoff (p491; 1 Jan 2027, Nitish: "I got one iteration done
    by ChatGPT, and here is an handoff guide … to implement the styles the GPT generated … the way I am planning to present

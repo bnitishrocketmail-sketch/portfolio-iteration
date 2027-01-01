@@ -1,0 +1,224 @@
+/* Load after Assign04.css. Resolve these inherited lengths on .asg4, one
+   level above .story. Otherwise cqw uses the story column, not .frame4. */
+@property --af-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 132px;
+}
+@property --af-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 18px;
+}
+.asg4 {
+  --af-width: var(--ph-w, clamp(125px, 12.2cqw, 158px));
+  --af-radius: calc(clamp(14px, 1.6cqw, 22px) * var(--ios-k, 1));
+}
+@media (max-width: 1024px) {
+  .asg4 { --af-width: var(--ph-w, 132px); }
+}
+
+/* Assign04 already centres the figure. Only the phone is the width of a
+   phone. Captions may still use the rest of their grid column. */
+.asg4 :is(.feature, .purple .feature, .berry .feature, .twins, .iterations .after)
+.screenFig:has(.af-glass) {
+  width: min(100%, var(--af-width));
+  max-width: none;
+  justify-self: center;
+}
+.asg4 .story .feature:has(.af-glass) { min-height: 0; }
+.asg4 .story :is(.updates, .bill, .yagain, .row) .screenFig:has(.af-glass) {
+  align-self: start;
+  min-width: 0;
+}
+.asg4 .story .row:has(.af-glass) {
+  grid-template-columns: repeat(3, minmax(0, calc(1.48 * var(--af-width))));
+  justify-content: center;
+  align-items: start;
+}
+.asg4 .galleryBody:has(.af-glass) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--af-width), 21%)), 1fr));
+  align-items: start;
+  justify-content: center;
+  gap: 30px 20px;
+}
+.asg4 .galleryBody .screenFig { min-width: 0; }
+.asg4 .screenFig:has(.af-glass) figcaption { margin-block-start: 12px; }
+
+/* Copy the portfolio device silhouette and protect a true 3px bezel.
+   All previous local aspect ratios, max heights and zoom overlays end here. */
+.asg4 .screenFig button.screen:has(> .af-glass) {
+  display: block;
+  position: relative;
+  width: min(100%, var(--af-width));
+  min-width: 0;
+  max-width: none;
+  flex: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 9 / 19.5;
+  border: 0;
+  padding: 0;
+  border-radius: var(--af-radius);
+  corner-shape: var(--ios-shape, round);
+  background: color-mix(in srgb, var(--pcard-open-ink, #121212) 72%, #fff);
+  box-shadow: 0 10px 26px -14px #00000059;
+  overflow: visible;
+  isolation: isolate;
+  transform: none;
+}
+.asg4 .screenFig button.screen:has(> .af-glass)::after { content: none; }
+.asg4 .screenFig button.screen:has(> .af-glass) > span {
+  width: 24px;
+  height: 24px;
+  top: -9px;
+  right: -7px;
+  pointer-events: none;
+  z-index: 2;
+}
+.asg4 .screenFig button.screen:has(> .af-glass) > span svg { width: 15px; }
+.asg4 .screenFig .screen > .af-glass {
+  display: block;
+  position: absolute;
+  inset: 3px;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: max(0px, calc(var(--af-radius) - 3px));
+  corner-shape: inherit;
+  background: var(--af-fill);
+  pointer-events: none;
+}
+.asg4 .af-glass > i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: block;
+}
+.asg4 .screenFig button.screen .af-glass > i > img {
+  position: absolute;
+  display: block;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: center top;
+  aspect-ratio: auto var(--ar, 9 / 19.5);
+}
+.asg4 .screenFig button.screen .af-fit .af-page > img {
+  height: 100%;
+  object-position: center;
+}
+.asg4 .af-still .af-page {
+  top: var(--af-y);
+  height: auto;
+  bottom: auto;
+}
+.asg4 .screenFig button.screen .af-still .af-page > img {
+  position: relative;
+  margin-bottom: calc(-1 * var(--af-cut));
+}
+.asg4 .af-still .af-page, .asg4 .af-start .af-page {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--af-fade)), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--af-fade)), transparent);
+}
+.asg4 .af-start .af-page {
+  bottom: calc(var(--af-pin) + var(--af-pad));
+  max-height: var(--af-limit);
+}
+.asg4 .af-start .af-pin {
+  top: auto;
+  height: var(--af-pin);
+  bottom: var(--af-pad);
+  background: var(--af-fill);
+}
+.asg4 .screenFig button.screen .af-start .af-pin > img {
+  inset: auto 0 calc(-1 * var(--af-cut));
+}
+.asg4 .af-end .af-page {
+  top: auto;
+  bottom: var(--af-pad);
+  height: min(var(--af-limit), calc(100% - var(--af-pin) - var(--af-pad)));
+}
+.asg4 .screenFig button.screen .af-end .af-page > img { inset: auto 0 0; }
+.asg4 .af-end .af-pin { height: var(--af-pin); }
+/* OneApp keeps the home indicator on the same baseline as the original
+   390 × 844 screen. The status bar has six units of breathing room. */
+.asg4 .screen[data-zoom^="d-"] .af-start > i {
+  --af-pad: calc(100% - 217.94872cqw);
+}
+/* Remove the export's thin outer line where it would form a second edge.
+   This clips only the preview. All original controls remain inside. */
+.asg4 .screen[data-zoom^="s-"] :is(.af-still .af-page, .af-end .af-page, .af-start .af-pin) {
+  clip-path: inset(0 0 1.7cqw);
+}
+.asg4 .screen[data-zoom^="d-"] :is(.af-still .af-page, .af-start .af-pin) {
+  clip-path: inset(0 0 .7cqw);
+}
+/* Both job summaries float over product images in the full-length exports.
+   Reveal only the original black summary and the original navigation strip. */
+.asg4 .screen:is([data-zoom="d-pick"], [data-zoom="d-grjob"]) .af-pin {
+  --af-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 203' preserveAspectRatio='none'%3E%3Crect x='16' width='358' height='80' rx='16'/%3E%3Crect y='96' width='390' height='104'/%3E%3C/svg%3E");
+  -webkit-mask: var(--af-mask) center / 100% 100% no-repeat;
+  mask: var(--af-mask) center / 100% 100% no-repeat;
+}
+/* Line up the CTA across YesMadam states with the 390 × 844 form.
+   The list includes four more units of white below its button. */
+.asg4 .screen[data-zoom^="y-"] .af-start {
+  background: linear-gradient(var(--af-fill) 90%, white 90%);
+}
+.asg4 .screen[data-zoom^="y-"] .af-start > i {
+  --af-pad: calc(100% - 216.41026cqw);
+}
+.asg4 .screen[data-zoom="y-list"] .af-start > i {
+  --af-pad: calc(100% - 217.43590cqw);
+}
+.asg4 .screen[data-zoom^="c-"] .af-fit .af-page { inset: 1cqw; }
+.asg4 .screenFig button.screen:has(.af-fit)[data-zoom^="y-"] { background: #1c1c1f; }
+.asg4 .screenFig button.screen:has(.af-fit)[data-zoom^="c-"] { background: #292c34; }
+
+/* Keep the full-page viewer and the two design boards uncropped. */
+.asg4 .asg4v .zoomarea img { border-radius: 0; }
+.asg4 .galleryBody .screenFig .screen:is([data-zoom="c-wire"], [data-zoom="c-icons"]) {
+  height: auto;
+  width: min(100%, var(--af-width));
+  aspect-ratio: 9 / 19.5;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.asg4 .galleryBody .screenFig .screen:is([data-zoom="c-wire"], [data-zoom="c-icons"]) img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+}
+@media (max-width: 640px) {
+  .asg4 .story .row:has(.af-glass) {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: start;
+    gap: 22px 16px;
+    padding-inline: 14px;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .asg4 .story .spinRow:has(.af-glass)::before { display: none; }
+  .asg4 .story .bookrow:has(.af-glass) { background: transparent; }
+  .asg4 .story .row .screenFig:has(.af-glass) {
+    flex: 0 0 var(--af-width);
+    scroll-snap-align: start;
+  }
+  .asg4 .galleryBody:has(.af-glass) {
+    gap: 22px 12px;
+    padding: 14px 12px 24px;
+  }
+}
+
