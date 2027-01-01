@@ -14,6 +14,12 @@ export const saveDeskView = (v: DeskView) => { try { localStorage.setItem(VIEW, 
 
 /* where the name's cut-out sits in the picture card (p500, a try): the bottom-left corner, as the site has it, or the top-left */
 export type CutPos = 'bottom' | 'top';
-const CUT = 'it04-cut-pos';
-export const readCutPos = (): CutPos => { try { return localStorage.getItem(CUT) === 'bottom' ? 'bottom' : 'top'; } catch { return 'top'; } };
+const CUT = 'it04-cut-pos-2'; /* -2 (p501): the strip opens on the bottom-left again, for the one-line name's try, whatever was left from p500's */
+export const readCutPos = (): CutPos => { try { return localStorage.getItem(CUT) === 'top' ? 'top' : 'bottom'; } catch { return 'bottom'; } };
 export const saveCutPos = (p: CutPos) => { try { localStorage.setItem(CUT, p); } catch { /* private mode */ } };
+
+/* the name in the cut-out (p501, a try): on two lines, as the site has it, or on one, sized to fit beside the photo */
+export type NameLines = 'two' | 'one';
+const NAME = 'it04-name-lines';
+export const readNameLines = (): NameLines => { try { return localStorage.getItem(NAME) === 'two' ? 'two' : 'one'; } catch { return 'one'; } };
+export const saveNameLines = (n: NameLines) => { try { localStorage.setItem(NAME, n); } catch { /* private mode */ } };

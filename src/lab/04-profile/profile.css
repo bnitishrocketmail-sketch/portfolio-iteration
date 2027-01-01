@@ -613,6 +613,10 @@
 .picwrap4.cut-top .fl4.gold-card { top: auto; bottom: var(--c-gold-y); }
 .picwrap4.cut-top .fl4.ai-card { top: auto; bottom: var(--c-ai-y); }
 /* (these are here, not in desk04.css with the rest of the test: that sheet arrives with the strip, after the outline has been measured) */
+/* The name on one line (p501, a try — the "Name" switch on the strip; `nm-one` on the picture's wrap; the desktop): no
+   break, the surname after a word's space, as the phone's layout already sets it. Its size is brought down to fit its
+   column beside the photo by Iteration04 useNameFit. One line in place of two, the cut-out is that much lower. */
+.picwrap4.nm-one .cut4 .nm4 { white-space: nowrap; } .picwrap4.nm-one .cut4 .nm4 br { display: none; } .picwrap4.nm-one .cut4 .nm4 b { margin-left: .26em; }
 .ts4-track { --tw: 3.2em; --th: 1.8em; --kn: 1.36em; --pad: calc((var(--th) - var(--kn)) / 2); position: relative; flex: none; width: var(--tw); height: var(--th); border-radius: 999px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ts-surface), #000 34%), color-mix(in srgb, var(--ts-surface), #000 20%));
   box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, .55), inset 0 .5px .5px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .07), 0 1px 0 rgba(255, 255, 255, .07), 0 -.5px 0 rgba(0, 0, 0, .35); }

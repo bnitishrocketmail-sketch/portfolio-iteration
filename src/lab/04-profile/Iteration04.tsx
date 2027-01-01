@@ -34,7 +34,7 @@ import { SigWall } from './Sig4';
 import { GOLD_RECT, LOADER_VIEWBOX, LOTTIES, NOTIF_VIEWBOX, STILL, dropLoaderText } from '../../lib/lotties';
 import { readTweaks, tweakKey, withPublished } from './tokens';
 import { SOCIAL } from './social';
-import { readCutPos, readDeskPic, readDeskView, saveCutPos, saveDeskPic, saveDeskView, type CutPos, type DeskPic, type DeskView } from './deskView04';
+import { readCutPos, readDeskPic, readDeskView, readNameLines, saveCutPos, saveDeskPic, saveDeskView, saveNameLines, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
 import './profile.css';
 
 /* Iteration 04 — "Profile". One screen, after the hi-fi reference (ref 5) with Nitish's changes (13 Oct) and the lo-fi
@@ -364,6 +364,25 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
   }, [wrap, cut, links, tag, key]);
 }
 
+/* the name on one line (p501, a try): with `nm-one` on the wrap the name does not break (profile.css), and here it is sized to
+   fit: at the type scale's own size it is wider than its column beside the photo, so its size is brought down by exactly
+   what it is over — never up. Measured again when the card changes width and when the fonts arrive */
+function useNameFit(wrap: React.RefObject<HTMLDivElement | null>, on: boolean, key: string) {
+  useLayoutEffect(() => {
+    const w = wrap.current, el = w?.querySelector<HTMLElement>('.cut4 .nm4'); if (!w || !el) return;
+    if (!on) { el.style.fontSize = ''; return; }
+    const fit = () => {
+      el.style.fontSize = ''; /* the scale's size, to measure from */
+      const base = parseFloat(getComputedStyle(el).fontSize), need = el.scrollWidth, room = el.clientWidth;
+      if (need > room && room > 0) el.style.fontSize = `${Math.floor(base * room / need * 10) / 10}px`;
+    };
+    fit(); let lastW = w.clientWidth;
+    const ro = new ResizeObserver(() => { if (w.clientWidth !== lastW) { lastW = w.clientWidth; fit(); } }); ro.observe(w);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => { ro.disconnect(); el.style.fontSize = ''; };
+  }, [wrap, on, key]);
+}
+
 /* the showcase's tag holds both its words (4 Nov): each is measured — its length along the tab and the line's width —
    and the tab's inner box takes the shown word's length (profile.css transitions it, and the two cut-outs follow the
    tab's box as it changes, by their observers) */
@@ -482,6 +501,12 @@ export default function Iteration04() {
   const [cutPos, setCutPosS] = useState<CutPos>(readCutPos);
   const setCutPos = (v: CutPos) => { setCutPosS(v); saveCutPos(v); };
   const cutTop = deskTest && wide && cutPos === 'top';
+  /* and (p501, Nitish, 1 Jan 2027: "We'll keep the cavity where it was earlier, and try to readjust the font size of the name so that it can
+     fit in one line rather than breaking. That way, whatever space we can, we'll reduce that in the height of that cavity area"): the name
+     on one line — a third switch on the strip, which now opens on the bottom-left with the name on one line */
+  const [nameLines, setNameLinesS] = useState<NameLines>(readNameLines);
+  const setNameLines = (v: NameLines) => { setNameLinesS(v); saveNameLines(v); };
+  const nameOne = deskTest && wide && nameLines === 'one';
   const [card] = useState<CardId | 'tiles' | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return v === 'tiles' ? 'tiles' : (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
   /* the two multi-purpose cards turn together (17 Dec): the stack widget keeps the clock and says when it has turned by itself; the card above turns on that, and asks it to wait while the pointer is on it */
   const [stackTick, setStackTick] = useState(0), [stackHold, setStackHold] = useState(false);
@@ -496,7 +521,8 @@ export default function Iteration04() {
   useEffect(() => { setTweaks(readTweaks(isDark)); const on = (e: StorageEvent) => { if (e.key === tweakKey(isDark)) setTweaks(readTweaks(isDark)); }; addEventListener('storage', on); return () => removeEventListener('storage', on); }, [isDark]);
   const wrapRef = useRef<HTMLDivElement>(null), cutRef = useRef<HTMLDivElement>(null), linksRef = useRef<HTMLDivElement>(null), tagRef = useRef<HTMLButtonElement>(null);
   useTagSize(tagRef, tab); /* before the cut-outs measure the tag: they read its box */
-  useNotchClip(wrapRef, cutRef, linksRef, tagRef, `${tab}${cutTop}`);
+  useNameFit(wrapRef, nameOne && tab === 'home', tab); /* before the outline is measured: the cut-out's height follows the name */
+  useNotchClip(wrapRef, cutRef, linksRef, tagRef, `${tab}${cutTop}${nameOne}`);
   usePhoneNotch(wrapRef, `${tab}${ios}`);
   /* the Lottie showcase (Showcase04, 4 Nov): open, the floating cards zoom past and the picture steps back, blurred and
      still — the tilt holds, the lean stops, the cards' Lotties rest. Closed again on its tag, on Escape, or on leaving Home */
@@ -578,7 +604,7 @@ export default function Iteration04() {
         ) : (<>
         {/* the home's two containers arrive as the other tabs' pages do — a short fade, lifting a little (27 Oct, Nitish:
             coming back to Home "the white background… just appears just like that… adding a little fade in can work") */}
-        <motion.div className={`picwrap4${cutTop ? ' cut-top' : ''}`} ref={wrapRef} onPointerMove={lean} onPointerLeave={unlean} {...PAGE_IN}>
+        <motion.div className={`picwrap4${cutTop ? ' cut-top' : ''}${nameOne ? ' nm-one' : ''}`} ref={wrapRef} onPointerMove={lean} onPointerLeave={unlean} {...PAGE_IN}>
           <section className={`pic4${picV === 'illo-bw' ? ' bw' : ''}${night ? ' dk4-on' : ''}`}> {/* the picture's version (22 Oct): the drawing, the drawing in black and white, or the photo — a control */}
             <div className="pic4-in">
               {night ? <Suspense fallback={null}><Desk04 area={wrapRef} front={deskFront} view={deskView} still={show || deskHold} /></Suspense> /* the room: the wall and the desk (p499) */
@@ -675,7 +701,7 @@ export default function Iteration04() {
       </div>
       {/* the design system — the type, the colours, the cards' places, in both modes, with their controls — is its own page */}
       {/* the control centre (22 Oct, back from the first cut): a panel at the side of the page, with the way to the whole design-system page at its top */}
-      {deskTest && wide && home && <Suspense fallback={null}><DeskControl04 pic={deskPic} setPic={setDeskPic} view={deskView} setView={setDeskView} onHold={setDeskHold} cut={cutPos} setCut={setCutPos} /></Suspense>}
+      {deskTest && wide && home && <Suspense fallback={null}><DeskControl04 pic={deskPic} setPic={setDeskPic} view={deskView} setView={setDeskView} onHold={setDeskHold} cut={cutPos} setCut={setCutPos} name={nameLines} setName={setNameLines} /></Suspense>}
       <Controls04 values={stored} onChange={setTweaks} dark={isDark} toggle={toggle} secret /> {/* hidden in place until tapped five times — first on Workflow (28 Oct), then on every page, phone and desktop (29 Oct, Nitish: "visible and interactive after tapping five times on the area where they are located") */}
       <Link className="labtag" to="/lab">Lab · 04 Profile</Link>
     </div>
