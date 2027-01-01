@@ -899,7 +899,15 @@ motion.addEventListener('change',ev=>{
     f.dataset.serial = String(++deviceSerial); delete f.dataset.ready;
     const opts = { compact: small, serial: f.dataset.serial, store: initial, variant: mode, floating };
     const compact = 'html,body.embedded,body.embedded .phone{background:transparent;border-radius:0} body.embedded .phone{height:136px;overflow:hidden} .phone .topbar,.phone .homebar,.phone .island,.phone .screen,.phone .immersive,body.embedded .phone::after{display:none} .phone .barcard{bottom:31px} .phone .barcard.front{box-shadow:0 8px 17px -5px rgba(42,27,21,.14),0 2px 4px -1px rgba(42,27,21,.04)} .phone .barcard:not(.front){pointer-events:none}';
-    const sheet = 'html,body{overflow:hidden;margin:0} .phone .ttab{font-size:11px;padding:9px 6.5px;font-weight:600;color:#646b7c} .topbar#topbar{gap:2px;justify-content:space-between;padding:0 8px} .phone .cap{font-size:9.3px;color:#646b7c}.phone .stitle{color:#65697a} .phone .item.on .cap{color:#232635} .still *, .still *::after{transition:none!important;animation:none!important} .phone .item:focus-visible,.phone .ttab:focus-visible{outline:2px solid #1976dd;outline-offset:-3px;border-radius:14px} ' + (small ? compact : '');
+    /* the handoff's style lines for the prototype, less the ones that re-spaced his phone (p521; Nitish, 2 Jan 2027: "if
+       this was better in the phone layout which we were using earlier, then if something got changed from there in the
+       interaction perspective and the spacing of how these assets are placed, then that needs to be rethink"). The
+       handoff set the store tabs at 11 px with 6.5 px of padding and spread all five across the phone, 8 px from its
+       edges, and the bar's captions at 9.3 px. Taken out: the tabs and the captions are his prototype's own again
+       (13 px bold, 14 px of padding, 6 px apart, 14 px in from the edge; 9.5 px) and the row scrolls sideways as he
+       built it. Kept: the handoff's darker greys for the labels (the bars it draws elsewhere on the page use them),
+       no scrolling of the frame itself, reduced motion, the keyboard's focus ring */
+    const sheet = 'html,body{overflow:hidden;margin:0} .phone .ttab{color:#646b7c} .phone .cap{color:#646b7c}.phone .stitle{color:#65697a} .phone .item.on .cap{color:#232635} .still *, .still *::after{transition:none!important;animation:none!important} .phone .item:focus-visible,.phone .ttab:focus-visible{outline:2px solid #1976dd;outline-offset:-3px;border-radius:14px} ' + (small ? compact : '');
     const serial = f.dataset.serial;
     f.onload = () => {
       if (f.dataset.serial !== serial) return;
@@ -917,6 +925,10 @@ motion.addEventListener('change',ev=>{
          placement */
       const again = d.createElement('script'); again.textContent = '(function(){var put=function(){var t=document.querySelector(".ttab.active"),h=document.getElementById("tabhl");if(!t||!h||typeof placeTabHL!=="function")return;var was=h.style.transition;h.style.transition="none";placeTabHL(t);void h.offsetWidth;h.style.transition=was;};put();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(put);})();'; d.body.appendChild(again);
       (f.contentWindow || window).requestAnimationFrame(() => hold.remove());
+      /* the chosen store's tab kept in view (p521): the row scrolls, and the page's own store buttons can choose a
+         store whose tab is off the phone's edge (Giftables). When the active tab changes and is not wholly in the
+         row, the row moves to show it with the row's own 14 px beside it; at once under reduced motion */
+      if (!small) { const keep = d.createElement('script'); keep.textContent = '(function(){var bar=document.getElementById("topbar");if(!bar)return;var show=function(){var t=bar.querySelector(".ttab.active");if(!t||!bar.clientWidth)return;var m=14,l=t.offsetLeft-m,r=t.offsetLeft+t.offsetWidth+m,x=bar.scrollLeft,to=l<x?l:r>x+bar.clientWidth?r-bar.clientWidth:x;to=Math.max(0,to);if(Math.abs(to-x)>.5)bar.scrollTo({left:to,behavior:(typeof reduced!=="undefined"&&reduced)?"instant":"smooth"});};new MutationObserver(show).observe(bar,{subtree:true,attributes:true,attributeFilter:["class"]});show();})();'; d.body.appendChild(keep); }
       if (!small) dress(f);
       const sc = d.createElement('script'); sc.textContent = 'window.hostOptions=' + JSON.stringify(opts) + ';window.startReduced=' + (still ? 'true' : 'false') + ';(' + FRAME4 + ')();'; d.body.appendChild(sc);
     };
