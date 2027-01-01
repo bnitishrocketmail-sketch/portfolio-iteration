@@ -1,0 +1,11 @@
+/* Where the Lab handoff's page meets 04's (p517). lab.css is generated; what is written by hand is here. */
+.lab4s { min-width: 0; color: var(--l-ink); }
+.lab4s h1, .lab4s h2, .lab4s h3, .lab4s h4 { font-family: inherit; } /* the site's display face is for its own headings; the handoff sets these in Outfit */
+.lab4s .story { gap: var(--s3); }                     /* the study's containers at 04's own distance, as every case study's */
+/* the index panel in Case04's side column, in the contact card's place (the slot is .cs4-asg, as the assignments') */
+.lab4s.lab4s-side { display: grid; min-height: 0; }
+.lab4s.lab4s-side .toc { width: 100%; }
+.lab4s .toc nav button, .lab4s .toc .all { cursor: pointer; text-align: left; }
+.lab4s button, .lab4s [role="switch"] { cursor: pointer; }
+/* the phone layout is 04's from 1,024 px down: the side column is under the study there, so the index is not shown */
+@media (max-width: 1024px) { .lab4s .toc { display: none; } }

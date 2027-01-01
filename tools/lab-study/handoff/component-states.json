@@ -1,0 +1,210 @@
+{
+  "tokens": {
+    "motion.feedback": {
+      "id": "dur.xs",
+      "ms": 120,
+      "ease": "settle",
+      "bezier": "cubic-bezier(.2,.8,.28,1)"
+    },
+    "motion.enter": {
+      "id": "dur.l",
+      "ms": 420,
+      "ease": "settle",
+      "bezier": "cubic-bezier(.2,.8,.28,1)"
+    },
+    "motion.exit": {
+      "id": "dur.s",
+      "ms": 200,
+      "ease": "launch",
+      "bezier": "cubic-bezier(.55,0,.86,.45)"
+    },
+    "motion.continuity": {
+      "id": "dur.m",
+      "ms": 300,
+      "ease": "carry",
+      "bezier": "cubic-bezier(.42,0,.2,1)"
+    },
+    "motion.celebrate": {
+      "id": "dur.l",
+      "ms": 420,
+      "ease": "spring",
+      "bezier": "cubic-bezier(.18,1.54,.36,1)"
+    }
+  },
+  "components": {
+    "button": {
+      "name": "Button",
+      "title": "Place order",
+      "purpose": "Acknowledge one tap, wait for a response and let the buyer retry a failed order.",
+      "start": "Ready",
+      "states": [
+        "Ready",
+        "Pending",
+        "Success",
+        "Error"
+      ],
+      "rules": [
+        {
+          "event": "Tap or retry",
+          "description": "Compress the button and show progress.",
+          "token": "motion.feedback"
+        },
+        {
+          "event": "Order accepted",
+          "description": "Draw the tick and settle into success.",
+          "token": "motion.celebrate"
+        },
+        {
+          "event": "Order failed",
+          "description": "Reveal a retry action and explain the error.",
+          "token": "motion.feedback"
+        }
+      ],
+      "edges": {
+        "Ready": {
+          "tap": {
+            "to": "Pending",
+            "rule": "Tap or retry",
+            "token": "motion.feedback"
+          }
+        },
+        "Pending": {
+          "ok": {
+            "to": "Success",
+            "rule": "Order accepted",
+            "token": "motion.celebrate"
+          },
+          "fail": {
+            "to": "Error",
+            "rule": "Order failed",
+            "token": "motion.feedback"
+          }
+        },
+        "Error": {
+          "tap": {
+            "to": "Pending",
+            "rule": "Tap or retry",
+            "token": "motion.feedback"
+          }
+        },
+        "Success": {}
+      }
+    },
+    "switch": {
+      "name": "Switch",
+      "title": "Stock alerts",
+      "purpose": "The setting changes immediately. Tap again during travel to reverse the thumb from its current position.",
+      "start": "Off",
+      "states": [
+        "Off",
+        "On"
+      ],
+      "rules": [
+        {
+          "event": "Press",
+          "description": "Widen the thumb under the pointer.",
+          "token": "motion.feedback"
+        },
+        {
+          "event": "Turn on",
+          "description": "Move the thumb right and reveal a tick.",
+          "token": "motion.enter"
+        },
+        {
+          "event": "Turn off",
+          "description": "Move left and restore the neutral track.",
+          "token": "motion.exit"
+        }
+      ],
+      "edges": {
+        "Off": {
+          "toggle": {
+            "to": "On",
+            "rule": "Turn on",
+            "token": "motion.enter"
+          }
+        },
+        "On": {
+          "toggle": {
+            "to": "Off",
+            "rule": "Turn off",
+            "token": "motion.exit"
+          }
+        }
+      }
+    },
+    "stepper": {
+      "name": "Stepper",
+      "title": "Quantity",
+      "purpose": "Start with one Add button. Once the cart has an item, show the count and keep both controls in place.",
+      "start": "Empty",
+      "states": [
+        "Empty",
+        "In cart",
+        "Limit"
+      ],
+      "rules": [
+        {
+          "event": "Add first item",
+          "description": "Expand the button to reveal the controls.",
+          "token": "motion.enter"
+        },
+        {
+          "event": "Change quantity",
+          "description": "Move the number in the direction of the change.",
+          "token": "motion.continuity"
+        },
+        {
+          "event": "Remove last item",
+          "description": "Collapse the control back to Add.",
+          "token": "motion.exit"
+        }
+      ],
+      "edges": {
+        "Empty": {
+          "add": {
+            "to": "In cart",
+            "rule": "Add first item",
+            "token": "motion.enter"
+          }
+        },
+        "In cart": {
+          "add": {
+            "to": "In cart",
+            "rule": "Change quantity",
+            "token": "motion.continuity"
+          },
+          "limit": {
+            "to": "Limit",
+            "rule": "Change quantity",
+            "token": "motion.continuity"
+          },
+          "remove": {
+            "to": "In cart",
+            "rule": "Change quantity",
+            "token": "motion.continuity"
+          },
+          "last": {
+            "to": "Empty",
+            "rule": "Remove last item",
+            "token": "motion.exit"
+          }
+        },
+        "Limit": {
+          "remove": {
+            "to": "In cart",
+            "rule": "Change quantity",
+            "token": "motion.continuity"
+          }
+        }
+      }
+    }
+  },
+  "preview": {
+    "reset": "Return the active component to its starting state and cancel its pending response.",
+    "responseDelayMs": 1250,
+    "maxCount": 3,
+    "retryResult": "ok",
+    "reducedMotion": "Keep updates immediate. Preserve waiting for the response, plus all labels and final states."
+  }
+}

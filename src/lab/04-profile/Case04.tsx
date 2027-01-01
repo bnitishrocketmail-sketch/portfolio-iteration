@@ -14,7 +14,10 @@ import { MAIL, SOCIAL } from './social';
 import './case.css';
 
 /* a qualifying assignment's page (p491): the handoff's, loaded with the page that shows it */
+import { LAB_CASES } from './cases/labstudies';
+import { deskTest } from './testFlags04';
 const Assign04 = lazy(() => import('./assign/Assign04'));
+const LabStudy04 = lazy(() => import('./labstudy/LabStudy04'));
 
 /* 04's case study (Nitish, 21 Oct): a company project opened from the Projects row or the home stack. His Framer site
    opened a project as a sheet over the home page; here it takes the page's place with the nav staying, as the other
@@ -980,7 +983,7 @@ function Render({ b }: { b: Block }) {
 export default function Case04({ id, back, onOpen, items = PROJECTS04, card = 'collab', backTo = 'Projects' }: { id: string; back: () => void; onOpen: (id: string) => void; items?: Project[]; backTo?: string /* the back link's label: the tab it returns to (28 Oct) */; card?: string /* the bottom-right card for a project with a collaborator: its credit, or the contact card (a control, 26 Oct) */ }) {
   const PROJECTS = items;
   const k = PROJECTS.findIndex(p => p.id === id); const p = PROJECTS[k];
-  const c = CASES[id];
+  const c = (deskTest() ? LAB_CASES[id] : undefined) ?? CASES[id]; /* on test (p517): the two Lab studies in the Lab handoff's style */
   const next = PROJECTS[(k + 1) % PROJECTS.length]; /* the column's top card: the next project (what else it holds, later) */
   const [slot, setSlot] = useState<HTMLElement | null>(null); /* an assignment's section index goes here, in the side column's second place */
   /* the head's height, handed to the page: the study starts under it, the column level with the study's first container;
@@ -1023,7 +1026,7 @@ export default function Case04({ id, back, onOpen, items = PROJECTS04, card = 'c
       </header>
       <div className="cs4-main">
       <div className="cs4-body">
-        {c?.assign ? <Suspense fallback={null}><Assign04 k={c.assign} slot={slot} onProjects={back} /></Suspense> : c ? (<>
+        {c?.lab ? <Suspense fallback={null}><LabStudy04 slug={c.id} slot={slot} onLab={back} onOpen={onOpen} /></Suspense> : c?.assign ? <Suspense fallback={null}><Assign04 k={c.assign} slot={slot} onProjects={back} /></Suspense> : c ? (<>
           {c.hero && <div ref={heroRef} className={`cs4-hero${c.hero.k === 'media' ? '' : c.hero.k === 'fintech' || c.hero.k === 'launches' ? ' fill' : ' block'}`}>{c.hero.k === 'media' ? <Slot m={c.hero} /> : <Render b={c.hero} />}</div>}
           {/* the information strip under the hero, as his page had it: the facts in a row (22 Oct: no tags — the facts say it) */}
           <dl className="cs4-strip">
@@ -1053,7 +1056,7 @@ export default function Case04({ id, back, onOpen, items = PROJECTS04, card = 'c
         </article>
         {/* the second card (21 Oct): his old site's contact card, at the foot of its project pages — the photo, the name, a
             line, "Let's talk!" and the links — in 04's parts (the intro's photo disc, its CV button's style, the notch's marks) */}
-        {c?.assign ? <div className="cs4-asg" ref={setSlot} /> : c?.collab && card !== 'contact' ? (
+        {c?.assign || c?.lab ? <div className="cs4-asg" ref={setSlot} /> : c?.collab && card !== 'contact' ? (
           /* a collaboration (26 Oct, Nitish: "I have worked with this product designer on this project… I have worked on the
              interaction part… a user gets directed on that project on his portfolio… it gives him a credit… and a space for his
              portfolio"): the contact card's place, as a credit — both faces, his name and role, the line, and his case study
