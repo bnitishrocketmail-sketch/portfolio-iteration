@@ -69,6 +69,18 @@ export const MOTION_SYSTEM: Project = { id: 'motion-system', title: 'Motion desi
   blurb: 'One set of motion decisions, defined once and inherited by every screen.', tags: ['Motion tokens', 'Interaction', 'System'],
   cover: { comp: 'motion' } }; /* its open card plays the system's journey phone beside the three levels (MotionThumb) */
 export const LAB04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM, ...pick(['coin-rig', 'ridequest'])];
+/* The Projects page's second list, on test (p489; 1 Jan 2027, Nitish: "I am planning to add the assignments that I have
+   done in previous months… this will live in projects page, but then now there are two pills on the top near projects.
+   So one about the projects that are already there… with the companies that I've worked with… and the other one is about
+   the qualifying assignments. I want to specify that the assignments were qualifying… to give it … a little bit more
+   trust"). Asked where the two interview assignments already in the Lab should live, he chose "Show them in both": so
+   they are here too, and stay in LAB04. The four he sent (Deutsche Telekom, YesMadam, Spinny, CashKaro) join this list
+   as their pages are built. */
+export const ASSIGNMENTS04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM];
+export const PROJECT_TABS04 = [
+  { id: 'work', label: 'Company work', items: PROJECTS04, note: 'Product work: features, motion and campaigns for the companies I’ve worked with.' },
+  { id: 'assignments', label: 'Qualifying assignments', items: ASSIGNMENTS04, note: 'Assignments from the qualifying rounds of hiring for senior product design roles.' },
+];
 
 export const TOOLS = ['After Effects', 'Lottie', 'Rive', 'Figma', 'Framer', 'Blender', 'JavaScript', 'Spline']; // PLACEHOLDER list
 

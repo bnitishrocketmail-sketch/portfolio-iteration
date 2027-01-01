@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { HOME04, LAB04, LINKS, NAV04 as NAV, type ViewName } from '../../lib/data';
+import { ASSIGNMENTS04, HOME04, LAB04, LINKS, NAV04 as NAV, PROJECT_TABS04, PROJECTS04, type ViewName } from '../../lib/data';
 import { useTheme } from '../../lib/theme';
 import Island from '../../components/island/Island';
 import { PhotoStack } from '../../components/tiles/Tiles';
@@ -456,6 +456,9 @@ export default function Iteration04() {
   /* the test version is the live one since 17 Dec (Nitish: "these changes look well. Let's make these live … there are only 3 projects in this version of the portfolio, which will stay as is in the live version as well"): it is on unless ?test=off asks for the earlier home (four cards, the tiles' slot empty, Off duty), kept to compare or roll back */
   const [test] = useState(() => { try { const q = new URLSearchParams(location.search).get('test'); if (q) sessionStorage.setItem('it04-test', q); return (q ?? sessionStorage.getItem('it04-test')) !== 'off'; } catch { return true; } });
   /* what stands in the tiles' place on the test home (17 Dec): nothing said, the multi-purpose card; ?card=p1 … m3, that one card held; ?card=tiles, the two tiles */
+  /* on test (p489): ?assignments=on shows the Projects page with its two pills, "Company work" and "Qualifying assignments", for the visit (sessionStorage); ?assignments=off ends it. Without it the page is as it was */
+  const [assign] = useState(() => { try { const q = new URLSearchParams(location.search).get('assignments'); if (q) sessionStorage.setItem('it04-assign', q); return (q ?? sessionStorage.getItem('it04-assign')) === 'on'; } catch { return false; } });
+  const asAssignment = !!pid && ASSIGNMENTS04.some(p => p.id === pid) && !PROJECTS04.some(p => p.id === pid); /* a case study opened from the assignments list: its "next" and its way back are that list's */
   const [card] = useState<CardId | 'tiles' | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return v === 'tiles' ? 'tiles' : (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
   /* the two multi-purpose cards turn together (17 Dec): the stack widget keeps the clock and says when it has turned by itself; the card above turns on that, and asks it to wait while the pointer is on it */
   const [stackTick, setStackTick] = useState(0), [stackHold, setStackHold] = useState(false);
@@ -525,7 +528,8 @@ export default function Iteration04() {
         {tab === 'projects' ? (
           /* the project page takes the picture's and the column's place (Projects04.tsx); the nav stays */
           <motion.div key={pid ? `case-${pid}` : 'projects'} className="page4" {...PAGE_IN}>
-            {pid ? <Case04 id={pid} card={tweaks[`--card-${pid}`]} back={() => go('projects')} onOpen={id => go('project', id)} /> : <Projects04 onOpen={id => go('project', id)} />}
+            {pid ? <Case04 id={pid} card={tweaks[`--card-${pid}`]} back={() => go('projects')} {...(asAssignment ? { items: ASSIGNMENTS04, onOpen: (id: string) => (id === 'motion-system' ? go('motion') : go('project', id)) } : { onOpen: (id: string) => go('project', id) })} />
+              : <Projects04 tabs={assign ? PROJECT_TABS04 : undefined} onOpen={id => (id === 'motion-system' ? go('motion') : go('project', id))} />}
           </motion.div>
         ) : tab === 'motion' ? (
           /* the motion system (Motion04.tsx), in the same place */

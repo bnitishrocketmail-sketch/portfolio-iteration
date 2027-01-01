@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p488. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p489. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p488. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p489 "Subject" /abs/path/e489.txt
+scripts/ship.sh p490 "Subject" /abs/path/e490.txt
 ```
 
-`e489.txt` holds the log entry, starting `- p489 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p489.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e490.txt` holds the log entry, starting `- p490 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p490.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -52,6 +52,7 @@ scripts/ship.sh p489 "Subject" /abs/path/e489.txt
 - `?test=off` shows the old home (4 project cards, Off duty). On by default: 3 project cards, See more link, the two multi-purpose cards.
 - `?card=tiles` shows the earlier two square tiles; `?card=p1`…`m3` holds one data card.
 - `?frame=open|solid`.
+- `/lab/04-profile/projects?assignments=on` (p489, on test): the Projects page with two pills, "Company work" and "Qualifying assignments" (`PROJECT_TABS04`, `ASSIGNMENTS04` in `src/lib/data.ts`; `tabs` in `Projects04.tsx`). `?assignments=off` ends it. Without the flag the page is unchanged.
 - `/lab/04-profile/workflow?workflow=hands` (p481, on test): the Workflow page with the two hands. `?workflow=hands-first` is the first default camera and pill places, kept at his request; `?workflow=off` ends the test. Without the flag the page is unchanged.
 
 ## Things that bite
@@ -87,6 +88,8 @@ scripts/ship.sh p489 "Subject" /abs/path/e489.txt
 - Waiting on his eye: the floating cards (p484 set them out as he asked; since p485 he can move and hide them himself with Arrange — what he sets is only in his browser until he pastes the copied line; their size; how far they float); the monitor (p478: the four app drawings are simplifications, his to direct; Claude in its dark theme; the switcher's size; the timing); the phone (p475–p477: Magic Scale's turn is his Drive recording of its entry point, his to swap; whether its edge and its fit to the glass now look right on his machine; how much it is dimmed); the size and timing of Magic Scale's move in and out (p461); whether "patent pending" goes back under Magic Scale on a second line (p469); the iPad's photos (p465: the live site's, until he sends others) and whether its day-and-date line stays (p471); which parallax strength stays (p455; then remove that switch).
 
 ## Open: waiting on Nitish
+
+- p489, the qualifying assignments (on test, NOT live until he says: "let's finalize everything first"): the pills are built; the four assignment pages are not. His Figma files (read through the Figma connector): Deutsche Telekom `y4TQO7VRuod87rfrsZ4P2E` (page "Home Services · Presentation", 18 slides), YesMadam `crKisnAJqojPaBdeRN7yOQ` ("Final Presentation", one long case page), Spinny `PvQ84mTgWpZOn6WFYK4T2W` ("Case and decisions"), CashKaro `YswNe5I8qptvgEESNs8TYT` (one section, "Card Genius Flow"). One skeleton for all, agreed in chat: header (title, company, role applied for, date, time given), the brief, how he read the problem, the flow, key decisions (screen, decision, why, trade-off), prototype, assumptions and what to measure, link to the Figma file. Build ONE as the sample first, get his yes on the format, then the other three. His rules for them: no result written per assignment (CashKaro reached an offer he did not take: never mention it); Spinny is shown in the version he submitted on 28 Dec; all roles were Senior Product Designer; CashKaro took 4 to 5 days, its date is not known (leave it out or ask). Swiggy nav and the motion system show in both the Lab and this list.
 
 - p481: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
 - p442: on short screens the pills on the two back project cards sit partly behind the card in front. He was told and shown; his call whether to keep that or keep the pills whole with less overlap (the widget would then be 95 px at 1280×800, not 123).

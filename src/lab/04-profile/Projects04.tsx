@@ -66,10 +66,27 @@ const OPEN = .58; /* the open card, of the viewport's width (ref 7: 66% with two
 const SPRING = { type: 'spring', stiffness: 260, damping: 32, mass: 1 } as const;
 
 /* the Lab uses this page as it is (23 Oct): `items`, `title` and `note` are its list and its words */
-export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projects', note = 'Product work: features, motion and campaigns for the companies I’ve worked with.' }: { onOpen: (id: string) => void; items?: Project[]; title?: string; note?: string }) {
-  const PROJECTS = items;
+/* `tabs` (p489, on test): the page's lists as pills beside its title — Projects' "Company work" and "Qualifying
+   assignments" (PROJECT_TABS04). A pill swaps the row's cards, the note at the right and the open card (the list's
+   first); the pill last picked is kept for the visit, so coming back from a case study returns to its list. The pills
+   are the system's view switcher (the motion system page's `.ms4-views`), at the title's side. The new list's cards fade
+   in at their places with the page's own fade; nothing else moves. */
+type Tabs = { id: string; label: string; items: Project[]; note: string }[];
+const TAB_KEY = 'it04-ptab';
+export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projects', note = 'Product work: features, motion and campaigns for the companies I’ve worked with.', tabs }: { onOpen: (id: string) => void; items?: Project[]; title?: string; note?: string; tabs?: Tabs }) {
+  const [tab, setTab] = useState(() => { try { const t = sessionStorage.getItem(TAB_KEY); return tabs?.some(x => x.id === t) ? t! : tabs?.[0].id; } catch { return tabs?.[0].id; } });
+  const cur = tabs?.find(t => t.id === tab);
+  const PROJECTS = cur?.items ?? items;
+  if (cur) note = cur.note;
   const reduce = useReducedMotion();
   const [sel, setSel] = useState(PROJECTS[0].id);
+  const [swapped, setSwapped] = useState(false); /* a pill has been used: from then on a list's cards fade in */
+  const pickTab = (id: string) => {
+    if (id === tab || !tabs) return;
+    setTab(id); setSel(tabs.find(t => t.id === id)!.items[0].id); setSwapped(true);
+    try { sessionStorage.setItem(TAB_KEY, id); } catch { /* private mode: it lasts while the page is open */ }
+    rowRef.current?.scrollTo({ left: 0, top: 0 });
+  };
   /* the phone (24 Oct, Nitish: "the projects page — spacing hygiene and the layouting"): every card whole, one under
      another, as an app's content card — its visual on top in a box of its own, then the title with the arrow, the line,
      the Lab cards' parts, the meta and the tags; the card most in view plays its visual */
@@ -123,7 +140,12 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
   return (
     <section className="pp4 navpage4" aria-label={title}> {/* navpage4: a nav tab's page (24 Oct), for the tabs' own spacing */}
       <header className="pp4-head">
-        <h2 className="h2-4">{title}</h2>
+        <div className="pp4-titles">
+          <h2 className="h2-4">{title}</h2>
+          {tabs && <div className="pp4-tabs" role="tablist" aria-label={`${title}: which list`}>
+            {tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={t.id === tab} className={t.id === tab ? 'on' : ''} onClick={() => pickTab(t.id)}>{t.label}</button>)}
+          </div>}
+        </div>
         <div className="pp4-right">
           <p className="pp4-note">{note}</p>
         </div>
@@ -131,7 +153,7 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
       <div className="pp4-row" ref={rowRef} onWheel={wheel}>
         {geo && !phone && <div className="pp4-end" aria-hidden="true" style={{ width: total + geo.gap }} />} {/* the row's reach: the last card and one gap */}
         {geo && laid.map(({ p, open, x, w }) => (
-          <Card key={p.id} p={p} open={open} flat={phone} initial={false} animate={{ x, width: w }} transition={tr}>
+          <Card key={`${tab ?? ''}:${p.id}`} p={p} open={open} flat={phone} initial={swapped ? { opacity: 0, x, width: w } : false} animate={{ opacity: 1, x, width: w }} transition={{ ...tr, opacity: fade }}>
             <div className="pp4-cover" aria-hidden="true">
               <motion.div className="pp4-vis" initial={false} animate={{ opacity: open || phone ? 1 : 0 }} transition={open ? { ...fade, delay: reduce ? 0 : .16 } : { ...fade, duration: .14 }}>{(open || phone) && <Visual p={p} on={phone ? live === p.id : open} mid={phone} />}</motion.div>
               <span className="pletter">{p.letter}</span>
