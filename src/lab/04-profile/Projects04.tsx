@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { deskTest } from './testFlags04';
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { PROJECTS04, type Project } from '../../lib/data';
 import { Lottie } from '../../components/micro/Lottie';
@@ -32,6 +33,11 @@ function Visual({ p, on, mid = false }: { p: Project; on: boolean; mid?: boolean
   /* a clip of a phone on its own ground (RideQuest's, `side`) sits whole at the right on that ground, clear of the text */
   /* a screen recording (the try-on's, 28 Oct) in a phone at the right, on the card's own ground */
   if (c && 'video' in c && c.phone) return <div className="pp4-vl"><div className="pp4-ph"><video ref={ref} src={c.video} poster={c.poster} muted loop playsInline preload="metadata" /></div></div>;
+  /* a clip that has a taller cut of itself (Magic Scale's, p515) shows that one here, on test: the open card is about square and takes a
+     clip by its height, so the taller cut is the clip shown smaller, on its own ground. In the phone's 16:10 box it is taken by its width
+     and looks as the other does */
+  const tall = c && 'video' in c && c.tall && deskTest() ? c.tall : null;
+  if (tall) return <video ref={ref} className="pp4-vid" src={tall.video} poster={tall.poster} muted loop playsInline preload="metadata" />;
   if (c && 'video' in c) return c.side
     ? <div className="pp4-vl" style={{ background: c.bg }}><video ref={ref} className="pp4-vid side" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" style={c.size ? { '--vid-h': `${c.size * 100}%` } as React.CSSProperties : undefined} /></div>
     : <video ref={ref} className="pp4-vid" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" />;

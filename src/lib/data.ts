@@ -9,7 +9,7 @@ export type Project = {
   features?: string[]; /* listed beside the visual where there's room (RideQuest's, 23 Oct) */
   featuresTitle?: string; /* the list's heading */
   href?: string; /* a project that lives elsewhere: its card's arrow is a link out to it (Coin Rig's plugin page, 28 Oct) */
-  cover?: { video: string; poster: string; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; bg: string; flat?: boolean } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
+  cover?: { video: string; poster: string; tall?: { video: string; poster: string } /* the same clip with more of its own ground above and below, for a card that is about square (p515) */; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; bg: string; flat?: boolean } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
 };
 
 /* PLACEHOLDER set: these are projects I know exist; confirm which are showable. */
@@ -18,7 +18,14 @@ export type Project = {
 export const PROJECTS: Project[] = [
   { id: 'magic-scale', title: 'Magic Scale', client: 'Lenskart', role: 'Product designer — interaction', year: '2025', letter: 'M', m1: '#5B8C85', m2: '#CFE0DC',
     blurb: 'A frame (glasses) size measuring tool — patent pending.', tags: ['App feature', 'UI/UX', 'Interaction & motion'],
-    cover: { video: '/cases/magic-scale/cover.mp4', poster: '/cases/magic-scale/cover-poster.webp' } }, /* the hero clip with its grey ground carried 60 px further above and below (16:10), so the cards show it 10% smaller without bars (28 Oct, Nitish: "zoom it out a little… by 10%"); the case page keeps hero.mp4 */
+    cover: { video: '/cases/magic-scale/cover.mp4', poster: '/cases/magic-scale/cover-poster.webp',
+      /* p515 (Nitish, 1 Jan 2027: "The magic scale video in the projects page thumbnail, the expanded version. That's a little too big
+         there. It looks a little pixelated. We need to reduce the size of it without adding any other color padding or area at top and
+         bottom"). The open Projects card is about square and shows the clip by its height, so it drew the 1,200-row clip at 121% of its own
+         pixels on a 2x screen at 1440 x 900 (147% at 1920 x 1080). The same clip with its ground carried 120 rows further above and
+         below (1920 x 1440, made by tools/magic-cover/extend.py; no bars, the ground is the clip's own) is shown 16.7% smaller there: at
+         its own pixels at 1440 x 900. On test (Projects04 takes it only with the test flag); the home's card and 05's print keep cover.mp4. */
+      tall: { video: '/cases/magic-scale/cover-tall.mp4', poster: '/cases/magic-scale/cover-tall-poster.webp' } } }, /* the hero clip with its grey ground carried 60 px further above and below (16:10), so the cards show it 10% smaller without bars (28 Oct, Nitish: "zoom it out a little… by 10%"); the case page keeps hero.mp4 */
   { id: 'lenskart-b', title: "B — Lenskart's AI assistant", client: 'Lenskart', role: 'Product designer — interaction', /* as its case study's Role (5 Dec, Nitish) */ year: '2026', letter: 'B', m1: '#7B7EE4', m2: '#DFB3F3', wide: true,
     blurb: 'An AI copilot for smarter eyewear decisions and an assisted flow.', tags: ['App feature', 'AI', 'UI/UX', 'Interaction & motion'], /* as its case study says it (5 Dec, the type audit: the card had its own blurb and tags) */
     cover: { lottie: 'https://lottie.host/9e427624-628c-46d0-a92d-fc7ca43e2836/VMVaaAYm3M.lottie', still: 300, bg: '#fff' } }, /* B's states back to back (LOTTIES.b), on white, held listening (Nitish, 22 Oct) */
