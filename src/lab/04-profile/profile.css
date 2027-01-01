@@ -390,10 +390,8 @@
    right, the persuasion animation to the right, the success state up and a little left, the assistant down and to the
    left; the coin and the micro bar, when shown, likewise), a little bigger as it goes, fading — then rest hidden */
 .fl4:not(.sig-bg) { transform: translate(calc(var(--px, 0px) + var(--ox, 0px)), calc(var(--py, 0px) + var(--oy, 0px))) scale(calc(var(--os, 1) * var(--cs, 1))); transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
-/* a card placed and sized by hand (p507, the Night desk try: deskView04.ts): --cs is its own size, grown from its top-left corner, which is the point its place names. While he arranges, the cards stand still and a hidden one is shown dimmed */
+/* a card placed and sized by hand (p507, the Night desk try: deskView04.ts): --cs is its own size, grown from its top-left corner, which is the point its place names */
 .fl4.cset4 { transform-origin: 0 0; }
-.pic4.carr4 .fl4:not(.sig-bg) { transition: none; pointer-events: none; } .pic4.carr4 .fl4-in { animation: none; }
-.pic4.carr4 .fl4.chid4 { opacity: .3; }
 .sc-open .fl4:not(.sig-bg) { --os: 1.14; opacity: 0; pointer-events: none; transition: transform .7s cubic-bezier(.3, .6, .2, 1), opacity .55s ease-out .05s, visibility 0s .7s; visibility: hidden; }
 .sc-open .fl4.loader-card { --ox: 64px; --oy: 56px; } .sc-open .fl4.pers-card { --ox: 96px; --oy: -4px; }
 .sc-open .fl4.gold-card { --ox: -36px; --oy: -84px; } .sc-open .fl4.ai-card { --ox: -92px; --oy: 48px; }
