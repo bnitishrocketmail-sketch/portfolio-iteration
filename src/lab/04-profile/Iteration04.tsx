@@ -34,6 +34,7 @@ import { SigWall } from './Sig4';
 import { GOLD_RECT, LOADER_VIEWBOX, LOTTIES, NOTIF_VIEWBOX, STILL, dropLoaderText } from '../../lib/lotties';
 import { readTweaks, tweakKey, withPublished } from './tokens';
 import { SOCIAL } from './social';
+import { readDeskPic, readDeskView, saveDeskPic, saveDeskView, type DeskPic, type DeskView } from './deskView04';
 import './profile.css';
 
 /* Iteration 04 — "Profile". One screen, after the hi-fi reference (ref 5) with Nitish's changes (13 Oct) and the lo-fi
@@ -241,6 +242,8 @@ function CavityBar({ w, h, x, y, cy }: { w: number; h: number; x: number; y: num
    On hover a tag with the tab's name slides in from the bar's right edge and fades, as his page's does. The words and
    the signature are gone from the bar. The cavity version keeps its ball, the icons stepping back when not selected */
 const DataStack04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataStack }))); /* the first card as a multi-purpose card (17 Dec) */
+const Desk04 = lazy(() => import('./Desk04')); /* the Night desk scene in the home's picture card: a try, only with ?desk=on (p499) */
+const DeskControl04 = lazy(() => import('./Desk04').then(m => ({ default: m.DeskControl })));
 const DataCard04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataCard }))); /* its own chunk: only the test home with ?card= loads it */
 const CARD_LIST = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 const HL_K = 1.135;
@@ -460,6 +463,16 @@ export default function Iteration04() {
   const [assign] = useState(() => { try { const q = new URLSearchParams(location.search).get('assignments'); if (q) sessionStorage.setItem('it04-assign', q); return (q ?? sessionStorage.getItem('it04-assign')) === 'on'; } catch { return false; } });
   const asAssignment = !!pid && ASSIGNMENTS04.some(p => p.id === pid) && !PROJECTS04.some(p => p.id === pid); /* a case study opened from the assignments list: its "next" and its way back are that list's */
   useEffect(() => { if (asAssignment) try { sessionStorage.setItem('it04-ptab', 'assignments'); } catch { /* private mode */ } }, [asAssignment]); /* arriving at one by its link, Back still returns to the assignments' pill (Projects04 reads this key) */
+  /* on test (p499): ?desk=on puts the Night desk scene (05's layered picture, without its frames) in the home's picture card, with
+     its parallax, and shows a strip to switch it with the drawing and to move and zoom it; for the visit (sessionStorage), ?desk=off
+     ends it. The desktop only for now. Without it the home is as it was and none of the scene loads */
+  const [deskTest] = useState(() => { try { const q = new URLSearchParams(location.search).get('desk'); if (q) sessionStorage.setItem('it04-desk', q); return (q ?? sessionStorage.getItem('it04-desk')) === 'on'; } catch { return false; } });
+  const [deskPic, setDeskPicS] = useState<DeskPic>(readDeskPic), [deskView, setDeskViewS] = useState<DeskView>(readDeskView);
+  const setDeskPic = (v: DeskPic) => { setDeskPicS(v); saveDeskPic(v); }, setDeskView = (v: DeskView) => { setDeskViewS(v); saveDeskView(v); };
+  const [deskHold, setDeskHold] = useState(false), [deskFront, setDeskFront] = useState<HTMLDivElement | null>(null);
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && matchMedia('(min-width: 1025px)').matches);
+  useEffect(() => { const q = matchMedia('(min-width: 1025px)'), on = () => setWide(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
+  const night = deskTest && wide && deskPic === 'night';
   const [card] = useState<CardId | 'tiles' | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return v === 'tiles' ? 'tiles' : (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
   /* the two multi-purpose cards turn together (17 Dec): the stack widget keeps the clock and says when it has turned by itself; the card above turns on that, and asks it to wait while the pointer is on it */
   const [stackTick, setStackTick] = useState(0), [stackHold, setStackHold] = useState(false);
@@ -557,9 +570,10 @@ export default function Iteration04() {
         {/* the home's two containers arrive as the other tabs' pages do — a short fade, lifting a little (27 Oct, Nitish:
             coming back to Home "the white background… just appears just like that… adding a little fade in can work") */}
         <motion.div className="picwrap4" ref={wrapRef} onPointerMove={lean} onPointerLeave={unlean} {...PAGE_IN}>
-          <section className={`pic4${picV === 'illo-bw' ? ' bw' : ''}`}> {/* the picture's version (22 Oct): the drawing, the drawing in black and white, or the photo — a control */}
+          <section className={`pic4${picV === 'illo-bw' ? ' bw' : ''}${night ? ' dk4-on' : ''}`}> {/* the picture's version (22 Oct): the drawing, the drawing in black and white, or the photo — a control */}
             <div className="pic4-in">
-              {depthOn
+              {night ? <Suspense fallback={null}><Desk04 area={wrapRef} front={deskFront} view={deskView} still={show || deskHold} /></Suspense> /* the room: the wall and the desk (p499) */
+                : depthOn
                 ? <DepthImg className="pic4-img" src={picV === 'photo' ? desk : illustration} depth={`${dd}${dn}.png`} plate={`${dd}${dn}-plate.webp`} layers={`${dd}${dn}-layers.png`} fg={`${dd}${dn}-fg.webp`} fgn={`${dd}${dn}-fgn.webp`} {...dfs} tilt={tilt} k={depthK} alt={picV === 'photo' ? 'Nitish at his desk' : 'Nitish at his desk, drawn'} />
                 : <img className="pic4-img" src={picV === 'photo' ? desk : illustration} alt={picV === 'photo' ? 'Nitish at his desk' : 'Nitish at his desk, drawn'} />}
               {/* the floating Lottie cards (01/02b's three), in this page's glass (Nitish, 13 Oct): the coin and the loader
@@ -573,7 +587,8 @@ export default function Iteration04() {
               {sigBg && <div className="fl4 sig-bg" data-depth=".2" aria-hidden="true">{sigWord ? <svg className="sig-word" viewBox="0 0 1000 200" aria-hidden="true"><text x="500" y="188" textAnchor="middle" textLength="1000" lengthAdjust="spacing" fill="currentColor">PORTFOLIO</text></svg> : <SigWall />}</div>}
               <FloatCard cls="coin-card" hold={show} depth=".5" dur="7s" dl="-3.3s">{on => <><Lottie className="coin" src={LOTTIES.coin} still={STILL.coin} playing={on} label="A rupee coin turning, made with the Vector 3D plugin" /><span className="cap">Vector 3D plugin</span></>}</FloatCard>
               <FloatCard cls="loader-card" hold={show} depth=".6" dur="5.8s" dl="-1.7s">{on => <><Lottie className="lk" src={LOTTIES.loader} drop={dropLoaderText} viewBox={LOADER_VIEWBOX} still={STILL.loader} playing={on} label="Lenskart's infinity-glasses loader" /><span className="cap">Brand loader</span></>}</FloatCard>
-              {depthOn
+              {night ? <div className="pic4-img pic4-me dk4 dk4-front" ref={setDeskFront} aria-hidden="true" /> /* he in his chair, over the two cards that float behind him (Desk04 draws him here) */
+                : depthOn
                 ? <DepthImg className="pic4-img pic4-me" src={picV === 'photo' ? deskCutout : illustrationCutout} depth={`${dd}${dn}.png`} layers={`${dd}${dn}-layers.png`} fg={`${dd}${dn}-fg.webp`} {...dfs} tilt={tilt} k={depthK} alt="" />
                 : <img className="pic4-img pic4-me" src={picV === 'photo' ? deskCutout : illustrationCutout} alt="" aria-hidden="true" />}
               <FloatCard cls="ai-card" hold={show} depth="1.3" dur="5.6s" dl="-1s">{on => <><Lottie className="bl" src={LOTTIES.b} still={STILL.b} playing={on} label="B, Lenskart's AI assistant, cycling through its states" /><span className="cap">Lenskart's<br />AI assistant</span></>}</FloatCard>
@@ -651,6 +666,7 @@ export default function Iteration04() {
       </div>
       {/* the design system — the type, the colours, the cards' places, in both modes, with their controls — is its own page */}
       {/* the control centre (22 Oct, back from the first cut): a panel at the side of the page, with the way to the whole design-system page at its top */}
+      {deskTest && wide && home && <Suspense fallback={null}><DeskControl04 pic={deskPic} setPic={setDeskPic} view={deskView} setView={setDeskView} onHold={setDeskHold} /></Suspense>}
       <Controls04 values={stored} onChange={setTweaks} dark={isDark} toggle={toggle} secret /> {/* hidden in place until tapped five times — first on Workflow (28 Oct), then on every page, phone and desktop (29 Oct, Nitish: "visible and interactive after tapping five times on the area where they are located") */}
       <Link className="labtag" to="/lab">Lab · 04 Profile</Link>
     </div>

@@ -1,0 +1,150 @@
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+import scene from '../05-night-desk/scene.json';
+import { DESK_VIEW0, type DeskPic, type DeskView } from './deskView04';
+import './desk04.css';
+
+/* The Night desk scene in the home's picture card — a try (p499). Nitish, 1 Jan 2027: "On this new design of the portfolio
+   that we were creating earlier, I want to try something. I want to use the images with main interactions as in the
+   parallax interaction … adapted into the main homepage illustration card, but that will not have the frame projects as a
+   part of it. So no frames and no floating cards, only the floating cards which are already there in the current one, but
+   the illustration without the frames, the photo frames on the wall, with parallax effect. I want one iteration to see
+   how it looks on this portfolio. And you can give me the controls to switch plus move around the whole image on X and Y
+   axis and zoom in and zoom out."
+
+   What is taken from 05 (src/lab/05-night-desk): the scene's pictures and their places (scene.json, the same files under
+   /d4) and the parallax as he settled it there — the room's four distances (the wall, the monitor, the desk and what
+   stands on it, he in his chair), the camera sliding with the pointer and looking at a point just in front of the
+   monitor, the stronger of the two travels, the 140 ms ease. What is left in 05: the four framed prints and their
+   shadows (every layer of a `frame-…` group), 05's own floating cards, and everything that is drawn live there — the
+   monitor's apps, the iPad's slideshow, the watch, the phone, the smoke. Here the devices show what the artwork itself
+   has on them (the monitor's wallpaper, the iPad's clock).
+
+   Where it goes: the picture card keeps its shape, its cut-outs and its floating cards. The scene takes the drawing's
+   two places in the card — the room (wall and desk) where the drawing was, and he in his chair where the drawing's
+   cut-out of him was, so the two cards that float behind him (the coin and the loader) are behind him here too. The two
+   are one stage, cut in two: same size, same place, moved by the same pointer.
+
+   The pointer is read over the picture card, as the drawing's own depth effect and the cards' lean are, and the scene
+   goes back to its still pose when the pointer leaves the card. Still on a touch screen, under reduced motion, while the
+   Lottie showcase is open and while the pointer is on the test controls (so he places the picture from its still pose). */
+
+type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; tile?: number };
+const LAYERS = (scene.layers as Layer[]).filter(l => !l.group.startsWith('frame-')); /* no frames on the wall */
+const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
+const OF = (d: string) => LAYERS.filter(l => PARENT[l.group] === d);
+const WALL = OF('gallery'), DESK = OF('desktop'), HIM = OF('foreground');
+const PICTURES = LAYERS.filter(l => !l.tile).length;
+const CANVAS = scene.canvas, BASE = '/d4/';
+
+/* 05's parallax, its figures unchanged (Iteration05.tsx has the reasoning): px of the master per unit of pointer (−1…1) */
+const DIST = { wall: 3.0, monitor: 2.75, desk: 2.4, him: 1.7 }, PIVOT = 2.6, RISE = .45, TAU = 140, TRAVEL = 560;
+const SHIFT = Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, -TRAVEL * (1 / d - 1 / PIVOT)])) as Record<keyof typeof DIST, number>;
+/* the wall is exactly the canvas and moves by up to 29 px sideways and 13 up and down: the card never looks nearer than
+   this to the canvas's edge, so no edge of the wall can come into view */
+const MX = 34, MY = 16;
+
+/* the stage's scale and place for a card of this size: zoom 1 is the scene just covering the card; x and y move it
+   through whatever room is left at that zoom */
+function place(W: number, H: number, v: DeskView) {
+  const k = Math.max(W / (CANVAS.w - 2 * MX), H / (CANVAS.h - 2 * MY)) * v.zoom, vw = W / k, vh = H / k;
+  const rx = Math.max(0, (CANVAS.w - vw) / 2 - MX), ry = Math.max(0, (CANVAS.h - vh) / 2 - MY);
+  const cx = CANVAS.w / 2 - v.x / 100 * rx, cy = CANVAS.h / 2 - v.y / 100 * ry; /* + x: the picture goes right, so the card looks further left */
+  return { k, x: W / 2 - cx * k, y: H / 2 - cy * k };
+}
+
+function Img({ l, onDone, at }: { l: Layer; onDone: () => void; at?: RefObject<HTMLImageElement | null> }) {
+  if (l.tile) return <div className="dk4-l dk4-run" style={{ left: l.x, top: l.y, width: l.w, height: l.h, backgroundImage: `url(${BASE + l.src})`, backgroundSize: `${l.tile}px 100%` }} />;
+  return <img className="dk4-l" ref={at} src={BASE + l.src} alt="" draggable={false} decoding="async" onLoad={onDone} onError={onDone} style={{ left: l.x, top: l.y, width: l.w, height: l.h }} />;
+}
+
+export default function Desk04({ area, front, view, still }: { area: RefObject<HTMLElement | null>; front: HTMLElement | null /* the place in the card for him, over the cards that float behind him */; view: DeskView; still: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    const set = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    set(); const ro = new ResizeObserver(set); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const left = useRef(PICTURES);
+  const [ready, setReady] = useState(false); /* shown once every piece is in, so the scene never builds up in view */
+  const done = () => { if (--left.current <= 0) setReady(true); };
+
+  const wall = useRef<HTMLDivElement>(null), desk = useRef<HTMLDivElement>(null), him = useRef<HTMLDivElement>(null), monitor = useRef<HTMLImageElement>(null), sleeves = useRef<HTMLImageElement>(null);
+  const hold = useRef(still); hold.current = still;
+  const rest = useRef(() => {});
+  useEffect(() => {
+    const el = area.current; if (!el) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)'), fine = matchMedia('(hover: hover) and (pointer: fine)');
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0;
+    const put = (e: HTMLElement | null, dx: number, dy: number) => { if (e) e.style.transform = x || y ? `translate3d(${(dx * x).toFixed(3)}px, ${(dy * RISE * y).toFixed(3)}px, 0)` : ''; };
+    const pose = () => {
+      put(wall.current, SHIFT.wall, SHIFT.wall); put(desk.current, SHIFT.desk, SHIFT.desk); put(him.current, SHIFT.him, SHIFT.him);
+      /* these two sit inside the desk's box, so they are given only what they move beyond it: the monitor stands further
+         back; the shadow his sleeves leave goes sideways with him and up and down with the desk */
+      put(monitor.current, SHIFT.monitor - SHIFT.desk, SHIFT.monitor - SHIFT.desk); put(sleeves.current, SHIFT.him - SHIFT.desk, 0);
+    };
+    const tick = (now: number) => {
+      const t = 1 - Math.exp(-Math.min(50, now - (last || now - 16)) / TAU);
+      x += (tx - x) * t; y += (ty - y) * t; last = now;
+      if (Math.abs(x - tx) + Math.abs(y - ty) < .0004) { x = tx; y = ty; pose(); raf = last = 0; return; }
+      pose(); raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const back = () => { tx = ty = 0; if (x || y) go(); };
+    const move = (e: PointerEvent) => {
+      if (reduce.matches || !fine.matches || e.pointerType === 'touch') return;
+      if (hold.current) { back(); return; }
+      const r = el.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)); ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2)); go();
+    };
+    const stop = () => { cancelAnimationFrame(raf); raf = last = x = y = tx = ty = 0; pose(); };
+    rest.current = back;
+    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', back); window.addEventListener('blur', back);
+    reduce.addEventListener('change', stop); fine.addEventListener('change', stop);
+    return () => { stop(); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', back); window.removeEventListener('blur', back); reduce.removeEventListener('change', stop); fine.removeEventListener('change', stop); };
+  }, [area]);
+  useEffect(() => { if (still) rest.current(); }, [still]);
+
+  const t = size && size.w && size.h ? place(size.w, size.h, view) : null;
+  /* the place is part of the transform, not left/top: a half-pixel left or top is snapped to a whole pixel, a transform is not (05) */
+  const stage = { width: CANVAS.w, height: CANVAS.h, transform: t ? `translate(${t.x}px, ${t.y}px) scale(${t.k})` : undefined };
+  const on = ready && t ? ' on' : '';
+  const OWN: Record<string, RefObject<HTMLImageElement | null>> = { monitor, 'sleeve-contact': sleeves };
+  return (<>
+    <div className="pic4-img dk4" ref={box} role="img" aria-label="Nitish at his desk at night, seen from behind, in front of his monitor">
+      <div className={`dk4-stage${on}`} style={stage}>
+        <div className="dk4-depth" ref={wall}>{WALL.map(l => <Img key={l.id} l={l} onDone={done} />)}</div>
+        <div className="dk4-depth" ref={desk}>{DESK.map(l => <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}</div>
+      </div>
+    </div>
+    {front && createPortal(<div className={`dk4-stage${on}`} style={stage}><div className="dk4-depth" ref={him}>{HIM.map(l => <Img key={l.id} l={l} onDone={done} />)}</div></div>, front)}
+  </>);
+}
+
+/* For him, while this is on test: which picture the card shows, and the Night desk's place and size in it. Not part of
+   the design. "Copy values" puts the three numbers on the clipboard as one line to paste back, so the framing he
+   settles on can be made the default. */
+export function DeskControl({ pic, setPic, view, setView, onHold }: { pic: DeskPic; setPic: (p: DeskPic) => void; view: DeskView; setView: (v: DeskView) => void; onHold: (h: boolean) => void }) {
+  const [copied, setCopied] = useState(false);
+  const line = `04 home night desk: x ${view.x} · y ${view.y} · zoom ${view.zoom.toFixed(2)}`;
+  const copy = () => { navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {}); };
+  const range = (name: string, key: keyof DeskView, min: number, max: number, step: number, show: string) => (
+    <label className="dk4-r"><span>{name}</span><input type="range" min={min} max={max} step={step} value={view[key]} onChange={e => setView({ ...view, [key]: Number(e.target.value) })} aria-label={`Night desk, ${name}`} /><output>{show}</output></label>
+  );
+  return (
+    <div className="dk4-ctl" role="group" aria-label="Home picture (test)" onPointerEnter={() => onHold(true)} onPointerLeave={() => onHold(false)}>
+      <div className="dk4-row">
+        <span className="dk4-k">Picture</span>
+        {(['current', 'night'] as const).map(v => <button key={v} type="button" aria-pressed={pic === v} onClick={() => setPic(v)}>{v === 'current' ? 'Current' : 'Night desk'}</button>)}
+      </div>
+      {pic === 'night' && <div className="dk4-row">
+        {range('X', 'x', -100, 100, 1, String(view.x))}
+        {range('Y', 'y', -100, 100, 1, String(view.y))}
+        {range('Zoom', 'zoom', 1, 3, .01, `${view.zoom.toFixed(2)}×`)}
+        <button type="button" onClick={() => setView(DESK_VIEW0)}>Reset</button>
+        <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy values'}</button>
+      </div>}
+    </div>
+  );
+}

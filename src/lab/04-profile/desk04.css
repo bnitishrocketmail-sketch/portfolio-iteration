@@ -1,0 +1,35 @@
+/* The Night desk scene in the home's picture card (Desk04.tsx, p499 — a try, behind ?desk=on). */
+
+/* the scene's two places in the card are the drawing's two (.pic4-img and .pic4-img.pic4-me): each a window the card's
+   size onto the stage */
+.dk4 { overflow: hidden; background: #050505; }
+.dk4.dk4-front { background: none; }
+/* the drawing is shown in black and white by a setting of the site's; the scene is shown as it was made (its one colour
+   is the sign's green) */
+.pic4.bw .pic4-img.dk4 { filter: none; }
+.sc-open .pic4.bw .pic4-img.dk4 { filter: blur(14px); }
+
+/* the stage: the master's size, scaled and placed as one piece (05's rule: nothing is rounded on its own) */
+.dk4-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; transition: opacity .5s ease-out; pointer-events: none; }
+.dk4-stage.on { opacity: 1; }
+.dk4-depth { position: absolute; inset: 0; will-change: transform; }
+.dk4-l { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.dk4-run { background-repeat: repeat-x; }
+@media (prefers-reduced-motion: reduce) { .dk4-stage { transition: none; } }
+
+/* with the scene in the card, the word on the drawing's wall is not drawn: it would lie across the monitor */
+.dk4-on .fl4.sig-bg { display: none; }
+
+/* the test controls: one small dark strip at the window's top, over the page's margin — clear of the picture it moves */
+.dk4-ctl { position: fixed; left: 0; right: 0; top: 8px; margin: 0 auto; width: fit-content; z-index: 60; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; max-width: calc(100vw - 24px); padding: 4px 8px; border-radius: 18px;
+  background: rgb(18 18 20 / .92); color: rgb(255 255 255 / .72); font: 500 12px/1 var(--f-copy, system-ui, sans-serif); letter-spacing: .01em; box-shadow: 0 6px 22px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .08); }
+.dk4-row { display: flex; align-items: center; gap: 2px; }
+.dk4-k { padding: 0 8px 0 6px; }
+.dk4-ctl button { appearance: none; border: 0; margin: 0; height: 26px; padding: 0 12px; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.dk4-ctl button:hover { color: #fff; }
+.dk4-ctl button[aria-pressed="true"] { background: rgb(255 255 255 / .16); color: #fff; }
+.dk4-ctl button:focus-visible, .dk4-ctl input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.dk4-r { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; height: 26px; }
+.dk4-r input { width: 104px; accent-color: #fff; margin: 0; }
+.dk4-r output { min-width: 3.1em; color: #fff; font-variant-numeric: tabular-nums; }
+@media (max-width: 1024px) { .dk4-ctl { display: none; } } /* the try is the desktop's for now */

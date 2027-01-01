@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p498. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p499. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p498. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p499 "Subject" /abs/path/e499.txt
+scripts/ship.sh p500 "Subject" /abs/path/e500.txt
 ```
 
-`e499.txt` holds the log entry, starting `- p499 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p499.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e500.txt` holds the log entry, starting `- p500 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p500.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -89,6 +89,7 @@ scripts/ship.sh p499 "Subject" /abs/path/e499.txt
 
 ## Open: waiting on Nitish
 
+- p499, the Night desk scene in the home's picture card — a try (on test behind `/lab/04-profile?desk=on`, `?desk=off` ends it; NOT live; desktop only, the phone keeps the drawing): 05's layers without the four frames, with 05's parallax at its stronger travel, in the drawing's two places in the card (`Desk04.tsx`, `desk04.css`, `deskView04.ts`; the room where the drawing was, he in his chair where the drawing's cut-out was, so the coin and loader cards float behind him); the card's own floating cards stay, 05's are not brought, nothing is drawn live on the devices. A strip at the window's top, for him: Current / Night desk, X, Y, Zoom, Reset, Copy values (kept in localStorage `it04-desk-pic`, `it04-desk-view`; the first framing, `DESK_VIEW0`, is Claude's pick). When he pastes a `04 home night desk: x … · y … · zoom …` line, make it `DESK_VIEW0`. Told to him and waiting: the Brand loader card is hidden behind him at the first framing; the word PORTFOLIO on the wall is not drawn with the scene; the scene is in its own colour though the drawing is shown black and white; no phone version yet.
 - p489–p498, the qualifying assignments (on test behind `?assignments=on`, NOT live until he says: "let's finalize everything first"): the two pills on Projects (p489) and the four pages in the style of ChatGPT's handoff — its second draft since p493 (1 Jan 2027, `Portfolio-Claude-Handoff-v2.zip`: six chapters a page in the presentations' own order, because he was "not completely satisfied" with the first draft's information hierarchy). The pages are the handoff's markup and styles brought in by `tools/assignments/build.mjs` and `assets.py` (sources in `tools/assignments/handoff`, output in `src/lab/04-profile/assign` and `public/cases/assignments`; never edit `assign.css` or `studies.js` by hand — edit `assign-host.css`, `Assign04.tsx` or the tool). If he sends a newer handoff: replace the source files, rerun both tools (assets.py also writes `sizes.json`, which build.mjs needs), rerun the class-clash scan described in build.mjs, and compare with the handoff's own `index.html` at the same column width. The four cards on Projects carry the handoff's thumbnails since p494 (`cover: { image, bg, flat }` in `src/lib/data.ts`, `.pp4-art` / `.pp4-crop` in `profile.css`; `assets.py` makes `thumb-<slug>.webp` from the handoff's `thumbnails/`): the open card's visual only, whole and centred on any card shape, its edges dissolving into the project's ground where the card is another shape than 700 × 756 — filling the card was tried and ran under the title on short wide cards, do not go back to it. The handoff's small picture on the folded card and its hover growth were built in p494 and taken out in p497 on his word ("Let's keep it the way that we have been handling till now with other projects. We'll keep the thumbnail image") — a folded card is the letter and the vertical title, as every project's; do not bring them back from a later handoff without asking. Left out of the handoff on purpose: its own Projects listing ("Focus / All four"), rail and shortcuts — 04 has its own. CardGenius shows 2026 since p495 (he said August of last year, "I think"; the tool patches the handoff's empty year). Waiting on him: whether the pages should say "qualifying" where the handoff says "Design challenge" / "Interview assignment" (asked after p492, not answered); when to take the flag off and go live.
 
 - p481: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
