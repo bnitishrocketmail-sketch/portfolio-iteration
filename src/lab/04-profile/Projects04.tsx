@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { PROJECTS04, type Project } from '../../lib/data';
 import { Lottie } from '../../components/micro/Lottie';
 import Fintech3D, { FIN_BG, LAU_BG, Launches3D } from './Fintech3D';
 import { MotionThumb } from './MotionV2_04';
+import { LEAD, TRAIL } from './PhoneNav04';
 import './lab.css';
 
 /* 04's project page, first iteration (Nitish, 14 Oct), after ref 7: "Projects" at the top-left, a line and the CV at the
@@ -76,6 +77,45 @@ const SPRING = { type: 'spring', stiffness: 260, damping: 32, mass: 1 } as const
    are the system's view switcher (the motion system page's `.ms4-views`), at the title's side. The new list's cards fade
    in at their places with the page's own fade; nothing else moves. */
 type Tabs = { id: string; label: string; items: Project[]; note: string }[];
+/* the pills (p498). Nitish, 1 Jan 2027: "the pills, their switching between doesn't follow the convention that we have used for this kind of
+   interaction in our portfolio. The selected state background should travel to the one once the other one is selected. So that is how it's
+   done in the bottom navigation, and I mean the main navigation also." Until now the selected pill's ground faded out on one and in on the
+   other. Now it is one shape that travels: measured from the buttons, as both navigations' selections are, and moved the bottom
+   navigation's way (PhoneNav04, whose two springs these are) — the edge heading for the new pill on the quick spring, the edge leaving the
+   old one on the slower, so the shape stretches across and settles to the new pill's width (the two pills are not the same width). It
+   only travels on a switch: on first paint, on a resize and under reduced motion it is simply at its pill. */
+function Pills({ tabs, tab, pick, label }: { tabs: Tabs; tab?: string; pick: (id: string) => void; label: string }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<Record<string, { left: number; width: number }> | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const measure = () => { const b: Record<string, { left: number; width: number }> = {}; el.querySelectorAll<HTMLElement>('button[data-id]').forEach(bt => { b[bt.dataset.id!] = { left: bt.offsetLeft, width: bt.offsetWidth }; }); setBox(b); };
+    measure(); const ro = new ResizeObserver(measure); ro.observe(el); el.querySelectorAll('button').forEach(bt => ro.observe(bt)); return () => ro.disconnect();
+  }, []);
+  /* the shape's two edges, and its width kept from them as they move (set at once, not a frame later: a derived value starts a frame behind,
+     which showed as one frame with no selected ground when the page opens) */
+  const L = useMotionValue(0), R = useMotionValue(0), width = useMotionValue(0);
+  useEffect(() => { const up = () => width.set(Math.max(0, R.get() - L.get())); const a = L.on('change', up), c = R.on('change', up); return () => { a(); c(); }; }, [L, R, width]);
+  const prev = useRef<string | undefined>(undefined);
+  const b = tab ? box?.[tab] : undefined;
+  if (b && prev.current === undefined) { L.set(b.left); R.set(b.left + b.width); width.set(b.width); } /* the shape mounts in this render: it starts at its pill, not at nothing for a frame */
+  useLayoutEffect(() => {
+    if (!b) return;
+    const left = b.left, right = b.left + b.width;
+    if (prev.current === undefined || prev.current === tab || reduce) { L.set(left); R.set(right); prev.current = tab; return; } /* first paint, a resize, or reduced motion */
+    const toRight = left >= L.get();
+    const a1 = animate(L, left, toRight ? TRAIL : LEAD), a2 = animate(R, right, toRight ? LEAD : TRAIL);
+    prev.current = tab;
+    return () => { a1.stop(); a2.stop(); };
+  }, [b?.left, b?.width, tab, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="pp4-tabs" role="tablist" aria-label={label} ref={ref}>
+      {b && <motion.i className="pp4-tab-hl" aria-hidden="true" style={{ left: L, width }} />}
+      {tabs.map(t => <button key={t.id} type="button" role="tab" data-id={t.id} aria-selected={t.id === tab} className={t.id === tab ? 'on' : ''} onClick={() => pick(t.id)}>{t.label}</button>)}
+    </div>
+  );
+}
 const TAB_KEY = 'it04-ptab';
 export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projects', note = 'Product work: features, motion and campaigns for the companies I’ve worked with.', tabs }: { onOpen: (id: string) => void; items?: Project[]; title?: string; note?: string; tabs?: Tabs }) {
   const [tab, setTab] = useState(() => { try { const t = sessionStorage.getItem(TAB_KEY); return tabs?.some(x => x.id === t) ? t! : tabs?.[0].id; } catch { return tabs?.[0].id; } });
@@ -146,9 +186,7 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
       <header className="pp4-head">
         <div className="pp4-titles">
           <h2 className="h2-4">{title}</h2>
-          {tabs && <div className="pp4-tabs" role="tablist" aria-label={`${title}: which list`}>
-            {tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={t.id === tab} className={t.id === tab ? 'on' : ''} onClick={() => pickTab(t.id)}>{t.label}</button>)}
-          </div>}
+          {tabs && <Pills tabs={tabs} tab={tab} pick={pickTab} label={`${title}: which list`} />}
         </div>
         <div className="pp4-right">
           <p className="pp4-note">{note}</p>

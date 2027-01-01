@@ -23,8 +23,8 @@ type Item = { id: ViewName; label: string };
    the desktop bar's Heroicons (NavIcons04), solid, Home the house — in place of the outline/fill placeholders and his
    photo. The selection is the phone's own: the stretching pill */
 
-const LEAD = { type: 'spring', stiffness: 560, damping: 42, mass: 1 } as const;   // the edge heading for the target
-const TRAIL = { type: 'spring', stiffness: 240, damping: 30, mass: 1 } as const;  // the edge leaving the old icon, behind it
+export const LEAD = { type: 'spring', stiffness: 560, damping: 42, mass: 1 } as const;   // the edge heading for the target
+export const TRAIL = { type: 'spring', stiffness: 240, damping: 30, mass: 1 } as const;  // the edge leaving the old icon, behind it
 
 export default function PhoneNav04({ items, tab, go }: { items: Item[]; tab: ViewName; go: (v: ViewName) => void }) {
   const reduce = useReducedMotion();
