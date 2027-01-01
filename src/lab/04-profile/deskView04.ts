@@ -11,3 +11,9 @@ export const readDeskPic = (): DeskPic => { try { return localStorage.getItem(PI
 export const readDeskView = (): DeskView => { try { const v = JSON.parse(localStorage.getItem(VIEW) ?? 'null') ?? {}; return { x: num(v.x, -100, 100, DESK_VIEW0.x), y: num(v.y, -100, 100, DESK_VIEW0.y), zoom: num(v.zoom, 1, 3, DESK_VIEW0.zoom) }; } catch { return DESK_VIEW0; } };
 export const saveDeskPic = (p: DeskPic) => { try { localStorage.setItem(PIC, p); } catch { /* private mode: it lasts for the visit */ } };
 export const saveDeskView = (v: DeskView) => { try { localStorage.setItem(VIEW, JSON.stringify(v)); } catch { /* private mode */ } };
+
+/* where the name's cut-out sits in the picture card (p500, a try): the bottom-left corner, as the site has it, or the top-left */
+export type CutPos = 'bottom' | 'top';
+const CUT = 'it04-cut-pos';
+export const readCutPos = (): CutPos => { try { return localStorage.getItem(CUT) === 'bottom' ? 'bottom' : 'top'; } catch { return 'top'; } };
+export const saveCutPos = (p: CutPos) => { try { localStorage.setItem(CUT, p); } catch { /* private mode */ } };

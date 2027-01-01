@@ -595,6 +595,24 @@
    bevel lit at the upper left and turning away at the lower right, the face flat */
 .ts4 { --ts-surface: var(--frame); grid-area: cv; justify-self: start; align-self: end; display: inline-flex; align-items: center; gap: .6em; padding: 0; border: 0; background: none; color: var(--line-ink); font: 500 clamp(11.5px, 1.15cqw, 13.5px)/1.2 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cut4 > .cv4 { align-self: end; }
+/* The name's cut-out at the card's top-left corner (p500, a try — the "Name area" switch on the strip; `cut-top` on the
+   picture's wrap). The box is the same box with the same content in the same order, hung from the top; the tile's
+   outline is drawn round it there (Iteration04 useNotchClip), so the inner corner — the one that curves the other way
+   — is now at the box's bottom-right. */
+.picwrap4.cut-top .cut4 { bottom: auto; top: 0; border-radius: 0 0 calc(var(--r) * var(--ios-k, 1)) 0; }
+/* the small bracket on the blank area's outer corner goes with it, turned over: on the top-left corner, its legs running
+   right and down */
+.picwrap4.cut-top .cut4 > .corner4 { bottom: auto; top: var(--sw); border: var(--sw) solid var(--corner-ink); border-right: 0; border-bottom: 0; border-bottom-left-radius: 0; border-top-left-radius: calc(calc(var(--r) - var(--sw)) * var(--ios-k, 1)); }
+.picwrap4.cut-top .cut4 > .corner4::before { top: auto; bottom: calc(-.5 * var(--sw)); }  /* the left leg's foot */
+.picwrap4.cut-top .cut4 > .corner4::after { bottom: auto; top: calc(-1 * var(--sw)); }    /* the top leg's right end */
+/* the links' pocket is cut from the same top edge: centred on the card it would start 27 px from the cut-out's corner,
+   less than the two corners need. It is centred on the part of the top edge that is left */
+.picwrap4.cut-top .notch4 { left: max(40%, 250px); }
+/* two floating cards stood where the cut-out now is (the Gold card wholly, the assistant's by its top): each keeps its
+   distance from the cut-out by being hung from the card's foot by what it was from the top */
+.picwrap4.cut-top .fl4.gold-card { top: auto; bottom: var(--c-gold-y); }
+.picwrap4.cut-top .fl4.ai-card { top: auto; bottom: var(--c-ai-y); }
+/* (these are here, not in desk04.css with the rest of the test: that sheet arrives with the strip, after the outline has been measured) */
 .ts4-track { --tw: 3.2em; --th: 1.8em; --kn: 1.36em; --pad: calc((var(--th) - var(--kn)) / 2); position: relative; flex: none; width: var(--tw); height: var(--th); border-radius: 999px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ts-surface), #000 34%), color-mix(in srgb, var(--ts-surface), #000 20%));
   box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, .55), inset 0 .5px .5px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .07), 0 1px 0 rgba(255, 255, 255, .07), 0 -.5px 0 rgba(0, 0, 0, .35); }

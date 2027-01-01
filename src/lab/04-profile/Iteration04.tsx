@@ -34,7 +34,7 @@ import { SigWall } from './Sig4';
 import { GOLD_RECT, LOADER_VIEWBOX, LOTTIES, NOTIF_VIEWBOX, STILL, dropLoaderText } from '../../lib/lotties';
 import { readTweaks, tweakKey, withPublished } from './tokens';
 import { SOCIAL } from './social';
-import { readDeskPic, readDeskView, saveDeskPic, saveDeskView, type DeskPic, type DeskView } from './deskView04';
+import { readCutPos, readDeskPic, readDeskView, saveCutPos, saveDeskPic, saveDeskView, type CutPos, type DeskPic, type DeskView } from './deskView04';
 import './profile.css';
 
 /* Iteration 04 — "Profile". One screen, after the hi-fi reference (ref 5) with Nitish's changes (13 Oct) and the lo-fi
@@ -311,7 +311,8 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
     const measure = () => {
       const el = tile(); if (!el) return;
       if (getComputedStyle(c).position !== 'absolute') { el.style.clipPath = ''; el.querySelector(':scope > .rim4')?.remove(); return; }
-      const W = w.clientWidth, H = w.clientHeight, cw = c.offsetLeft + c.offsetWidth, ch = H - c.offsetTop, r = parseFloat(getComputedStyle(c).borderTopRightRadius) || 0; /* the cut runs from the tile's left edge and foot to the box's right and top: the box may sit in from both (the light plate version lifts it with the plate's own edges, 27 Oct) */
+      const top = w.classList.contains('cut-top'); /* the cut-out at the top-left corner (p500, a try): the same box, measured from the tile's top */
+      const W = w.clientWidth, H = w.clientHeight, cw = c.offsetLeft + c.offsetWidth, ch = top ? c.offsetTop + c.offsetHeight : H - c.offsetTop, r = parseFloat(top ? getComputedStyle(c).borderBottomRightRadius : getComputedStyle(c).borderTopRightRadius) || 0; /* the cut runs from the tile's left edge and foot to the box's right and top: the box may sit in from both (the light plate version lifts it with the plate's own edges, 27 Oct) */
       const wr = w.getBoundingClientRect(), lr = l.getBoundingClientRect(); const nx = lr.left - wr.left, nw = lr.width, nh = lr.height, rn = parseFloat(getComputedStyle(l).borderBottomLeftRadius) || 0;
       const t = tag.current, tr = t && getComputedStyle(t).position === 'absolute' ? t.getBoundingClientRect() : null; const ty = tr ? tr.top - wr.top : 0, th = tr ? tr.height : 0, tw = tr ? tr.width : 0, rt = t ? parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0 : 0;
       const { K } = sysCurve(w); /* the radii are already the system's (× --ios-k, computed); the curve too (24 Oct: they were round arcs) */
@@ -322,10 +323,12 @@ function useNotchClip(wrap: React.RefObject<HTMLDivElement | null>, cut: React.R
         [[W, 0], [1, 0], [0, 1], r], /* the top-right corner */
         ...(tr ? [[[W, ty], [0, 1], [-1, 0], rt, true], [[W - tw, ty], [-1, 0], [0, 1], rt, true], [[W - tw, ty + th], [0, 1], [1, 0], rt, true], [[W, ty + th], [1, 0], [0, 1], rt, true]] as Cn[] : []), /* down the right edge, in round the tag and out again */
         [[W, H], [0, 1], [-1, 0], r], /* the bottom-right corner */
-        [[cw, H], [-1, 0], [0, -1], r], [[cw, H - ch], [0, -1], [-1, 0], r], [[0, H - ch], [-1, 0], [0, -1], r], /* the cut-out */
-        [[0, 0], [0, -1], [1, 0], r],
+        ...(top
+          ? [[[0, H], [-1, 0], [0, -1], r], [[0, ch], [0, -1], [1, 0], r], [[cw, ch], [1, 0], [0, -1], r], [[cw, 0], [0, -1], [1, 0], r]] as Cn[] /* the bottom-left corner, up the left edge to the cut-out's foot, along it, and up its right side to the top edge: the inner corner is now at the cut-out's bottom-right */
+          : [[[cw, H], [-1, 0], [0, -1], r], [[cw, H - ch], [0, -1], [-1, 0], r], [[0, H - ch], [-1, 0], [0, -1], r], /* the cut-out */
+            [[0, 0], [0, -1], [1, 0], r]] as Cn[]),
       ];
-      const d = [`M ${r} 0`, ...cs.map(([V, d1, d2, R]) => sCorner(V, d1, d2, R, K)), 'Z'].join(' ');
+      const d = [`M ${(top ? cw : 0) + r} 0`, ...cs.map(([V, d1, d2, R]) => sCorner(V, d1, d2, R, K)), 'Z'].join(' ');
       el.style.clipPath = `path("${d}")`;
       /* the open layout (15 Dec, Nitish: the iOS rim on "the main illustration container"; on test first, live since p423): the tile's shape is this path, not a
          box, so its rim is drawn along the same path — a 2px line, the outer half cut by the clip, so 1px inside the
@@ -473,6 +476,12 @@ export default function Iteration04() {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && matchMedia('(min-width: 1025px)').matches);
   useEffect(() => { const q = matchMedia('(min-width: 1025px)'), on = () => setWide(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
   const night = deskTest && wide && deskPic === 'night';
+  /* on the same test (p500, Nitish, 1 Jan 2027: "This cavity that we have at bottom left, what if we shift it to top left with all the content
+     there? And also the corner curve as well inverted … let's try that"): the name's cut-out at the card's top-left corner — a switch on the
+     strip, kept on his machine; the desktop only */
+  const [cutPos, setCutPosS] = useState<CutPos>(readCutPos);
+  const setCutPos = (v: CutPos) => { setCutPosS(v); saveCutPos(v); };
+  const cutTop = deskTest && wide && cutPos === 'top';
   const [card] = useState<CardId | 'tiles' | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return v === 'tiles' ? 'tiles' : (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
   /* the two multi-purpose cards turn together (17 Dec): the stack widget keeps the clock and says when it has turned by itself; the card above turns on that, and asks it to wait while the pointer is on it */
   const [stackTick, setStackTick] = useState(0), [stackHold, setStackHold] = useState(false);
@@ -487,7 +496,7 @@ export default function Iteration04() {
   useEffect(() => { setTweaks(readTweaks(isDark)); const on = (e: StorageEvent) => { if (e.key === tweakKey(isDark)) setTweaks(readTweaks(isDark)); }; addEventListener('storage', on); return () => removeEventListener('storage', on); }, [isDark]);
   const wrapRef = useRef<HTMLDivElement>(null), cutRef = useRef<HTMLDivElement>(null), linksRef = useRef<HTMLDivElement>(null), tagRef = useRef<HTMLButtonElement>(null);
   useTagSize(tagRef, tab); /* before the cut-outs measure the tag: they read its box */
-  useNotchClip(wrapRef, cutRef, linksRef, tagRef, tab);
+  useNotchClip(wrapRef, cutRef, linksRef, tagRef, `${tab}${cutTop}`);
   usePhoneNotch(wrapRef, `${tab}${ios}`);
   /* the Lottie showcase (Showcase04, 4 Nov): open, the floating cards zoom past and the picture steps back, blurred and
      still — the tilt holds, the lean stops, the cards' Lotties rest. Closed again on its tag, on Escape, or on leaving Home */
@@ -569,7 +578,7 @@ export default function Iteration04() {
         ) : (<>
         {/* the home's two containers arrive as the other tabs' pages do — a short fade, lifting a little (27 Oct, Nitish:
             coming back to Home "the white background… just appears just like that… adding a little fade in can work") */}
-        <motion.div className="picwrap4" ref={wrapRef} onPointerMove={lean} onPointerLeave={unlean} {...PAGE_IN}>
+        <motion.div className={`picwrap4${cutTop ? ' cut-top' : ''}`} ref={wrapRef} onPointerMove={lean} onPointerLeave={unlean} {...PAGE_IN}>
           <section className={`pic4${picV === 'illo-bw' ? ' bw' : ''}${night ? ' dk4-on' : ''}`}> {/* the picture's version (22 Oct): the drawing, the drawing in black and white, or the photo — a control */}
             <div className="pic4-in">
               {night ? <Suspense fallback={null}><Desk04 area={wrapRef} front={deskFront} view={deskView} still={show || deskHold} /></Suspense> /* the room: the wall and the desk (p499) */
@@ -666,7 +675,7 @@ export default function Iteration04() {
       </div>
       {/* the design system — the type, the colours, the cards' places, in both modes, with their controls — is its own page */}
       {/* the control centre (22 Oct, back from the first cut): a panel at the side of the page, with the way to the whole design-system page at its top */}
-      {deskTest && wide && home && <Suspense fallback={null}><DeskControl04 pic={deskPic} setPic={setDeskPic} view={deskView} setView={setDeskView} onHold={setDeskHold} /></Suspense>}
+      {deskTest && wide && home && <Suspense fallback={null}><DeskControl04 pic={deskPic} setPic={setDeskPic} view={deskView} setView={setDeskView} onHold={setDeskHold} cut={cutPos} setCut={setCutPos} /></Suspense>}
       <Controls04 values={stored} onChange={setTweaks} dark={isDark} toggle={toggle} secret /> {/* hidden in place until tapped five times — first on Workflow (28 Oct), then on every page, phone and desktop (29 Oct, Nitish: "visible and interactive after tapping five times on the area where they are located") */}
       <Link className="labtag" to="/lab">Lab · 04 Profile</Link>
     </div>

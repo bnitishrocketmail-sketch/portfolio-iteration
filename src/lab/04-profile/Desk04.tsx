@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import scene from '../05-night-desk/scene.json';
-import { DESK_VIEW0, type DeskPic, type DeskView } from './deskView04';
+import { DESK_VIEW0, type CutPos, type DeskPic, type DeskView } from './deskView04';
 import './desk04.css';
 
 /* The Night desk scene in the home's picture card — a try (p499). Nitish, 1 Jan 2027: "On this new design of the portfolio
@@ -125,7 +125,7 @@ export default function Desk04({ area, front, view, still }: { area: RefObject<H
 /* For him, while this is on test: which picture the card shows, and the Night desk's place and size in it. Not part of
    the design. "Copy values" puts the three numbers on the clipboard as one line to paste back, so the framing he
    settles on can be made the default. */
-export function DeskControl({ pic, setPic, view, setView, onHold }: { pic: DeskPic; setPic: (p: DeskPic) => void; view: DeskView; setView: (v: DeskView) => void; onHold: (h: boolean) => void }) {
+export function DeskControl({ pic, setPic, view, setView, onHold, cut, setCut }: { pic: DeskPic; setPic: (p: DeskPic) => void; view: DeskView; setView: (v: DeskView) => void; onHold: (h: boolean) => void; cut: CutPos; setCut: (c: CutPos) => void }) {
   const [copied, setCopied] = useState(false);
   const line = `04 home night desk: x ${view.x} · y ${view.y} · zoom ${view.zoom.toFixed(2)}`;
   const copy = () => { navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {}); };
@@ -137,6 +137,11 @@ export function DeskControl({ pic, setPic, view, setView, onHold }: { pic: DeskP
       <div className="dk4-row">
         <span className="dk4-k">Picture</span>
         {(['current', 'night'] as const).map(v => <button key={v} type="button" aria-pressed={pic === v} onClick={() => setPic(v)}>{v === 'current' ? 'Current' : 'Night desk'}</button>)}
+      </div>
+      {/* where the name's cut-out sits in the card (p500): the site's bottom-left corner, or the top-left */}
+      <div className="dk4-row">
+        <span className="dk4-k">Name area</span>
+        {(['bottom', 'top'] as const).map(v => <button key={v} type="button" aria-pressed={cut === v} onClick={() => setCut(v)}>{v === 'bottom' ? 'Bottom left' : 'Top left'}</button>)}
       </div>
       {pic === 'night' && <div className="dk4-row">
         {range('X', 'x', -100, 100, 1, String(view.x))}
