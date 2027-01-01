@@ -126,7 +126,7 @@ function IpadClock() {
    only on a large screen. */
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function useMinute() {
+export function useMinute() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let t = 0;
@@ -226,17 +226,19 @@ export const SCREEN_ON: Record<string, string> = { organizer: 'watch', phone: 'p
 const FIT = new Set(['ipad']);
 const OVER = 1; /* how much larger than shown the sheet is laid out. Tried at 1, 1.25 and 2 (close-ups at three window sizes): 1 gives the cleanest type; at 2 the letters start to break up again on an ordinary-density screen. The photos grow up to 12% as they drift, which at this size does not show */
 
-export function Screen({ slot }: { slot: string }) {
+/* `children` and `label`: another page's own content for the slot, in place of this page's (04's home card puts a flip
+   clock on the iPad, p506); the slot's place, mask and fitting are the same */
+export function Screen({ slot, children, label }: { slot: string; children?: ReactNode; label?: string }) {
   const s = SLOTS[slot], m = s.mask ?? { src: '', x: s.rect[0], y: s.rect[1], w: s.rect[2], h: s.rect[3] };
   const mask = m.src ? `url(/d4/${m.src}) 0 0 / 100% 100% no-repeat` : undefined;
   const [w, h] = s.designSize, fit = FIT.has(slot);
   return (
-    <div className={`nd-l nd-screen${SCREENS[slot].bare ? ' bare' : ''}`} data-slot={slot} role="img" aria-label={SCREENS[slot].label}
+    <div className={`nd-l nd-screen${SCREENS[slot].bare ? ' bare' : ''}`} data-slot={slot} role="img" aria-label={label ?? SCREENS[slot].label}
       style={{ left: m.x, top: m.y, width: m.w, height: m.h, WebkitMask: mask, mask, ...(fit ? { '--z': `calc(var(--k, 1) * ${+(OVER * m.w / w).toFixed(5)})` } : {}) } as CSSProperties}>
       <div className="sc-flat" style={fit
         ? { width: `calc(${w}px * var(--z))`, height: `calc(${h}px * var(--z))`, transform: `${projection(s, m.x, m.y)} scale(calc(1 / var(--z)))` }
         : { width: w, height: h, transform: projection(s, m.x, m.y) }}>
-        {SCREENS[slot].draw()}
+        {children ?? SCREENS[slot].draw()}
       </div>
     </div>
   );

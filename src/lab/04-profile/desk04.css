@@ -34,3 +34,17 @@
 .dk4-r input { width: 66px; accent-color: #fff; margin: 0; }
 .dk4-r output { min-width: 2.9em; color: #fff; font-variant-numeric: tabular-nums; }
 @media (max-width: 1024px) { .dk4-ctl { display: none; } } /* the try is the desktop's for now */
+
+/* the iPad's flip clock (FlipClock04): one vector drawing over the iPad's flat sheet. A leaf folds about the middle
+   line (y 150 in the figures' own units): its height goes to nothing there. 0.26 s a half, the first gathering speed,
+   the second slowing, the falling leaf darkening as it turns from the light — Claude's picks, his to change */
+.dk4-flipclock { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.dk4-fl-top { animation: dk4-fold-away .26s cubic-bezier(.5, 0, .9, .5) both; }
+.dk4-fl-foot { animation: dk4-fold-in .26s cubic-bezier(.1, .5, .4, 1) .26s both; }
+.dk4-fl-dark { opacity: 0; }
+.dk4-fl-top .dk4-fl-dark { animation: dk4-shade-in .26s ease-in both; }
+.dk4-fl-foot .dk4-fl-dark { animation: dk4-shade-out .26s ease-out .26s both; }
+@keyframes dk4-fold-away { from { transform: translate(0, 150px) scale(1, 1) translate(0, -150px); } to { transform: translate(0, 150px) scale(1, 0) translate(0, -150px); } }
+@keyframes dk4-fold-in { from { transform: translate(0, 150px) scale(1, 0) translate(0, -150px); } to { transform: translate(0, 150px) scale(1, 1) translate(0, -150px); } }
+@keyframes dk4-shade-in { from { opacity: 0; } to { opacity: .5; } }
+@keyframes dk4-shade-out { from { opacity: .5; } to { opacity: 0; } }

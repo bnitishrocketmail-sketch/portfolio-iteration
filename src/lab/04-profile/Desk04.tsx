@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import scene from '../05-night-desk/scene.json';
 import { Screen, SCREEN_ON } from '../05-night-desk/Screens05';
 import { Smoke } from '../05-night-desk/Smoke05';
+import { FlipClock } from './FlipClock04';
 import '../05-night-desk/nightdesk.css'; /* the screens' and the smoke's own styles (class-scoped: .nd-…, .sc-…) */
 import { BELOW_MAX, DESK_VIEW0, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
 import './desk04.css';
@@ -26,8 +27,9 @@ import './desk04.css';
    05 draws live are drawn here by 05's own components, unchanged — the monitor's apps switched by Command-Tab
    (Monitor05), the phone's three prototypes and the watch's nightstand face (Screens05), the cigarette's smoke
    (Smoke05) — each standing on its device and moving with it. p499 had left them out (the devices showed what the
-   artwork has painted on them). The iPad is the one thing he changes, and is the next step: until then it keeps the
-   artwork's own clock.
+   artwork has painted on them). The iPad is the one thing he changes (p506): "rather than playing the slideshow of
+   pictures … the digital clock which is already there … a working one" — FlipClock04, on 05's iPad slot, in place of the
+   artwork's painted clock layer (`ipad-clock`), which is not fetched here.
 
    Where it goes: the picture card keeps its shape, its cut-outs and its floating cards. The scene takes the drawing's
    two places in the card — the room (wall and desk) where the drawing was, and he in his chair where the drawing's
@@ -47,7 +49,7 @@ type Layer = { id: string; group: string; z: number; src: string; x: number; y: 
    edge and is now drawn through. They are here under names of their own (…-tall): 05's page draws the same two layers
    from the old files at the old heights, and a taller file under the old name would be squeezed into them. */
 const TALL: Record<string, { src: string; h: number }> = { wall: { src: 'room/wall-tall.webp', h: 5918 }, portrait: { src: 'foreground/nitish-and-chair-tall.webp', h: 4290 } };
-const LAYERS = (scene.layers as Layer[]).filter(l => !l.group.startsWith('frame-')).map(l => (TALL[l.id] ? { ...l, ...TALL[l.id] } : l)); /* no frames on the wall */
+const LAYERS = (scene.layers as Layer[]).filter(l => !l.group.startsWith('frame-') && l.id !== 'ipad-clock' /* the working clock stands in for it */).map(l => (TALL[l.id] ? { ...l, ...TALL[l.id] } : l)); /* no frames on the wall */
 const PARENT = Object.fromEntries(scene.groups.map(g => [g.id, g.parent])) as Record<string, string>;
 const OF = (d: string) => LAYERS.filter(l => PARENT[l.group] === d);
 const WALL = OF('gallery'), DESK = OF('desktop'), HIM = OF('foreground');
@@ -138,6 +140,7 @@ export default function Desk04({ area, front, view, still }: { area: RefObject<H
         <div className="dk4-depth" ref={desk}>
           {DESK.map(l => l.id === 'monitor' ? <div key={l.id} className="nd-grp dk4-own" ref={monitor}><Img l={l} onDone={done} /><Screen slot="monitor" /></div> /* the monitor and what is on it, moved together by the monitor's own amount */
             : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* a screen on a device painted into this layer: the watch on the organizer, the phone */
+            : l.id === 'ipad' ? <Fragment key={l.id}><Img l={l} onDone={done} /><Screen slot="ipad" label="His iPad, showing the time as a flip clock"><FlipClock /></Screen></Fragment> /* the iPad's working clock */
             : l.id === 'ashtray' ? <Fragment key={l.id}><Img l={l} onDone={done} /><Smoke /></Fragment> /* the live smoke, over the ashtray */
             : <Img key={l.id} l={l} onDone={done} at={l.id === 'sleeve-contact' ? sleeves : undefined} />)}
         </div>
