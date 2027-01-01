@@ -24,3 +24,36 @@ export type NameLines = 'two' | 'one';
 const NAME = 'it04-name-lines';
 export const readNameLines = (): NameLines => { try { return localStorage.getItem(NAME) === 'two' ? 'two' : 'one'; } catch { return 'one'; } };
 export const saveNameLines = (n: NameLines) => { try { localStorage.setItem(NAME, n); } catch { /* private mode */ } };
+
+/* p507 — the home card's floating cards, under his own hand while the Night desk is tried (1 Jan 2027, Nitish: "The
+   floating cards, I also want them to be reduced. Well, I'll do the reduction myself and add and remove the floating
+   cards myself. Give me the control that the similar one that you have given me in the other portfolio … to move
+   around the cards and also resize them, and hiding and showing them").
+   The page has seven floating cards; each one's place, its layer (behind him or in front) and whether it shows are
+   tokens in profile.css (`--c-<id>-x/-y/-z/-v`). `CARDS0` is those tokens as they stand, with a size of 1 — so until he
+   changes something the cards are exactly where the page has them. What he sets is kept in his browser only (`CKEY`)
+   and applies only with the Night desk picture on the test flag; "Copy cards" gives one line to paste into the chat,
+   to be written here as `CARDS0` (and give `CKEY` a new number then, so a layout saved against the old one is not laid
+   over the new). */
+export const CARD_IDS = ['gold', 'ai', 'pers', 'loader', 'notif', 'micro', 'coin'] as const;
+export type CardId = typeof CARD_IDS[number];
+export type CardAt = { x: number; y: number; s: number; front: boolean; hide: boolean }; /* x, y: the card's top-left corner in % of the picture; s: its size (1 = as built) */
+export type CardsAt = Record<CardId, CardAt>;
+export const CARD_NAMES: Record<CardId, string> = { gold: 'Success state', ai: "Lenskart's AI assistant", pers: 'Persuasion nudges', loader: 'Brand loader', notif: 'Notification states', micro: 'Micro interactions', coin: 'Vector 3D plugin' };
+export const CARDS0: CardsAt = {
+  gold: { x: 18, y: 12, s: 1, front: true, hide: false }, ai: { x: 11, y: 35, s: 1, front: true, hide: false },
+  pers: { x: 68, y: 40, s: 1, front: false, hide: false }, loader: { x: 64, y: 63, s: 1, front: false, hide: false },
+  notif: { x: 66, y: 22, s: 1, front: false, hide: true }, micro: { x: 3, y: 51, s: 1, front: true, hide: true }, coin: { x: 59, y: 10, s: 1, front: false, hide: true },
+};
+export const CARD_S = [.4, 2.5] as const; /* how small and how large a card can be made */
+const CKEY = 'it04-desk-cards-1';
+const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+export function readCards(): CardsAt {
+  const l = JSON.parse(JSON.stringify(CARDS0)) as CardsAt;
+  try {
+    const got = JSON.parse(localStorage.getItem(CKEY) ?? 'null') as Partial<CardsAt> | null;
+    for (const id of CARD_IDS) { const g = got?.[id]; if (g && fin(g.x) && fin(g.y) && fin(g.s)) l[id] = { x: g.x, y: g.y, s: Math.max(CARD_S[0], Math.min(CARD_S[1], g.s)), front: !!g.front, hide: !!g.hide }; }
+  } catch { /* nothing saved, or not readable: the built places */ }
+  return l;
+}
+export function saveCards(l: CardsAt | null) { try { if (l) localStorage.setItem(CKEY, JSON.stringify(l)); else localStorage.removeItem(CKEY); } catch { /* private mode: it lasts for this visit */ } }

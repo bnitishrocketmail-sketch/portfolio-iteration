@@ -48,3 +48,21 @@
 @keyframes dk4-fold-in { from { transform: translate(0, 150px) scale(1, 0) translate(0, -150px); } to { transform: translate(0, 150px) scale(1, 1) translate(0, -150px); } }
 @keyframes dk4-shade-in { from { opacity: 0; } to { opacity: .5; } }
 @keyframes dk4-shade-out { from { opacity: .5; } to { opacity: 0; } }
+
+/* Arrange, for the floating cards (p507): the pill at the window's foot, and a frame over each card */
+.dk4-ctl.foot { top: auto; bottom: 8px; }
+.dk4-hint { opacity: .6; padding: 0 6px 0 2px; white-space: nowrap; }
+.ca4 { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.ca4-box { position: absolute; box-sizing: border-box; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; outline: 1.5px dashed rgb(255 255 255 / .6); outline-offset: 4px; }
+.ca4-box:active { cursor: grabbing; }
+.ca4-box:focus-visible, .ca4-box:focus-within { outline: 2px solid #fff; z-index: 1; }
+.ca4-box.off { outline-color: rgb(255 255 255 / .3); }
+.ca4-bar { position: absolute; left: -4px; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 1px; height: 26px; padding: 0 4px 0 10px; border-radius: 999px; background: rgb(20 20 22 / .94); color: #d8d8dc; font: 500 11.5px/1 'Inter', system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .45); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.ca4-box:hover > .ca4-bar, .ca4-box:focus > .ca4-bar, .ca4-box:focus-within > .ca4-bar { opacity: 1; pointer-events: auto; }
+.ca4-bar b { font-weight: 600; color: #fff; margin-right: 6px; }
+.ca4-bar output { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+.ca4-bar button { appearance: none; border: 0; margin: 0; height: 20px; min-width: 20px; padding: 0 7px; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ca4-bar button:hover { background: rgb(255 255 255 / .16); color: #fff; }
+.ca4-bar button:focus-visible { outline: 2px solid #fff; }
+.ca4-grip { position: absolute; right: -11px; bottom: -11px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / .6); cursor: nwse-resize; }
+.ca4-grip::after { content: ''; position: absolute; inset: -8px; } /* a larger place to take hold of */

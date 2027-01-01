@@ -34,7 +34,7 @@ import { SigWall } from './Sig4';
 import { GOLD_RECT, LOADER_VIEWBOX, LOTTIES, NOTIF_VIEWBOX, STILL, dropLoaderText } from '../../lib/lotties';
 import { readTweaks, tweakKey, withPublished } from './tokens';
 import { SOCIAL } from './social';
-import { readCutPos, readDeskPic, readDeskView, readNameLines, saveCutPos, saveDeskPic, saveDeskView, saveNameLines, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
+import { CARDS0, readCards, readCutPos, readDeskPic, readDeskView, readNameLines, saveCards, saveCutPos, saveDeskPic, saveDeskView, saveNameLines, type CardAt, type CardId as FloatId, type CardsAt, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
 import './profile.css';
 
 /* Iteration 04 — "Profile". One screen, after the hi-fi reference (ref 5) with Nitish's changes (13 Oct) and the lo-fi
@@ -175,10 +175,11 @@ export function HomeTiles() { /* exported (17 Dec): the variants page shows the 
 /* a floating Lottie card (28 Oct, Nitish: "the homepage of the phone layout has become a little laggy since we have added
    these Lotties"): its Lottie plays only while the card is on screen — not once the page is scrolled past the picture, and
    never while the card is hidden (a hidden card's player had kept drawing every frame, unseen) */
-function FloatCard({ cls, depth, dur, dl, hold, children }: { cls: string; depth: string; dur: string; dl: string; hold?: boolean; children: (on: boolean) => React.ReactNode }) {
+function FloatCard({ cls, depth, dur, dl, hold, at, arr, children }: { cls: string; depth: string; dur: string; dl: string; hold?: boolean; at?: CardAt | null /* placed and sized by hand (p507, the Night desk try); absent, the card is where its tokens put it */; arr?: boolean /* he is arranging: a hidden card is in view, dimmed */; children: (on: boolean) => React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const on = useInView(ref, 0);
-  return <div ref={ref} className={`fl4 ${cls}`} data-depth={depth} style={{ '--dur': dur, '--dl': dl } as React.CSSProperties}><div className="fl4-in">{children(on && !hold)}</div></div>; /* hold (4 Nov): faded out behind the showcase, the card's Lottie rests */
+  const set = at ? { left: `${at.x}%`, top: `${at.y}%`, bottom: 'auto', zIndex: at.front ? 3 : 1, display: at.hide && !arr ? 'none' : 'block', '--cs': at.s } : null;
+  return <div ref={ref} className={`fl4 ${cls}${at ? ' cset4' : ''}${at?.hide ? ' chid4' : ''}`} data-depth={depth} style={{ '--dur': dur, '--dl': dl, ...set } as React.CSSProperties}><div className="fl4-in">{children(on && !hold)}</div></div>; /* hold (4 Nov): faded out behind the showcase, the card's Lottie rests */
 }
 
 /* a card's clip: held on its first frame in black and white; on hover it plays and turns to colour (the filter eases in CSS) */
@@ -244,6 +245,8 @@ function CavityBar({ w, h, x, y, cy }: { w: number; h: number; x: number; y: num
 const DataStack04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataStack }))); /* the first card as a multi-purpose card (17 Dec) */
 const Desk04 = lazy(() => import('./Desk04')); /* the Night desk scene in the home's picture card: a try, only with ?desk=on (p499) */
 const DeskControl04 = lazy(() => import('./Desk04').then(m => ({ default: m.DeskControl })));
+const CardsControl04 = lazy(() => import('./Desk04').then(m => ({ default: m.CardsControl })));
+const CardsArrange04 = lazy(() => import('./Desk04').then(m => ({ default: m.CardsArrange })));
 const DataCard04 = lazy(() => import('./DataCards04').then(m => ({ default: m.DataCard }))); /* its own chunk: only the test home with ?card= loads it */
 const CARD_LIST = ['p1', 'p2', 'p3', 's1', 's2', 's3', 'm1', 'm2', 'm3'] as const;
 const HL_K = 1.135;
@@ -495,6 +498,11 @@ export default function Iteration04() {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && matchMedia('(min-width: 1025px)').matches);
   useEffect(() => { const q = matchMedia('(min-width: 1025px)'), on = () => setWide(q.matches); q.addEventListener('change', on); return () => q.removeEventListener('change', on); }, []);
   const night = deskTest && wide && deskPic === 'night';
+  /* the floating cards under his hand, with the Night desk (p507; deskView04.ts) */
+  const [cards, setCards] = useState<CardsAt>(readCards), [arrange, setArrange] = useState(false);
+  const placeCard = (id: FloatId, to: Partial<CardAt>) => setCards(l => { const n = { ...l, [id]: { ...l[id], ...to } }; saveCards(n); return n; });
+  const resetCards = () => { setCards(JSON.parse(JSON.stringify(CARDS0)) as CardsAt); saveCards(null); };
+  const arranging = night && arrange, at = (id: FloatId) => (night ? cards[id] : null);
   /* on the same test (p500, Nitish, 1 Jan 2027: "This cavity that we have at bottom left, what if we shift it to top left with all the content
      there? And also the corner curve as well inverted … let's try that"): the name's cut-out at the card's top-left corner — a switch on the
      strip, kept on his machine; the desktop only */
@@ -540,7 +548,7 @@ export default function Iteration04() {
   const reduce = useReducedMotion();
   /* the cards lean with the pointer by their depth (the hero's chips) */
   const lean = (e: React.PointerEvent) => {
-    const w = wrapRef.current; if (!w || reduce || e.pointerType === 'touch' || show) return;
+    const w = wrapRef.current; if (!w || reduce || e.pointerType === 'touch' || show || arranging) return;
     const r = w.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
     w.querySelectorAll<HTMLElement>('.fl4').forEach(c => { const d = Number(c.dataset.depth); c.style.setProperty('--px', (dx * 26 * d).toFixed(1) + 'px'); c.style.setProperty('--py', (dy * 18 * d).toFixed(1) + 'px'); });
   };
@@ -605,9 +613,9 @@ export default function Iteration04() {
         {/* the home's two containers arrive as the other tabs' pages do — a short fade, lifting a little (27 Oct, Nitish:
             coming back to Home "the white background… just appears just like that… adding a little fade in can work") */}
         <motion.div className={`picwrap4${cutTop ? ' cut-top' : ''}${nameOne ? ' nm-one' : ''}`} ref={wrapRef} onPointerMove={lean} onPointerLeave={unlean} {...PAGE_IN}>
-          <section className={`pic4${picV === 'illo-bw' ? ' bw' : ''}${night ? ' dk4-on' : ''}`}> {/* the picture's version (22 Oct): the drawing, the drawing in black and white, or the photo — a control */}
+          <section className={`pic4${picV === 'illo-bw' ? ' bw' : ''}${night ? ' dk4-on' : ''}${arranging ? ' carr4' : ''}`}> {/* the picture's version (22 Oct): the drawing, the drawing in black and white, or the photo — a control */}
             <div className="pic4-in">
-              {night ? <Suspense fallback={null}><Desk04 area={wrapRef} front={deskFront} view={deskView} still={show || deskHold} /></Suspense> /* the room: the wall and the desk (p499) */
+              {night ? <Suspense fallback={null}><Desk04 area={wrapRef} front={deskFront} view={deskView} still={show || deskHold || arranging} /></Suspense> /* the room: the wall and the desk (p499) */
                 : depthOn
                 ? <DepthImg className="pic4-img" src={picV === 'photo' ? desk : illustration} depth={`${dd}${dn}.png`} plate={`${dd}${dn}-plate.webp`} layers={`${dd}${dn}-layers.png`} fg={`${dd}${dn}-fg.webp`} fgn={`${dd}${dn}-fgn.webp`} {...dfs} tilt={tilt} k={depthK} alt={picV === 'photo' ? 'Nitish at his desk' : 'Nitish at his desk, drawn'} />
                 : <img className="pic4-img" src={picV === 'photo' ? desk : illustration} alt={picV === 'photo' ? 'Nitish at his desk' : 'Nitish at his desk, drawn'} />}
@@ -620,29 +628,30 @@ export default function Iteration04() {
                   background… not dominating"): the nav's old "Nitish", wide across the wall at his head's height, in the
                   dark at a low opacity so it reads as the wall a shade darker; behind him and the cards, leaning least */}
               {sigBg && <div className="fl4 sig-bg" data-depth=".2" aria-hidden="true">{sigWord ? <svg className="sig-word" viewBox="0 0 1000 200" aria-hidden="true"><text x="500" y="188" textAnchor="middle" textLength="1000" lengthAdjust="spacing" fill="currentColor">PORTFOLIO</text></svg> : <SigWall />}</div>}
-              <FloatCard cls="coin-card" hold={show} depth=".5" dur="7s" dl="-3.3s">{on => <><Lottie className="coin" src={LOTTIES.coin} still={STILL.coin} playing={on} label="A rupee coin turning, made with the Vector 3D plugin" /><span className="cap">Vector 3D plugin</span></>}</FloatCard>
-              <FloatCard cls="loader-card" hold={show} depth=".6" dur="5.8s" dl="-1.7s">{on => <><Lottie className="lk" src={LOTTIES.loader} drop={dropLoaderText} viewBox={LOADER_VIEWBOX} still={STILL.loader} playing={on} label="Lenskart's infinity-glasses loader" /><span className="cap">Brand loader</span></>}</FloatCard>
+              <FloatCard cls="coin-card" hold={show} at={at('coin')} arr={arranging} depth=".5" dur="7s" dl="-3.3s">{on => <><Lottie className="coin" src={LOTTIES.coin} still={STILL.coin} playing={on} label="A rupee coin turning, made with the Vector 3D plugin" /><span className="cap">Vector 3D plugin</span></>}</FloatCard>
+              <FloatCard cls="loader-card" hold={show} at={at('loader')} arr={arranging} depth=".6" dur="5.8s" dl="-1.7s">{on => <><Lottie className="lk" src={LOTTIES.loader} drop={dropLoaderText} viewBox={LOADER_VIEWBOX} still={STILL.loader} playing={on} label="Lenskart's infinity-glasses loader" /><span className="cap">Brand loader</span></>}</FloatCard>
               {night ? <div className="pic4-img pic4-me dk4 dk4-front" ref={setDeskFront} aria-hidden="true" /> /* he in his chair, over the two cards that float behind him (Desk04 draws him here) */
                 : depthOn
                 ? <DepthImg className="pic4-img pic4-me" src={picV === 'photo' ? deskCutout : illustrationCutout} depth={`${dd}${dn}.png`} layers={`${dd}${dn}-layers.png`} fg={`${dd}${dn}-fg.webp`} {...dfs} tilt={tilt} k={depthK} alt="" />
                 : <img className="pic4-img pic4-me" src={picV === 'photo' ? deskCutout : illustrationCutout} alt="" aria-hidden="true" />}
-              <FloatCard cls="ai-card" hold={show} depth="1.3" dur="5.6s" dl="-1s">{on => <><Lottie className="bl" src={LOTTIES.b} still={STILL.b} playing={on} label="B, Lenskart's AI assistant, cycling through its states" /><span className="cap">Lenskart's<br />AI assistant</span></>}</FloatCard>
+              <FloatCard cls="ai-card" hold={show} at={at('ai')} arr={arranging} depth="1.3" dur="5.6s" dl="-1s">{on => <><Lottie className="bl" src={LOTTIES.b} still={STILL.b} playing={on} label="B, Lenskart's AI assistant, cycling through its states" /><span className="cap">Lenskart's<br />AI assistant</span></>}</FloatCard>
               {/* the fifth card (Nitish, 13 Oct): the Gold membership reveal — the glass is padded to the rounded card inside the
                   Lottie (its canvas is laid with negative margins so that rectangle is the content box), and the confetti flies
                   past the glass; the Lottie's corners are its own */}
-              <FloatCard cls="gold-card" hold={show} depth="1.15" dur="6.1s" dl="-3.8s">{on => <><Lottie className="gm" src={LOTTIES.gold} still={STILL.gold} playing={on} label="A Gold membership card arriving in a burst of gold confetti" /><span className="cap">Success state</span></>}</FloatCard>
+              <FloatCard cls="gold-card" hold={show} at={at('gold')} arr={arranging} depth="1.15" dur="6.1s" dl="-3.8s">{on => <><Lottie className="gm" src={LOTTIES.gold} still={STILL.gold} playing={on} label="A Gold membership card arriving in a burst of gold confetti" /><span className="cap">Success state</span></>}</FloatCard>
               {/* the sixth card (Nitish, 13 Oct): the persuasion animation, the whole canvas in the glass with the standard padding and
                   no rounding of its own */}
-              <FloatCard cls="pers-card" hold={show} depth="1.2" dur="6.6s" dl="-.9s">{on => <><Lottie className="pa" src={LOTTIES.persuasion} still={STILL.persuasion} effects playing={on} label="The persuasion animation" /><span className="cap">Persuasion nudges</span></>}</FloatCard>
+              <FloatCard cls="pers-card" hold={show} at={at('pers')} arr={arranging} depth="1.2" dur="6.6s" dl="-.9s">{on => <><Lottie className="pa" src={LOTTIES.persuasion} still={STILL.persuasion} effects playing={on} label="The persuasion animation" /><span className="cap">Persuasion nudges</span></>}</FloatCard>
               {/* the seventh card (Nitish, 26 Nov): the fintech study's Loan closed notification — the Lottie alone, without the
                   study's rise from behind the bottom bar or its turn-taking; the glass is padded to the pill (as the Gold card's is
                   to its card) and the coin flips over the glass's top edge. His name for it was "delightful notification system",
                   shortened at his asking */}
-              <FloatCard cls="notif-card" hold={show} depth="1.05" dur="6.3s" dl="-2.9s">{on => <><Lottie className="ln" src={LOTTIES.notif} viewBox={NOTIF_VIEWBOX} still={STILL.notif} playing={on} label="A loan-closed notification: a coin flips into a progress bar that fills and becomes a Download NOC button" /><span className="cap">Notification states</span></>}</FloatCard>
+              <FloatCard cls="notif-card" hold={show} at={at('notif')} arr={arranging} depth="1.05" dur="6.3s" dl="-2.9s">{on => <><Lottie className="ln" src={LOTTIES.notif} viewBox={NOTIF_VIEWBOX} still={STILL.notif} playing={on} label="A loan-closed notification: a coin flips into a progress bar that fills and becomes a Download NOC button" /><span className="cap">Notification states</span></>}</FloatCard>
               {/* the fourth card (Nitish, 13 Oct): a wide Lottie with its own background, its corners rounded like the card's, the name below it */}
-              <FloatCard cls="micro-card" hold={show} depth="1.1" dur="6.4s" dl="-2.4s">{on => <><Lottie className="mli" src={LOTTIES.micro} still={STILL.micro} playing={on} label="A bottom navigation bar's tabs animating in turn" /><span className="cap">Micro interactions</span></>}</FloatCard>
+              <FloatCard cls="micro-card" hold={show} at={at('micro')} arr={arranging} depth="1.1" dur="6.4s" dl="-2.4s">{on => <><Lottie className="mli" src={LOTTIES.micro} still={STILL.micro} playing={on} label="A bottom navigation bar's tabs animating in turn" /><span className="cap">Micro interactions</span></>}</FloatCard>
               {/* the showcase itself, over everything in the picture; its tag sits outside the tile, in its cut-out (below) */}
               <Showcase04 open={show} />
+              {arranging && <Suspense fallback={null}><CardsArrange04 wrap={wrapRef} cards={cards} place={placeCard} /></Suspense>}
               <div className="name4">
                 {/* the one-liner only — the "I make UI move." line went (Nitish, 13 Oct: he may bring it back later) */}
                 <p className="lede4">{DESC}</p> {/* the phone (24 Oct): the one-liner joins the description as one paragraph; hidden on the desktop, where it sits under the title */}
@@ -702,6 +711,7 @@ export default function Iteration04() {
       {/* the design system — the type, the colours, the cards' places, in both modes, with their controls — is its own page */}
       {/* the control centre (22 Oct, back from the first cut): a panel at the side of the page, with the way to the whole design-system page at its top */}
       {deskTest && wide && home && <Suspense fallback={null}><DeskControl04 pic={deskPic} setPic={setDeskPic} view={deskView} setView={setDeskView} onHold={setDeskHold} cut={cutPos} setCut={setCutPos} name={nameLines} setName={setNameLines} /></Suspense>}
+      {night && home && <Suspense fallback={null}><CardsControl04 cards={cards} arrange={arrange} setArrange={setArrange} reset={resetCards} /></Suspense>}
       <Controls04 values={stored} onChange={setTweaks} dark={isDark} toggle={toggle} secret /> {/* hidden in place until tapped five times — first on Workflow (28 Oct), then on every page, phone and desktop (29 Oct, Nitish: "visible and interactive after tapping five times on the area where they are located") */}
       <Link className="labtag" to="/lab">Lab · 04 Profile</Link>
     </div>
