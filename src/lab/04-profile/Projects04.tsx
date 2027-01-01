@@ -166,7 +166,7 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
                 {p.features && <div className="pp4-feat">{p.featuresTitle && <b>{p.featuresTitle}</b>}<ol>{p.features.map(f => <li key={f}>{f}</li>)}</ol></div>}</div>
               {/* the meta above the chips' panel, stacked from the foot, so the gap holds however many rows the chips take (23 Oct) */}
               <div className="pp4-foot">
-                <span className="pp4-meta">{p.client} · {p.role} · {p.year}</span>
+                <span className="pp4-meta">{[p.client, p.role, p.year].filter(Boolean).join(' · ')}</span>
                 <ul className="pp4-chips">{p.tags.map(t => <li key={t}>{t}</li>)}</ul>
               </div>
               {/* a project that lives elsewhere is a link out (Coin Rig's plugin page, 28 Oct): the same round control, the arrow
@@ -178,7 +178,7 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
             {/* the folded layout: 01's card's lines, set vertically at the bottom-left */}
             <motion.div className="pp4-fold" initial={false} animate={{ opacity: open ? 0 : 1 }} transition={open ? { ...fade, duration: .14 } : { ...fade, delay: reduce ? 0 : .12 }} aria-hidden={open}>
               <span className="pp4-vt">{p.title}</span>
-              <span className="pp4-vm">{p.client} · {p.year}</span>
+              <span className="pp4-vm">{[p.client, p.year].filter(Boolean).join(' · ')}</span>
               <span className="pp4-vm dim">{p.tags.join(' · ')}</span>
             </motion.div>
             {/* the whole card is the control (Nitish, 5 Nov): folded, a click shows it; open (or any card on the phone, where all are),

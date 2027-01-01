@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p490. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p491. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p490. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p491 "Subject" /abs/path/e491.txt
+scripts/ship.sh p492 "Subject" /abs/path/e492.txt
 ```
 
-`e491.txt` holds the log entry, starting `- p491 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p491.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e492.txt` holds the log entry, starting `- p492 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p492.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 
@@ -89,7 +89,7 @@ scripts/ship.sh p491 "Subject" /abs/path/e491.txt
 
 ## Open: waiting on Nitish
 
-- p489, the qualifying assignments (on test, NOT live until he says: "let's finalize everything first"): the pills are built (p489) and ONE page is built as the sample of the format: YesMadam (p490, `cases/yesmadam.ts`, pictures in `public/cases/yesmadam`, its card `YESMADAM` in data.ts). Waiting for his yes on the format before the other three (Deutsche Telekom, Spinny, CashKaro) are made the same way. His to decide on the sample: whether the interviewed parents' names may appear (left out), whether to link the Figma file (left out: it holds those names), a visual for the card, and the three parts not in yet (Outside the app, the feature map, the secondary-research screens). To export from his Figma files at full size use the connector's download_assets with defaultScale 3 (get_screenshot never gives more than the frame's own size). His Figma files (read through the Figma connector): Deutsche Telekom `y4TQO7VRuod87rfrsZ4P2E` (page "Home Services · Presentation", 18 slides), YesMadam `crKisnAJqojPaBdeRN7yOQ` ("Final Presentation", one long case page), Spinny `PvQ84mTgWpZOn6WFYK4T2W` ("Case and decisions"), CashKaro `YswNe5I8qptvgEESNs8TYT` (one section, "Card Genius Flow"). One skeleton for all, agreed in chat: header (title, company, role applied for, date, time given), the brief, how he read the problem, the flow, key decisions (screen, decision, why, trade-off), prototype, assumptions and what to measure, link to the Figma file. Build ONE as the sample first, get his yes on the format, then the other three. His rules for them: no result written per assignment (CashKaro reached an offer he did not take: never mention it); Spinny is shown in the version he submitted on 28 Dec; all roles were Senior Product Designer; CashKaro took 4 to 5 days, its date is not known (leave it out or ask). Swiggy nav and the motion system show in both the Lab and this list.
+- p489–p491, the qualifying assignments (on test behind `?assignments=on`, NOT live until he says: "let's finalize everything first"): the two pills on Projects (p489) and the four pages in the style of ChatGPT's handoff (p491; p490's own sample was replaced by it). The pages are the handoff's markup and styles brought in by `tools/assignments/build.mjs` and `assets.py` (sources in `tools/assignments/handoff`, output in `src/lab/04-profile/assign` and `public/cases/assignments`; never edit `assign.css` or `studies.js` by hand — edit `assign-host.css`, `Assign04.tsx` or the tool). If he sends a newer handoff: replace the two source files, rerun both tools, rerun the class-clash scan described in build.mjs. Waiting on him: whether the pages should say "qualifying" where the handoff says "Design challenge" / "Interview assignment"; covers for the four cards (the handoff has `covers/*.png` and a layered hero; the card's `cover` takes only a clip, a Lottie or a composed scene today); CashKaro's date; when to take the flag off. His rules: no hiring result on any page (CashKaro reached an offer he did not take: never mention it); Spinny is shown as submitted on 28 Dec; the interviewed parents are not named. His Figma files: Deutsche Telekom `y4TQO7VRuod87rfrsZ4P2E`, YesMadam `crKisnAJqojPaBdeRN7yOQ`, Spinny `PvQ84mTgWpZOn6WFYK4T2W`, CashKaro `YswNe5I8qptvgEESNs8TYT` (the connector's download_assets with defaultScale 3 exports at full size).
 
 - p481: the two hands on Workflow are on test (`?workflow=hands`); his go-ahead makes them the live page. To confirm with him: the Design systems card's text (Claude's draft), that Motion design keeps the old Motion design system card's text, and how smoothly it runs on his Mac and iPhone (checked here only without a real graphics chip).
 - p442: on short screens the pills on the two back project cards sit partly behind the card in front. He was told and shown; his call whether to keep that or keep the pills whole with less overlap (the widget would then be 95 px at 1280×800, not 123).

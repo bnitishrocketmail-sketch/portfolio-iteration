@@ -76,10 +76,17 @@ export const LAB04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM, ...pick
    trust"). Asked where the two interview assignments already in the Lab should live, he chose "Show them in both": so
    they are here too, and stay in LAB04. The four he sent (Deutsche Telekom, YesMadam, Spinny, CashKaro) join this list
    as their pages are built. */
-/* the assignments' own cards (p490). Kept out of PROJECTS on purpose: the older iterations (02, 03) list and count that. No visual of its own yet — the letter alone */
-export const YESMADAM: Project = { id: 'yesmadam-babysitter', title: 'Babysitter at home', client: 'YesMadam', role: 'Qualifying assignment', year: '2026', letter: 'B', m1: '#8B1A4A', m2: '#F4D9E3',
-  blurb: 'A simple, trustworthy way for parents to discover, evaluate and book a babysitter in the YesMadam app.', tags: ['Booking flow', 'Trust', 'Research'] };
-export const ASSIGNMENTS04: Project[] = [YESMADAM, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
+/* the four qualifying assignments' cards (p491), named and worded as ChatGPT's handoff has them; their pages are the
+   handoff's (lab/04-profile/assign). Kept out of PROJECTS on purpose: the older iterations (02, 03) list and count that.
+   No picture of their own on the card yet — the letter alone. CardGenius has no year: it was not established. */
+const assignment = (id: string, title: string, client: string, year: string, letter: string, m1: string, m2: string, blurb: string, tags: string[]): Project => ({ id, title, client, role: 'Interview assignment', year, letter, m1, m2, blurb, tags });
+export const QUALIFYING04: Project[] = [
+  assignment('spinny-test-drive', 'Test drive & car booking', 'Spinny', '2026', 'S', '#64229F', '#F3EDFC', 'A timeline for the test drive, the reservation and the loan check.', ['Design challenge', 'UI/UX', 'Interaction design']),
+  assignment('yesmadam-babysitter', 'Babysitter at home', 'YesMadam', '2026', 'Y', '#9F104B', '#FCEEF1', 'Helping parents choose a sitter and book someone familiar next time.', ['Design challenge', 'User research', 'UI/UX']),
+  assignment('oneapp-home-services', 'OneApp in Germany & Greece', 'DTDL', '2026', 'O', '#C70062', '#FCE9F3', 'Exploring a home services partnership with Urban Company.', ['Design challenge', 'Product design', 'Localisation']),
+  assignment('cardgenius', 'CardGenius', 'CashKaro', '', 'C', '#205577', '#E8F0F5', 'Matching credit cards to the way people spend each month.', ['Design challenge', 'UI/UX', 'Interaction design']),
+];
+export const ASSIGNMENTS04: Project[] = [...QUALIFYING04, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
 export const PROJECT_TABS04 = [
   { id: 'work', label: 'Company work', items: PROJECTS04, note: 'Product work: features, motion and campaigns for the companies I’ve worked with.' },
   { id: 'assignments', label: 'Qualifying assignments', items: ASSIGNMENTS04, note: 'Assignments from the qualifying rounds of hiring for senior product design roles.' },

@@ -86,6 +86,8 @@ export type Block =
   | { k: 'fintech' } | { k: 'launches' };
 export type Section = { id: string; title: string; blocks: Block[]; tone?: 'white' /* a white card, for a clip whose own background is white (the floating phone) */ };
 export type Case = {
+  /* a qualifying assignment in the handoff's style (p491): its page is Assign04 with this key, in place of the hero, the facts strip and the sections; the side column's second card becomes its section index */
+  assign?: 's' | 'y' | 'd' | 'c';
   id: string; title: string; sub: string; chips: string[];
   facts: { k: string; v: string }[];
   hero?: Media | Block;
