@@ -34,6 +34,8 @@ function Visual({ p, on, mid = false }: { p: Project; on: boolean; mid?: boolean
   if (c && 'video' in c) return c.side
     ? <div className="pp4-vl" style={{ background: c.bg }}><video ref={ref} className="pp4-vid side" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" style={c.size ? { '--vid-h': `${c.size * 100}%` } as React.CSSProperties : undefined} /></div>
     : <video ref={ref} className="pp4-vid" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" />;
+  /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the whole card, on its own ground */
+  if (c && 'image' in c) return <div className={`pp4-vl pp4-art${c.flat ? ' flat' : ''}`} style={{ background: c.bg }}><img src={c.image} alt="" draggable={false} decoding="async" /></div>;
   if (c && 'lottie' in c) return <div className="pp4-vl" style={{ background: c.bg }}><Lottie className="pp4-vl-in" src={c.lottie} still={c.still} playing={on && !reduce} /></div>;
   if (c && 'comp' in c && c.comp === 'motion') return <div className="pp4-vms"><MotionThumb on={on} /></div>;
   if (c && 'comp' in c) return <div className="pp4-vc">{c.comp === 'fintech' ? <Fintech3D on={on} fit={.95} at={mid ? 50 : 66} /> : <Launches3D on={on} fit={.95} at={mid ? 50 : 66} />}</div>;
@@ -48,7 +50,7 @@ const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); const c = [
 const lumOf = (css: string) => { const hs = css.match(/#[0-9a-f]{6}/gi) ?? []; return hs.length ? hs.reduce((a, h) => a + lum(h), 0) / hs.length : 1; };
 function useDark(p: Project) {
   const c = p.cover;
-  const known = c && 'comp' in c ? c.comp !== 'motion' && lumOf(c.comp === 'fintech' ? FIN_BG : LAU_BG) < .35 : c && 'lottie' in c && c.bg ? lumOf(c.bg) < .35 : false;
+  const known = c && 'comp' in c ? c.comp !== 'motion' && lumOf(c.comp === 'fintech' ? FIN_BG : LAU_BG) < .35 : c && 'lottie' in c && c.bg ? lumOf(c.bg) < .35 : c && 'image' in c ? lumOf(c.bg) < .35 : false;
   const [dark, setDark] = useState(known);
   useEffect(() => {
     if (!(c && 'video' in c) || c.phone) return; /* a phone sits on the card's own light ground */
@@ -59,7 +61,7 @@ function useDark(p: Project) {
 }
 function Card({ children, p, open, flat = false, ...rest }: { children: React.ReactNode; p: Project; open: boolean; flat?: boolean /* the phone: the text sits under the visual, not on it, so it keeps its ink */ } & React.ComponentProps<typeof motion.article>) {
   const dark = useDark(p);
-  return <motion.article {...rest} data-id={p.id} className={`pp4-card${open ? ' open' : ''}${open && dark && !flat ? ' inv' : ''}`}>{children}</motion.article>;
+  return <motion.article {...rest} data-id={p.id} className={`pp4-card${open ? ' open' : ''}${open && dark && !flat ? ' inv' : ''}${p.cover && 'image' in p.cover ? ' art' : ''}`}>{children}</motion.article>;
 }
 
 const OPEN = .58; /* the open card, of the viewport's width (ref 7: 66% with two folded; five here) */
@@ -157,6 +159,9 @@ export default function Projects04({ onOpen, items = PROJECTS04, title = 'Projec
             <div className="pp4-cover" aria-hidden="true">
               <motion.div className="pp4-vis" initial={false} animate={{ opacity: open || phone ? 1 : 0 }} transition={open ? { ...fade, delay: reduce ? 0 : .16 } : { ...fade, duration: .14 }}>{(open || phone) && <Visual p={p} on={phone ? live === p.id : open} mid={phone} />}</motion.div>
               <span className="pletter">{p.letter}</span>
+              {/* the folded card's picture (p494, the second handoff: "a small version at the top of the vertical title rail"): the
+                  card's thumbnail in small at its top, fading as the open layout does */}
+              {p.cover && 'image' in p.cover && !phone && <motion.span className="pp4-crop" style={{ background: p.cover.bg }} initial={false} animate={{ opacity: open ? 0 : 1 }} transition={open ? { ...fade, duration: .14 } : { ...fade, delay: reduce ? 0 : .12 }}><img src={p.cover.small} alt="" draggable={false} decoding="async" /></motion.span>}
             </div>
             {/* the open layout: ref 7's wide card */}
             <motion.div className="pp4-open" initial={false} animate={{ opacity: open ? 1 : 0 }} transition={open ? { ...fade, delay: reduce ? 0 : .16 } : { ...fade, duration: .14 }}>

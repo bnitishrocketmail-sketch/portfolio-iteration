@@ -795,6 +795,29 @@ button.sw4-hit { cursor: pointer; }
 .pp4-card.inv .pletter { color: var(--pcard-open); }
 .pp4-card.inv .pp4-arrow { color: var(--ink-dark); }
 .pp4-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* a card with a picture of its own (p494 — the qualifying assignments' thumbnails, from ChatGPT's second handoff): the
+   picture is one composed frame, 700 × 756, which is this card at 1363 × 936 — there it fills the card exactly. On a
+   card of another shape it keeps its proportion and stays whole, centred, as the handoff asks ("centre the artwork and
+   keep its ratio"; its own rule: as wide as the card or 92.6% of its height, whichever is less — 81% on a short
+   screen): what is left at its sides, or above and below, is the handoff's ground for that project, and the picture's
+   edge on that side dissolves into it, over a distance that grows with the strip (none where the picture reaches the
+   card's edge). Filling the card instead was tried first: on a wide short card the picture, cut at the top and bottom,
+   ran under the title and the meta. The title and line sit over the picture's top, the meta, tags and arrow over its
+   foot, as every card's. Folded, the same picture in small is the card's top — the handoff's "small version at the top
+   of the vertical title rail" — with the title, meta and letter below it as before. Under the pointer the picture
+   grows 2.3% (the handoff's own hover, .42 s). The big letter is not drawn over an open picture: the handoff's open
+   cards have none. */
+.pp4-art { container-type: size; overflow: hidden; }
+.pp4-art img { position: absolute; left: 50%; top: 50%; --aw: min(100cqw, var(--art-h, 92.6cqh)); width: var(--aw); max-width: none; height: auto; aspect-ratio: 700 / 756; translate: -50% -50%; display: block; transition: scale .42s cubic-bezier(.22, 1, .36, 1);
+  --bx: max(0px, (100cqw - var(--aw)) / 2); --by: max(0px, (100cqh - var(--aw) * 1.08) / 2 - 1px); --fx: min(var(--bx) * 2.5, var(--aw) * .18); --fy: min(var(--by) * 2.5, var(--aw) * .18);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent), linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent), linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+@media (min-width: 1025px) and (max-height: 720px) { .pp4-art { --art-h: 81cqh; } }
+.pp4-art.flat img { --by: 0px; } /* its top and bottom are the ground's own colour: nothing to dissolve (OneApp's two logos sit there and went faint) */
+.pp4-card.art:has(.pp4-hit.go:hover) .pp4-art img, .pp4-card.art:has(.pp4-hit:not(.go):hover) .pp4-crop img { scale: 1.023; }
+.pp4-card.art.open .pp4-cover .pletter { opacity: 0; }
+.pp4-crop { position: absolute; inset: 0 0 auto; aspect-ratio: 1 / 1.11; overflow: hidden; border-radius: 0 0 17px 17px; display: block; }
+.pp4-crop img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .42s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .pp4-art img, .pp4-crop img { transition: none; } .pp4-card.art:has(.pp4-hit:hover) :is(.pp4-art, .pp4-crop) img { scale: none; } }
 .pp4-vid.side { inset: auto; top: 50%; height: var(--vid-h, 92%); width: auto; right: 4%; transform: translateY(-50%); object-fit: contain; -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); } /* the phone whole, at its own proportion (the clip is cropped round it), centred on the card's height, at the card's right (4% in: a long title, Swiggy's, ran into it when it was centred at 68%) */
 /* the parts (28 Oct, Nitish: centred on the card's height they floated away from their title — "top align them…
    maintaining the spacing hierarchy… between the main heading, the subtext… the points' title… the points"): in the
@@ -1120,6 +1143,7 @@ button.sw4-hit { cursor: pointer; }
      big letter at the card's foot, faint, past the text */
   .pp4-cover { display: contents; }
   .pp4-vis { position: relative; inset: auto; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(var(--r) * var(--ios-k, 1)) calc(var(--r) * var(--ios-k, 1)) 0 0; corner-shape: var(--ios-shape, round); -webkit-mask-image: linear-gradient(#000 0 0); /* the card's top corners, for Safari's clip */ background: color-mix(in srgb, var(--pcard-open-ink) 7%, var(--pcard-open)); }
+  .pp4-vis:has(.pp4-art) { aspect-ratio: 700 / 756; } /* a card's own picture (p494): whole, in a box of its proportion */
   .pp4-vis:has(.pp4-vc) { background: none; } .pp4-card:has(.pp4-vc) { background: linear-gradient(transparent 60px, var(--pcard-open) 0); } /* under a scene, no light ground at the top corners (it showed through their anti-aliased curve, 26 Oct): the box's own goes, and the card's starts below them, under the scene */
   .pp4-ph { right: auto; left: 50%; translate: -50% -50%; height: 84%; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .35); } /* centred in the phone's visual box */
   .pp4-vid.side { right: auto; left: 50%; transform: translate(-50%, -50%); height: 92%; } /* the phone's short visual box keeps the clips at its height (a project's own size is the desktop card's) */ .pp4-vl-in { left: 4%; right: 4%; } .pp4-vms { left: 12px; right: 12px; top: 12px; bottom: 12px; } /* each scene centred in its box */

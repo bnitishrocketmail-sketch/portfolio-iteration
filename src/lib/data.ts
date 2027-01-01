@@ -9,7 +9,7 @@ export type Project = {
   features?: string[]; /* listed beside the visual where there's room (RideQuest's, 23 Oct) */
   featuresTitle?: string; /* the list's heading */
   href?: string; /* a project that lives elsewhere: its card's arrow is a link out to it (Coin Rig's plugin page, 28 Oct) */
-  cover?: { video: string; poster: string; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' }; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
+  cover?: { video: string; poster: string; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; small: string; bg: string; flat?: boolean } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): whole card when open, `small` at the folded card's top, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
 };
 
 /* PLACEHOLDER set: these are projects I know exist; confirm which are showable. */
@@ -79,12 +79,16 @@ export const LAB04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM, ...pick
 /* the four qualifying assignments' cards (p491), named and worded as ChatGPT's handoff has them; their pages are the
    handoff's (lab/04-profile/assign). Kept out of PROJECTS on purpose: the older iterations (02, 03) list and count that.
    No picture of their own on the card yet — the letter alone. CardGenius has no year: it was not established. */
-const assignment = (id: string, title: string, client: string, year: string, letter: string, m1: string, m2: string, blurb: string, tags: string[]): Project => ({ id, title, client, role: 'Interview assignment', year, letter, m1, m2, blurb, tags });
+/* their cards' pictures (p494): the thumbnails of ChatGPT's second handoff ("the thumbnail information and implementation
+   is also there", Nitish, 1 Jan 2027) — one composed picture a project, 700 × 756, which is the open card at 1363 × 936;
+   `bg` is the handoff's own ground for the card, shown round the picture until it loads */
+const thumb = (slug: string, bg: string, flat = false) => ({ image: `/cases/assignments/thumb-${slug}.webp`, small: `/cases/assignments/thumb-${slug}-s.webp`, bg, flat });
+const assignment = (id: string, title: string, client: string, year: string, letter: string, m1: string, m2: string, blurb: string, tags: string[], cover?: Project['cover']): Project => ({ id, title, client, role: 'Product designer', year, letter, m1, m2, blurb, tags, cover });
 export const QUALIFYING04: Project[] = [
-  assignment('spinny-test-drive', 'Test drive & car booking', 'Spinny', '2026', 'S', '#64229F', '#F3EDFC', 'A timeline for the test drive, the reservation and the loan check.', ['Design challenge', 'UI/UX', 'Interaction design']),
-  assignment('yesmadam-babysitter', 'Babysitter at home', 'YesMadam', '2026', 'Y', '#9F104B', '#FCEEF1', 'Helping parents choose a sitter and book someone familiar next time.', ['Design challenge', 'User research', 'UI/UX']),
-  assignment('oneapp-home-services', 'OneApp in Germany & Greece', 'DTDL', '2026', 'O', '#C70062', '#FCE9F3', 'Exploring a home services partnership with Urban Company.', ['Design challenge', 'Product design', 'Localisation']),
-  assignment('cardgenius', 'CardGenius', 'CashKaro', '', 'C', '#205577', '#E8F0F5', 'Matching credit cards to the way people spend each month.', ['Design challenge', 'UI/UX', 'Interaction design']),
+  assignment('spinny-test-drive', 'Test drive & car booking', 'Spinny', '2026', 'S', '#64229F', '#F3EDFC', 'A timeline for the test drive, the reservation and the loan check.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('spinny', 'linear-gradient(150deg, #fbf7ff, #e4d4ff 47%, #f8f4ff)')),
+  assignment('yesmadam-babysitter', 'Babysitter at home', 'YesMadam', '2026', 'Y', '#9F104B', '#FCEEF1', 'Helping parents choose a sitter and book someone familiar next time.', ['Design challenge', 'User research', 'UI/UX'], thumb('yesmadam', '#ffede4', true)),
+  assignment('oneapp-home-services', 'OneApp in Germany & Greece', 'DTDL', '2026', 'O', '#C70062', '#FCE9F3', 'Exploring a home services partnership with Urban Company.', ['Design challenge', 'Product design', 'Localisation'], thumb('oneapp', '#d5066e', true)),
+  assignment('cardgenius', 'CardGenius', 'CashKaro', '', 'C', '#205577', '#E8F0F5', 'Matching credit cards to the way people spend each month.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('cardgenius', 'radial-gradient(ellipse at 53% 51%, #385782 0%, #1a2e49 40%, #101b2e 79%)')),
 ];
 export const ASSIGNMENTS04: Project[] = [...QUALIFYING04, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
 export const PROJECT_TABS04 = [
