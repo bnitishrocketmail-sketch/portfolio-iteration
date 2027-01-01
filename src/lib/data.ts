@@ -9,7 +9,7 @@ export type Project = {
   features?: string[]; /* listed beside the visual where there's room (RideQuest's, 23 Oct) */
   featuresTitle?: string; /* the list's heading */
   href?: string; /* a project that lives elsewhere: its card's arrow is a link out to it (Coin Rig's plugin page, 28 Oct) */
-  cover?: { video: string; poster: string; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; small: string; bg: string; flat?: boolean } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): whole card when open, `small` at the folded card's top, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
+  cover?: { video: string; poster: string; side?: boolean; bg?: string; size?: number /* a side clip's height, a fraction of the card's (.92 by default) */; phone?: boolean /* a screen recording, shown in a phone at the card's right, on the card's own ground (28 Oct) */ } | { lottie: string; still?: number; bg?: string } | { comp: 'fintech' | 'launches' | 'motion' } | { image: string; bg: string; flat?: boolean } /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on `bg`; `flat`: its top and bottom edges are the ground's own colour, so they need no dissolve */; /* the home stack's card plays this on hover (22 Oct): a clip, a Lottie on a ground of its own, or a composed scene (Fintech3D) */
 };
 
 /* PLACEHOLDER set: these are projects I know exist; confirm which are showable. */
@@ -82,7 +82,7 @@ export const LAB04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM, ...pick
 /* their cards' pictures (p494): the thumbnails of ChatGPT's second handoff ("the thumbnail information and implementation
    is also there", Nitish, 1 Jan 2027) — one composed picture a project, 700 × 756, which is the open card at 1363 × 936;
    `bg` is the handoff's own ground for the card, shown round the picture until it loads */
-const thumb = (slug: string, bg: string, flat = false) => ({ image: `/cases/assignments/thumb-${slug}.webp`, small: `/cases/assignments/thumb-${slug}-s.webp`, bg, flat });
+const thumb = (slug: string, bg: string, flat = false) => ({ image: `/cases/assignments/thumb-${slug}.webp`, bg, flat });
 const assignment = (id: string, title: string, client: string, year: string, letter: string, m1: string, m2: string, blurb: string, tags: string[], cover?: Project['cover']): Project => ({ id, title, client, role: 'Product designer', year, letter, m1, m2, blurb, tags, cover });
 export const QUALIFYING04: Project[] = [
   assignment('spinny-test-drive', 'Test drive & car booking', 'Spinny', '2026', 'S', '#64229F', '#F3EDFC', 'A timeline for the test drive, the reservation and the loan check.', ['Design challenge', 'UI/UX', 'Interaction design'], thumb('spinny', 'linear-gradient(150deg, #fbf7ff, #e4d4ff 47%, #f8f4ff)')),

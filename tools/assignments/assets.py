@@ -19,7 +19,7 @@ for f in sorted(os.listdir(src)):
     else: im.save(dst, quality=90, method=6)
     after += os.path.getsize(dst)
 # the Projects cards' thumbnails (the second draft's thumbnails/<slug>.png, 1400 x 1512; p494): thumb-<slug>.webp at that
-# size for the open card, thumb-<slug>-s.webp at 480 wide for the folded card's top
+# size, the open card's visual (the small copy for the folded card went with that picture in p497)
 tdir = os.path.join(sys.argv[1], 'thumbnails')
 if os.path.isdir(tdir):
     for f in sorted(os.listdir(tdir)):
@@ -27,8 +27,7 @@ if os.path.isdir(tdir):
         if ext.lower() != '.png': continue
         im = Image.open(os.path.join(tdir, f)).convert('RGB'); before += os.path.getsize(os.path.join(tdir, f))
         im.save(os.path.join(out, f'thumb-{stem}.webp'), quality=88, method=6)
-        im.resize((480, round(480 * im.height / im.width)), Image.LANCZOS).save(os.path.join(out, f'thumb-{stem}-s.webp'), quality=86, method=6)
-        after += os.path.getsize(os.path.join(out, f'thumb-{stem}.webp')) + os.path.getsize(os.path.join(out, f'thumb-{stem}-s.webp'))
+        after += os.path.getsize(os.path.join(out, f'thumb-{stem}.webp'))
 # each picture's size, for the page to keep its place before it has loaded (build.mjs reads this; p493)
 import json
 sizes = {os.path.splitext(f)[0]: list(Image.open(os.path.join(out, f)).size) for f in sorted(os.listdir(out)) if f.endswith('.webp')}
