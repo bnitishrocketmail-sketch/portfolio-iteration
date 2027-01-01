@@ -929,7 +929,7 @@ function Render({ b }: { b: Block }) {
     case 'legend': return <ul className="cs4-legend">{b.items.map((t, i) => <li key={t}><i className={`sw s${i}`} style={b.colors ? { background: b.colors[i] } : undefined} aria-hidden="true" />{t}</li>)}</ul>;
     case 'cols': return (
       <div className={`cs4-cols${b.of.length === 3 ? ' three' : ''}`}>
-        {b.of.map(c => <div key={c.h} className="cs4-col"><h4 className="cs4-sub">{c.h}</h4><p className="cs4-p">{text(c.p)}</p>{c.ul && <ul className="cs4-ul">{c.ul.map((it, i) => <li key={i}>{text(it)}</li>)}</ul>}</div>)}
+        {b.of.map(c => <div key={c.h} className="cs4-col"><h4 className="cs4-sub">{c.h}</h4>{c.p.length > 0 && <p className="cs4-p">{text(c.p)}</p>}{c.ul && <ul className="cs4-ul">{c.ul.map((it, i) => <li key={i}>{text(it)}</li>)}</ul>}</div>)}
       </div>
     );
     case 'flow': return <Flow steps={b.steps} tight={b.tight} />;

@@ -76,7 +76,10 @@ export const LAB04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM, ...pick
    trust"). Asked where the two interview assignments already in the Lab should live, he chose "Show them in both": so
    they are here too, and stay in LAB04. The four he sent (Deutsche Telekom, YesMadam, Spinny, CashKaro) join this list
    as their pages are built. */
-export const ASSIGNMENTS04: Project[] = [pick(['swiggy-nav'])[0], MOTION_SYSTEM];
+/* the assignments' own cards (p490). Kept out of PROJECTS on purpose: the older iterations (02, 03) list and count that. No visual of its own yet — the letter alone */
+export const YESMADAM: Project = { id: 'yesmadam-babysitter', title: 'Babysitter at home', client: 'YesMadam', role: 'Qualifying assignment', year: '2026', letter: 'B', m1: '#8B1A4A', m2: '#F4D9E3',
+  blurb: 'A simple, trustworthy way for parents to discover, evaluate and book a babysitter in the YesMadam app.', tags: ['Booking flow', 'Trust', 'Research'] };
+export const ASSIGNMENTS04: Project[] = [YESMADAM, pick(['swiggy-nav'])[0], MOTION_SYSTEM];
 export const PROJECT_TABS04 = [
   { id: 'work', label: 'Company work', items: PROJECTS04, note: 'Product work: features, motion and campaigns for the companies I’ve worked with.' },
   { id: 'assignments', label: 'Qualifying assignments', items: ASSIGNMENTS04, note: 'Assignments from the qualifying rounds of hiring for senior product design roles.' },
