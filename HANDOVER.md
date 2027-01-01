@@ -1,6 +1,6 @@
 # Handover: picking the portfolio up in a new chat
 
-Written 29 Dec 2026, last updated at p491. Read this first, then `LOG.md`.
+Written 29 Dec 2026, last updated at p492. Read this first, then `LOG.md`.
 
 ## Start
 
@@ -26,10 +26,10 @@ Written 29 Dec 2026, last updated at p491. Read this first, then `LOG.md`.
 ## Publishing a change
 
 ```
-scripts/ship.sh p492 "Subject" /abs/path/e492.txt
+scripts/ship.sh p493 "Subject" /abs/path/e493.txt
 ```
 
-`e492.txt` holds the log entry, starting `- p492 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p492.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
+`e493.txt` holds the log entry, starting `- p493 — …` (what changed, his words, why). The script pulls, puts the entry at the top of **History** in `LOG.md`, runs `npx tsc -b && npx vite build` (nothing is committed if that fails), commits, pushes `main` and waits until GitHub reports Vercel's deploy green: `LIVE <sha> (Vercel: deployed)`. Set `SHIP_TRAILERS` to the session's commit attribution lines. **Next number: p493.** Update this file in the same commit when a change makes any line of it out of date (the next number, the open items).
 
 ## Checking a change
 

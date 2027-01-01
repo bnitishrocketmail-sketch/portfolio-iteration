@@ -32,17 +32,18 @@ export function facts(p){
  const fields=[["Brief from",p.short?p.company:label(p)],["Role","Product designer"],["Project type","Interview assignment"],["Platform","Mobile app"],["Focus",p.focus]];
  return `<dl class="panel facts">${fields.map(([key,v])=>`<div><dt>${key}</dt><dd>${v}</dd></div>`).join('')}</dl>`
 }
+const imgE=(id,cl='',alt='')=>img(id,cl,alt,true);
 export function hero(k,tile=false){
  let body='';
  if(k==='s')body=`<div class="route"></div><svg class="roads" viewBox="0 0 900 410" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M350 382h91a45 45 0 0 0 45-45v-9a44 44 0 0 1 44-44h220a78 78 0 0 0 78-78v-7a41 41 0 0 1 41-41h62" stroke="#fb3871" stroke-width="5"/><path d="M450 238h44a48 48 0 0 0 48-48v-32a52 52 0 0 1 52-52h218q55 0 55-55V-6" stroke="#b875f4" stroke-width="5"/><circle cx="844" cy="106" r="9" fill="#b875f4" stroke="white" stroke-width="4"/><circle cx="828" cy="210" r="14" fill="#fb3871" stroke="white" stroke-width="5"/></svg>
- ${img('s-id','wordmark','Spinny')}<div class="headline">What happens<br>after the<br><em>test drive?</em></div>
- <div class="spinphone">${img('s-car','','Spinny car page')}</div><div class="spinfloat"><strong>Your car is booked</strong>${img('s-options','','Test drive on 26 December, booked until 28 December')}</div>`;
- if(k==='y')body=`<div class="picture">${img('y-hero','','Sunita and Aanya playing with blocks')}</div>
+ ${imgE('s-id','wordmark','Spinny')}<div class="headline">What happens<br>after the<br><em>test drive?</em></div>
+ <div class="spinphone">${imgE('s-car','','Spinny car page')}</div><div class="spinfloat"><strong>Your car is booked</strong>${imgE('s-options','','Test drive on 26 December, booked until 28 December')}</div>`;
+ if(k==='y')body=`<div class="picture">${imgE('y-hero','','Sunita and Aanya playing with blocks')}</div>
  <div class="wordmark">yes<span>madam</span></div><div class="headline">Who’s coming<br>to look after<br><em>my child?</em><svg aria-hidden="true" viewBox="0 0 291 23" fill="none"><path d="M3 18Q88 -5 280 8Q191 8 93 20" stroke="#df7d86" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
- <svg class="heart" viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M27 61C23 43 1 9 20 9C33 8 36 34 37 38C41 13 59 1 67 14C79 33 40 53 27 61Z" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.25"/></svg>${img('y-push','ycall','Sunita has sent a photo update')}`;
- if(k==='d')body=`${img('d-house','house','A miniature living room inside a magenta house')}<div class="logo-pair">${img('d-logo','','Telekom')}<span>×</span>${img('d-urban-company','','Urban Company')}</div><div class="headline">Home services,<br>inside OneApp<span>.</span></div><div class="countries">Germany <i></i> Greece</div>`;
+ <svg class="heart" viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M27 61C23 43 1 9 20 9C33 8 36 34 37 38C41 13 59 1 67 14C79 33 40 53 27 61Z" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.25"/></svg>${imgE('y-push','ycall','Sunita has sent a photo update')}`;
+ if(k==='d')body=`${imgE('d-house','house','A miniature living room inside a magenta house')}<div class="logo-pair">${imgE('d-logo','','Telekom')}<span>×</span>${imgE('d-urban-company','','Urban Company')}</div><div class="headline">Home services,<br>inside OneApp<span>.</span></div><div class="countries">Germany <i></i> Greece</div>`;
  if(k==='c')body=`<div class="orb"></div><div class="wordmark"><svg viewBox="0 0 30 23" aria-hidden="true"><rect x="0" y="0" width="30" height="22" rx="3" fill="white"/><path d="M0 6h30M5 16h7" stroke="#172237" stroke-width="3"/></svg>CardGenius <span>by BankKaro</span></div><div class="headline">Which card<br>fits the way<br><em>I spend?</em></div>
- <div class="cardart">${img('c-credit-card','credit','CardGenius credit card')}${img('c-airplane','flight')}${img('c-petrol-nozzle','fuel')}${img('c-burger-art','food')}</div>`;
+ <div class="cardart">${imgE('c-credit-card','credit','CardGenius credit card')}${imgE('c-airplane','flight')}${imgE('c-petrol-nozzle','fuel')}${imgE('c-burger-art','food')}</div>`;
  return `<div class="hero hero-${k}${tile?' tileHero':''}"><div class="scene">${body}</div></div>`;
 }
 

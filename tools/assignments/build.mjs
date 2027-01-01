@@ -72,6 +72,9 @@ must("'use strict';\n", '');
 must("const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];\n", '');
 must("function img(id,cl='',alt=''){return `<img class=\"${cl}\" src=\"assets/${id}.${id==='y-hero'?'jpeg':'png'}\" alt=\"${alt}\" draggable=\"false\">`}",
   "const BASE='/cases/assignments/';\nexport function img(id,cl='',alt='',eager=false){return `<img class=\"${cl}\" src=\"${BASE}${id}.webp\" alt=\"${alt}\" draggable=\"false\" decoding=\"async\"${eager?'':' loading=\"lazy\"'}>`}");
+/* the cover's own pictures load at once (the rest wait until they are near the view): inside hero(), img → imgE */
+{ const a = code.indexOf('function hero('), b = code.indexOf('const captions='); if (a < 0 || b < a) throw new Error('no hero()');
+  code = code.slice(0, a) + "const imgE=(id,cl='',alt='')=>img(id,cl,alt,true);\n" + code.slice(a, b).replace(/\$\{img\(/g, '${imgE(') + code.slice(b); }
 for (const name of ['pathData', 'projects', 'keys', 'captions', 'stories']) must(`const ${name}=`, `export const ${name}=`);
 must('const icon=k=>', 'export const icon=k=>');
 for (const name of ['facts', 'hero', 'shot']) must(`function ${name}(`, `export function ${name}(`);
