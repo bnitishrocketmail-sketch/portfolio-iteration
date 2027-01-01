@@ -13,6 +13,7 @@
 .dk4-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; transition: opacity .5s ease-out; pointer-events: none; }
 .dk4-stage.on { opacity: 1; }
 .dk4-depth { position: absolute; inset: 0; will-change: transform; }
+.dk4-own { will-change: transform; } /* the monitor with its screen: a piece of the desk's box with a move of its own */
 .dk4-l { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 .dk4-run { background-repeat: repeat-x; }
 @media (prefers-reduced-motion: reduce) { .dk4-stage { transition: none; } }

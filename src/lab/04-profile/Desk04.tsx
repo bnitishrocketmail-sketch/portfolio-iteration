@@ -1,6 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import scene from '../05-night-desk/scene.json';
+import { Screen, SCREEN_ON } from '../05-night-desk/Screens05';
+import { Smoke } from '../05-night-desk/Smoke05';
+import '../05-night-desk/nightdesk.css'; /* the screens' and the smoke's own styles (class-scoped: .nd-…, .sc-…) */
 import { BELOW_MAX, DESK_VIEW0, type CutPos, type DeskPic, type DeskView, type NameLines } from './deskView04';
 import './desk04.css';
 
@@ -16,9 +19,15 @@ import './desk04.css';
    /d4) and the parallax as he settled it there — the room's four distances (the wall, the monitor, the desk and what
    stands on it, he in his chair), the camera sliding with the pointer and looking at a point just in front of the
    monitor, the stronger of the two travels, the 140 ms ease. What is left in 05: the four framed prints and their
-   shadows (every layer of a `frame-…` group), 05's own floating cards, and everything that is drawn live there — the
-   monitor's apps, the iPad's slideshow, the watch, the phone, the smoke. Here the devices show what the artwork itself
-   has on them (the monitor's wallpaper, the iPad's clock).
+   shadows (every layer of a `frame-…` group) and 05's own floating cards.
+
+   What is alive in it (p504). Nitish, 1 Jan 2027: "let's implement all those animations that we have done for specific
+   parts of that illustration … Other things will remain the same as we have finalized on other portfolio." So the parts
+   05 draws live are drawn here by 05's own components, unchanged — the monitor's apps switched by Command-Tab
+   (Monitor05), the phone's three prototypes and the watch's nightstand face (Screens05), the cigarette's smoke
+   (Smoke05) — each standing on its device and moving with it. p499 had left them out (the devices showed what the
+   artwork has painted on them). The iPad is the one thing he changes, and is the next step: until then it keeps the
+   artwork's own clock.
 
    Where it goes: the picture card keeps its shape, its cut-outs and its floating cards. The scene takes the drawing's
    two places in the card — the room (wall and desk) where the drawing was, and he in his chair where the drawing's
@@ -29,7 +38,7 @@ import './desk04.css';
    goes back to its still pose when the pointer leaves the card. Still on a touch screen, under reduced motion, while the
    Lottie showcase is open and while the pointer is on the test controls (so he places the picture from its still pose). */
 
-type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; tile?: number };
+type Layer = { id: string; group: string; z: number; src: string; x: number; y: number; w: number; h: number; role: string; slot?: string; tile?: number };
 /* The scene drawn further down (p503). Nitish, 1 Jan 2027, with ChatGPT's "Night Desk D4 · Lower canvas extension": "There are
    a few changes that I got done with this illustration, the new illustration that we're trying on homepage" … "Now let's fix
    this." The first picture stopped midway down the chair; the wall and he-with-the-chair are drawn 1,954 px further down
@@ -65,9 +74,9 @@ function place(W: number, H: number, v: DeskView) {
   return { k, x: W / 2 - cx * k, y: H / 2 - (cy + below) * k };
 }
 
-function Img({ l, onDone, at }: { l: Layer; onDone: () => void; at?: RefObject<HTMLImageElement | null> }) {
+function Img({ l, onDone, at }: { l: Layer; onDone: () => void; at?: RefObject<HTMLElement | null> }) {
   if (l.tile) return <div className="dk4-l dk4-run" style={{ left: l.x, top: l.y, width: l.w, height: l.h, backgroundImage: `url(${BASE + l.src})`, backgroundSize: `${l.tile}px 100%` }} />;
-  return <img className="dk4-l" ref={at} src={BASE + l.src} alt="" draggable={false} decoding="async" onLoad={onDone} onError={onDone} style={{ left: l.x, top: l.y, width: l.w, height: l.h }} />;
+  return <img className="dk4-l" ref={at as RefObject<HTMLImageElement | null>} src={BASE + l.src} alt="" draggable={false} decoding="async" onLoad={onDone} onError={onDone} style={{ left: l.x, top: l.y, width: l.w, height: l.h }} />;
 }
 
 export default function Desk04({ area, front, view, still }: { area: RefObject<HTMLElement | null>; front: HTMLElement | null /* the place in the card for him, over the cards that float behind him */; view: DeskView; still: boolean }) {
@@ -82,7 +91,7 @@ export default function Desk04({ area, front, view, still }: { area: RefObject<H
   const [ready, setReady] = useState(false); /* shown once every piece is in, so the scene never builds up in view */
   const done = () => { if (--left.current <= 0) setReady(true); };
 
-  const wall = useRef<HTMLDivElement>(null), desk = useRef<HTMLDivElement>(null), him = useRef<HTMLDivElement>(null), monitor = useRef<HTMLImageElement>(null), sleeves = useRef<HTMLImageElement>(null);
+  const wall = useRef<HTMLDivElement>(null), desk = useRef<HTMLDivElement>(null), him = useRef<HTMLDivElement>(null), monitor = useRef<HTMLDivElement>(null), sleeves = useRef<HTMLImageElement>(null);
   const hold = useRef(still); hold.current = still;
   const rest = useRef(() => {});
   useEffect(() => {
@@ -120,14 +129,18 @@ export default function Desk04({ area, front, view, still }: { area: RefObject<H
 
   const t = size && size.w && size.h ? place(size.w, size.h, view) : null;
   /* the place is part of the transform, not left/top: a half-pixel left or top is snapped to a whole pixel, a transform is not (05) */
-  const stage = { width: CANVAS.w, height: CANVAS.h, transform: t ? `translate(${t.x}px, ${t.y}px) scale(${t.k})` : undefined };
+  const stage = { width: CANVAS.w, height: CANVAS.h, transform: t ? `translate(${t.x}px, ${t.y}px) scale(${t.k})` : undefined, '--k': t?.k ?? 1 /* the stage's scale, for what is drawn at the size it is shown (Screens05) */ } as CSSProperties;
   const on = ready && t ? ' on' : '';
-  const OWN: Record<string, RefObject<HTMLImageElement | null>> = { monitor, 'sleeve-contact': sleeves };
   return (<>
     <div className="pic4-img dk4" ref={box} role="img" aria-label="Nitish at his desk at night, seen from behind, in front of his monitor">
       <div className={`dk4-stage${on}`} style={stage}>
         <div className="dk4-depth" ref={wall}>{WALL.map(l => <Img key={l.id} l={l} onDone={done} />)}</div>
-        <div className="dk4-depth" ref={desk}>{DESK.map(l => <Img key={l.id} l={l} onDone={done} at={OWN[l.id]} />)}</div>
+        <div className="dk4-depth" ref={desk}>
+          {DESK.map(l => l.id === 'monitor' ? <div key={l.id} className="nd-grp dk4-own" ref={monitor}><Img l={l} onDone={done} /><Screen slot="monitor" /></div> /* the monitor and what is on it, moved together by the monitor's own amount */
+            : SCREEN_ON[l.id] ? <Fragment key={l.id}><Img l={l} onDone={done} /><Screen slot={SCREEN_ON[l.id]} /></Fragment> /* a screen on a device painted into this layer: the watch on the organizer, the phone */
+            : l.id === 'ashtray' ? <Fragment key={l.id}><Img l={l} onDone={done} /><Smoke /></Fragment> /* the live smoke, over the ashtray */
+            : <Img key={l.id} l={l} onDone={done} at={l.id === 'sleeve-contact' ? sleeves : undefined} />)}
+        </div>
       </div>
     </div>
     {front && createPortal(<div className={`dk4-stage${on}`} style={stage}><div className="dk4-depth" ref={him}>{HIM.map(l => <Img key={l.id} l={l} onDone={done} />)}</div></div>, front)}
