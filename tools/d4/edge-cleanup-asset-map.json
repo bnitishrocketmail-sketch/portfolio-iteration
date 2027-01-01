@@ -1,0 +1,95 @@
+{
+  "project": "Night Desk D4",
+  "revision": "Foreground edge cleanup",
+  "scope": "Choose the folder matching the installed foreground. No coordinate or canvas changes.",
+  "assets": [
+    {
+      "file": "D4-Portfolio/foreground/nitish-and-chair.png",
+      "width": 1784,
+      "height": 4289,
+      "previousSHA256": "3e564242814057631ebd1f156dbca2f1eea5c3a86120c562316417890c7edd53",
+      "newSHA256": "404ac8e1545d84c87986ff5ea0dc23a6a5364c7065413176132b717d6db45f75",
+      "size": 4613004
+    },
+    {
+      "file": "D4-Portfolio/foreground/edge-light-and-shadow.png",
+      "width": 1793,
+      "height": 1556,
+      "previousSHA256": "c7f7f720bf56517f4b312d411c5b59ae8168b50c7fe1309c612e4878eaefea28",
+      "newSHA256": "054ce93b63137a3c6a572d93515fedca03499674d8ef40106b1eada0ad90824a",
+      "size": 148237
+    },
+    {
+      "file": "D4-Portfolio/ready/nitish-chair-with-shadow.png",
+      "width": 1793,
+      "height": 4300,
+      "previousSHA256": "f2c173133010b52089b0910d2ce0c0cd1ba7ed3b0d4ce4d59897fd7abb0bd9a5",
+      "newSHA256": "25d6a40377a217c1e2049ba27912006b6be7460136fca0003c930b67679cc118",
+      "size": 4579807
+    },
+    {
+      "file": "04-Profile/d4/foreground/nitish-and-chair.webp",
+      "width": 893,
+      "height": 2145,
+      "previousSHA256": "eb578b4d8a6251bdebf5857216ef5d8223ec12ef0703fb195fe21c6fedd6dc35",
+      "newSHA256": "78b31d536f6e65550e3bcff8af07ac5292321f4ad141f7d2a82e1899dadb7781",
+      "size": 246414
+    },
+    {
+      "file": "04-Profile/d4/foreground/edge-light-and-shadow.webp",
+      "width": 897,
+      "height": 779,
+      "previousSHA256": "01700a749bc7090b1c3a7593b3b9a890f2e19c27f686e036cc3e4ea39bf038aa",
+      "newSHA256": "e0a221d035d5e5b171befc393166d47868db111c66555c1874ce6a1cbaf6c44d",
+      "size": 9168
+    },
+    {
+      "file": "04-Profile/d4/foreground/sleeve-fill.webp",
+      "width": 29,
+      "height": 73,
+      "previousSHA256": "79ca16ea01392cae11d539ab4f132d48320f1642baed0b9278b4b011655bcddb",
+      "newSHA256": "c87c5d6666ad51d0011dabe6ac8b16715acec43c2d8d5c3a46ec9d6b46decc31",
+      "size": 162
+    },
+    {
+      "file": "04-Profile-Original-Crop/d4/foreground/nitish-and-chair.webp",
+      "width": 893,
+      "height": 1168,
+      "previousSHA256": "3a1434061f9cd6d2b0f92bc64f9899e10f7eeb08e0e0ea830fbb8c6c8a58d9df",
+      "newSHA256": "5f861f1f48dd8c9a8d11d20f6ff61bf3014f4a530a82f30adc5b64826f3cf16c",
+      "size": 113594
+    },
+    {
+      "file": "04-Profile-Original-Crop/d4/foreground/edge-light-and-shadow.webp",
+      "width": 897,
+      "height": 779,
+      "previousSHA256": "01700a749bc7090b1c3a7593b3b9a890f2e19c27f686e036cc3e4ea39bf038aa",
+      "newSHA256": "e0a221d035d5e5b171befc393166d47868db111c66555c1874ce6a1cbaf6c44d",
+      "size": 9168
+    },
+    {
+      "file": "04-Profile-Original-Crop/d4/foreground/sleeve-fill.webp",
+      "width": 29,
+      "height": 73,
+      "previousSHA256": "79ca16ea01392cae11d539ab4f132d48320f1642baed0b9278b4b011655bcddb",
+      "newSHA256": "c87c5d6666ad51d0011dabe6ac8b16715acec43c2d8d5c3a46ec9d6b46decc31",
+      "size": 162
+    },
+    {
+      "file": "D4-Web/foreground/nitish-and-chair.webp",
+      "width": 892,
+      "height": 2145,
+      "previousSHA256": "58a4a1605622658b2091efe19d8df586526dd1817796c0e1bd2a41754ce98bae",
+      "newSHA256": "c1422d0776e481f0531c2fc1d54697007a7933e27970ffe0845bbffbf3df42bd",
+      "size": 248048
+    },
+    {
+      "file": "D4-Web/foreground/edge-light-and-shadow.webp",
+      "width": 897,
+      "height": 778,
+      "previousSHA256": "33a9115016339fc4b48ac3934d5571fde5802fd64715a048767bceee8073368c",
+      "newSHA256": "e24a5007aa27e658a6a14d352e048a06dce1064efa1691bc0bf4da1b6ff10e14",
+      "size": 9260
+    }
+  ]
+}
