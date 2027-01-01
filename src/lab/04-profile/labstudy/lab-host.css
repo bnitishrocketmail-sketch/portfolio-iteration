@@ -9,3 +9,16 @@
 .lab4s button, .lab4s [role="switch"] { cursor: pointer; }
 /* the phone layout is 04's from 1,024 px down: the side column is under the study there, so the index is not shown */
 @media (max-width: 1024px) { .lab4s .toc { display: none; } }
+
+/* ---- the phones, the portfolio's (p520; Nitish, 2 Jan 2027: "That standardization of phone size … should be done for
+   these lab projects also") ----
+   The bench's live phone: the size LabStudy04 works out (--lab-ph; the rule Case04 gives a live prototype), the
+   handoff's own widths the fallback. Its frame is the prototype's own, told the portfolio's corner, curve, edge and
+   ink (lab.js, dress) — so the frame element has no rounding or ground of its own to show round it. */
+.lab4s .navExperiment .prototype { width: var(--lab-ph, min(30.6cqw, 300px)); }
+.lab4s .navExperiment .prototype iframe { border-radius: 0; background: transparent; color-scheme: light; }
+/* the three phone edges at the chapter's end: the same device — 3 px of the portfolio's ink, its corner for this width
+   (--lab-ph-r, the ratio of the phone's corner to its width, times the drawn screen's width, which LabStudy04 measures:
+   --edge-w) */
+.lab4s .edgeScreen { border: 3px solid color-mix(in srgb, var(--pcard-open-ink) 72%, transparent); border-top: 0; border-radius: 0 0 calc(var(--lab-ph-r, .187) * var(--edge-w, 28cqw)) calc(var(--lab-ph-r, .187) * var(--edge-w, 28cqw)); corner-shape: var(--lab-ph-shape, round); }
+@container (max-width: 550px) { .lab4s .edgeScreen { border-radius: 0 0 calc(var(--lab-ph-r, .187) * var(--edge-w, 45cqw)) calc(var(--lab-ph-r, .187) * var(--edge-w, 45cqw)); } }

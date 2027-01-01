@@ -883,6 +883,18 @@ motion.addEventListener('change',ev=>{
   jump = (n = 0) => { let dest = n ? $('[data-section="' + n + '"]') : null; if (n === 2 && key === 'nav' && dest && HOST4.tall(dest)) dest = $('.labBench'); HOST4.jump(dest); };
   go = id => HOST4.go(id);
   /* a prototype's frame: the site's own page for it, with the handoff's control script put in once it has loaded */
+  /* the bench's phone drawn as the portfolio's phone (p520; Nitish, 2 Jan 2027: "That standardization of phone size …
+     should be done for these lab projects also"). The prototypes already take the host's phone — corner radius, corner
+     curve, edge and ink, as custom properties (--hr, --hshape, --hedge, --hink; Case04's Proto posts them, here they
+     are set straight on the frame's document). The edge is 3 px on the page, so 3 / scale in the prototype's own px;
+     set again whenever the phone changes size */
+  const dress = f => {
+    const d = f.contentDocument, box = f.parentElement; if (!d || !d.documentElement || !box || !HOST4.phone) return;
+    const k = (box.offsetWidth || 324) / 324, ph = HOST4.phone(), st = d.documentElement.style;
+    st.setProperty('--hedge', (ph.edge / k).toFixed(2) + 'px'); st.setProperty('--hr', (ph.ratio * 324).toFixed(2) + 'px');
+    st.setProperty('--hshape', ph.shape); st.setProperty('--hink', 'color-mix(in srgb, ' + ph.ink + ' 72%, transparent)');
+  };
+  const DRESS4 = new ResizeObserver(entries => entries.forEach(e => { const f = e.target.querySelector('iframe'); if (f) dress(f); }));
   configureFrame = (f, id, { small = false, still = false, initial = 'food', mode = 'flat', floating = true } = {}) => {
     f.dataset.serial = String(++deviceSerial); delete f.dataset.ready;
     const opts = { compact: small, serial: f.dataset.serial, store: initial, variant: mode, floating };
@@ -905,10 +917,12 @@ motion.addEventListener('change',ev=>{
          placement */
       const again = d.createElement('script'); again.textContent = '(function(){var put=function(){var t=document.querySelector(".ttab.active"),h=document.getElementById("tabhl");if(!t||!h||typeof placeTabHL!=="function")return;var was=h.style.transition;h.style.transition="none";placeTabHL(t);void h.offsetWidth;h.style.transition=was;};put();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(put);})();'; d.body.appendChild(again);
       (f.contentWindow || window).requestAnimationFrame(() => hold.remove());
+      if (!small) dress(f);
       const sc = d.createElement('script'); sc.textContent = 'window.hostOptions=' + JSON.stringify(opts) + ';window.startReduced=' + (still ? 'true' : 'false') + ';(' + FRAME4 + ')();'; d.body.appendChild(sc);
     };
     f.src = HOST4.proto(id) + '?s=' + serial;
     navSize.observe(f.parentElement);
+    if (!small) DRESS4.observe(f.parentElement);
   };
   render();
   const STOP4 = () => {

@@ -7,6 +7,7 @@ export type LabHost = {
   go: (id: string) => void;                  /* 'lab', 'nav' or 'motion' */
   side?: () => HTMLElement | null;
   proto: (id: string) => string;             /* the site's own page for a navigation prototype (p0, a1, a2, b1, b2) */
+  phone?: () => { ratio: number; shape: string; ink: string; edge: number }; /* the portfolio's phone: corner radius over width, corner curve, ink, edge in px */
   original: string;                          /* the study's earlier page, if it is still there to link to */
 };
 export function mountLab(root: HTMLElement, slug: string, host: LabHost): { stop: () => void; jump: (n: number) => void };
