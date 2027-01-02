@@ -20,7 +20,9 @@ export function deskTest(): boolean {
 /* A try (p534, 2 Jan 2027): a fine grain over the phone's background picture, against its banding (Nitish, of the Workflow page on his phone: "Why am I
    seeing gradient banding"; then "Show me how it will look like. The grain option."). ?grain=1 | 2 | 3 is the strength (2 is Claude's pick), kept for
    the visit; ?grain=off ends it. Without it nothing changes and no grain file is fetched. The tiles: tools/phone-grain.py. The rules: profile.css, by
-   the phone's background. */
-export function grainTry(): '1' | '2' | '3' | null {
-  try { const q = new URLSearchParams(location.search).get('grain'); if (q) sessionStorage.setItem('it04-grain', q); const v = q ?? sessionStorage.getItem('it04-grain'); return v === '1' || v === '2' || v === '3' ? v : null; } catch { return null; }
+   the phone's background.
+   ?grain=bake (p535) is the other way to the same end, for him to compare on his phone: no grain laid over, but the picture itself made again with the
+   grain inside it (public/grain/bg-*.webp) — laid-over grain only softens the steps' edges, this takes the steps out. */
+export function grainTry(): '1' | '2' | '3' | 'bake' | null {
+  try { const q = new URLSearchParams(location.search).get('grain'); if (q) sessionStorage.setItem('it04-grain', q); const v = q ?? sessionStorage.getItem('it04-grain'); return v === '1' || v === '2' || v === '3' || v === 'bake' ? v : null; } catch { return null; }
 }

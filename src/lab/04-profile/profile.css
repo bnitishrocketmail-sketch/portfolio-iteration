@@ -956,6 +956,9 @@ button.sw4-hit { cursor: pointer; }
   body:has(.it04.light.grain4-2) { background-image: url(/grain/light-2.png), url(/bg-phone-light.webp); }
   body:has(.it04.grain4-3) { background-image: url(/grain/dark-3.png), url(/bg-phone-dark.webp); background-repeat: repeat, repeat-y; background-position: 0 0, top center; background-size: 50px 50px, 100% 200vh; background-size: 50px 50px, 100% 200lvh; }
   body:has(.it04.light.grain4-3) { background-image: url(/grain/light-3.png), url(/bg-phone-light.webp); }
+  /* the other way (p535, ?grain=bake): the same picture made again with a one-level grain inside it, saved without loss (tools/phone-grain.py) */
+  body:has(.it04.grain4-bake) { background-image: url(/grain/bg-dark.webp); }
+  body:has(.it04.light.grain4-bake) { background-image: url(/grain/bg-light.webp); }
   .it04.light .bg4 { filter: blur(34px) brightness(1.02); opacity: .3; }
   /* the desktop's container and nav versions do not reach the phone (24 Oct, Nitish: "the nav bar still weirdly aligned,
      a big shape in the middle of the screen"): the signature version's padding had made the bar a tall pill mid-screen,
