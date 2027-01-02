@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { LIFE } from '../../lib/data';
 import Globe04 from './Globe04';
+import { deskTest } from './testFlags04';
 
 /* The home's stack widget, on test (15 Dec, Nitish: "we'll not call it the off-duty anymore… a multi-purpose widget, the
    one that we generally see on iOS… the top one shows multiple things with three dots on the right side… auto scroll in
@@ -16,10 +17,16 @@ import Globe04 from './Globe04';
    plays the clips. */
 
 type Clip = { id: string; title: string; sub: string; src: string; poster: string; at?: string; open?: string };
-const CLIPS: Clip[] = [
+const CLIPS0: Clip[] = [
   { id: 'dew', title: 'Dew', sub: 'AI companion · Concept', src: '/widget/dew.mp4', poster: '/widget/dew.webp' },
   { id: 'vela', title: 'Vela', sub: 'Fox-spirit assistant · Concept', src: '/widget/vela.mp4', poster: '/widget/vela.webp', at: '50% 88%' }, /* 17 Dec (Nitish: "zoom out Vela a little more in that card. It's too close"): the clip taken again from the prototype over a 700 px square of the scene (was 540), so Vela is about three-quarters the size she was; placed so she sits whole above the caption's foot */
 ];
+/* Meal Box's page, on test (p529; Nitish, 2 Jan 2027: "add a preview of the mailbox video … in our homepage multi-purpose viewer at the right bottom"):
+   six seconds of his reel's own recording of the page — the burger stacking, the sides flying in, everything in the box (27.9–33.9 s) — cut to a band
+   across the middle of the page (888 × 640 at 94, 500 of the 1080 × 1920 frame → 720 × 520), because this box is wide and the reel is upright. It is
+   the last page, and a press on it opens the project in the Lab (as RideQuest's page did). Only with the test flag, like the project itself. */
+const MEAL: Clip = { id: 'meal-box', title: 'Meal Box', sub: 'Scroll interaction · McDonald’s', src: '/widget/meal-box.mp4', poster: '/widget/meal-box.webp', at: '50% 58%', open: 'meal-box' };
+const CLIPS: Clip[] = deskTest() ? [...CLIPS0, MEAL] : CLIPS0;
 /* 17 Dec (Nitish: "I want to add one more thing … a globe … rotating, and the data related to my location and where I
    am from … the local time as well … don't clutter it too much"): a last page, where he is — the globe (Globe04), and in
    the caption's place three lines: New Delhi, India; From West Delhi (both his answers); the time there, live, with its
@@ -29,7 +36,7 @@ const CLIPS: Clip[] = [
 const WITH_GLOBE = false;
 const N = CLIPS.length + 1 + (WITH_GLOBE ? 1 : 0); /* the photo, the clips (and, when it is on, where he is) */
 const GLOBE = WITH_GLOBE ? N - 1 : -1;
-const DWELL = [5500, 6000, 6000, 6000];           /* ms each page stays: the clips their own length */
+const DWELL = [5500, 6000, 6000, 6000, 6000];           /* ms each page stays: the clips their own length */
 /* RideQuest's clip is out (17 Dec, Nitish: "let's remove the RideQuest from this multi-purpose card"): four pages —
    the photo, Dew, Vela, where he is. A clip that opens a Lab page is still supported (`open`), none has one now */
 const delhiTime = () => new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -109,7 +116,7 @@ export default function StackWidget04({ onOpen, pin, onAuto, hold = false }: { o
       ? (() => { const ph = LIFE[mod(Math.floor(k / N), LIFE.length)]; return <><img src={ph.src} alt="" draggable={false} /><span className="sw4-cap"><b>{ph.caption}</b><i>Off duty</i></span></>; })()
       : i === GLOBE ? <Where active={on} still={reduce} />
       : (() => { const c = CLIPS[i - 1]; return <><ClipPage clip={c} active={on} still={reduce} /><span className="sw4-cap"><b>{c.title}</b><i>{c.sub}</i></span></>; })();
-    const open = i > 0 && i < GLOBE ? CLIPS[i - 1].open : undefined;
+    const open = i > 0 && i !== GLOBE ? CLIPS[i - 1].open : undefined; /* p529: was `i < GLOBE`, which is never true while the globe's page is off (GLOBE is -1), so no clip could open its page */
     return (
       <motion.div key={k} className="sw4-page" style={{ top: `${k * 100}%` }} aria-hidden={!on} initial={false}
         animate={{ scale: moving ? .9 : 1 }} transition={STACK_SHRINK}>
