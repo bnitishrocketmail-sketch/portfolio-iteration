@@ -39,7 +39,7 @@ function Visual({ p, on, mid = false }: { p: Project; on: boolean; mid?: boolean
   const tall = c && 'video' in c && c.tall && deskTest() ? c.tall : null;
   if (tall) return <video ref={ref} className="pp4-vid" src={tall.video} poster={tall.poster} muted loop playsInline preload="metadata" />;
   if (c && 'video' in c) return c.side
-    ? <div className="pp4-vl" style={{ background: c.bg }}><video ref={ref} className="pp4-vid side" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" style={c.size ? { '--vid-h': `${c.size * 100}%` } as React.CSSProperties : undefined} /></div>
+    ? <div className="pp4-vl" style={{ background: c.bg }}><video ref={ref} className={`pp4-vid side${c.film ? ' film' : ''}`} src={c.video} poster={c.poster} muted loop playsInline preload="metadata" style={c.size ? { '--vid-h': `${c.size * 100}%` } as React.CSSProperties : undefined} /></div>
     : <video ref={ref} className="pp4-vid" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" />;
   /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on its own ground —
      shown and faded as every project's visual is. The handoff's small picture on the folded card and its hover were taken out in p497 (Nitish:
@@ -59,10 +59,10 @@ const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); const c = [
 const lumOf = (css: string) => { const hs = css.match(/#[0-9a-f]{6}/gi) ?? []; return hs.length ? hs.reduce((a, h) => a + lum(h), 0) / hs.length : 1; };
 function useDark(p: Project) {
   const c = p.cover;
-  const known = c && 'comp' in c ? c.comp !== 'motion' && lumOf(c.comp === 'fintech' ? FIN_BG : LAU_BG) < .35 : c && 'lottie' in c && c.bg ? lumOf(c.bg) < .35 : c && 'image' in c ? lumOf(c.bg) < .35 : false;
+  const known = c && 'comp' in c ? c.comp !== 'motion' && lumOf(c.comp === 'fintech' ? FIN_BG : LAU_BG) < .35 : c && 'lottie' in c && c.bg ? lumOf(c.bg) < .35 : c && 'image' in c ? lumOf(c.bg) < .35 : c && 'video' in c && c.film && c.bg ? lumOf(c.bg) < .35 /* a film on its own ground (p523): the text is on the ground, so the ground says */ : false;
   const [dark, setDark] = useState(known);
   useEffect(() => {
-    if (!(c && 'video' in c) || c.phone) return; /* a phone sits on the card's own light ground */
+    if (!(c && 'video' in c) || c.phone || (c.film && c.bg)) return; /* a phone sits on the card's own light ground; a film's ground is known */
     const img = new Image(); img.src = c.poster;
     img.onload = () => { try { const cv = document.createElement('canvas'); cv.width = cv.height = 16; const g = cv.getContext('2d')!; g.drawImage(img, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let L = 0; for (let i = 0; i < d.length; i += 4) { const h = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); L += lum(h); } setDark(L / (d.length / 4) < .35); } catch { /* a cross-origin poster can't be read: keep light */ } };
   }, [c]);
@@ -71,7 +71,7 @@ function useDark(p: Project) {
 function Card({ children, p, open, flat = false, ...rest }: { children: React.ReactNode; p: Project; open: boolean; flat?: boolean /* the phone: the text sits under the visual, not on it, so it keeps its ink */ } & React.ComponentProps<typeof motion.article>) {
   const dark = useDark(p);
   const ink = p.cover && 'image' in p.cover ? p.cover.ink : undefined; /* a picture that brings its text colour (p522) */
-  return <motion.article {...rest} style={ink ? { ...rest.style, '--art-ink': ink } as typeof rest.style : rest.style} data-id={p.id} className={`pp4-card${open ? ' open' : ''}${open && dark && !flat ? ' inv' : ''}${p.cover && 'image' in p.cover ? ' art' : ''}`}>{children}</motion.article>;
+  return <motion.article {...rest} style={ink ? { ...rest.style, '--art-ink': ink } as typeof rest.style : rest.style} data-id={p.id} className={`pp4-card${open ? ' open' : ''}${open && dark && !flat ? ' inv' : ''}${p.cover && 'image' in p.cover ? ' art' : ''}${p.cover && 'video' in p.cover && p.cover.film ? ' filmc' : ''}`}>{children}</motion.article>;
 }
 
 const OPEN = .58; /* the open card, of the viewport's width (ref 7: 66% with two folded; five here) */
