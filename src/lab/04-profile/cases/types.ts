@@ -91,6 +91,7 @@ export type Case = {
   /* a Lab study in the Lab handoff's style (p517): its page is LabStudy04 with this key, hosted as an assignment's is */
   lab?: 'nav' | 'motion';
   id: string; title: string; sub: string; chips: string[];
+  clientAs?: string; /* the facts strip's word for the project's `client`, when "Client" would say more than is known (Meal Box: "Brand", p524) */
   facts: { k: string; v: string }[];
   hero?: Media | Block;
   sections: Section[];

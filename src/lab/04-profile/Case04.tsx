@@ -1030,7 +1030,7 @@ export default function Case04({ id, back, onOpen, items = PROJECTS04, card = 'c
           {c.hero && <div ref={heroRef} className={`cs4-hero${c.hero.k === 'media' ? '' : c.hero.k === 'fintech' || c.hero.k === 'launches' ? ' fill' : ' block'}`}>{c.hero.k === 'media' ? <Slot m={c.hero} /> : <Render b={c.hero} />}</div>}
           {/* the information strip under the hero, as his page had it: the facts in a row (22 Oct: no tags — the facts say it) */}
           <dl className="cs4-strip">
-            <div><dt>Client</dt><dd>{p.client} · {p.year}</dd></div>
+            <div><dt>{c.clientAs ?? 'Client'}</dt><dd>{p.client} · {p.year}</dd></div>
             {c.facts.map(f => <div key={f.k}><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
           </dl>
           {c.sections.map(s => (
