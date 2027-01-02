@@ -34,7 +34,7 @@ import { SigWall } from './Sig4';
 import { GOLD_RECT, LOADER_VIEWBOX, LOTTIES, NOTIF_VIEWBOX, STILL, dropLoaderText } from '../../lib/lotties';
 import { readTweaks, tweakKey, withPublished } from './tokens';
 import { SOCIAL } from './social';
-import { deskTest as readDeskTest } from './testFlags04';
+import { deskTest as readDeskTest, grainTry } from './testFlags04';
 import { CARDS0, DESK_VIEW0, type CardAt, type CardId as FloatId } from './deskView04';
 import './profile.css';
 
@@ -470,6 +470,7 @@ export default function Iteration04() {
   const [stored, setTweaks] = useState<Record<string, string>>(() => readTweaks(isDark));
   const tweaks = useMemo(() => withPublished(isDark, stored), [isDark, stored]); /* the published set under this browser's own (tokens.ts, 5 Nov) */
   const picV = tweaks['--pic-v'] ?? 'illo-bw'; /* the drawing in black and white by default (28 Oct, his desktop settings, then his phone's) */
+  const [grain] = useState(grainTry); /* a try: grain over the phone's background (p534) */
   const [deskTest] = useState(readDeskTest); /* the flag itself is read in testFlags04.ts (p510), where the other tries ask for it too */
   /* the Lab's list on the test version: the two studies in the Lab handoff's style show its covers' artwork (p522, LAB_COVERS04) */
   const labItems = useMemo(() => {
@@ -567,7 +568,7 @@ export default function Iteration04() {
   /* after the button's own click has finished bubbling — the island closes on any click outside itself */
 
   return (
-    <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${open ? ' open4' : ''}${test ? ' test4' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
+    <div className={`it04${isDark ? '' : ' light'}${glass ? ' glassframe' : ''}${open ? ' open4' : ''}${test ? ' test4' : ''}${ios ? ' ios' : ''}${edge !== 'off' ? ' edgelit' : ''}${introCard ? ' intro-card' : ''}${plateDark ? ' plate-dark' : ''}${navFloat ? ' nav-float' : ''}${home ? ' home' : ''}${show ? ' sc-open' : ''}${grain ? ` grain4-${grain}` : ''}`} style={{ '--gx': GOLD_RECT.x, '--gy': GOLD_RECT.y, '--gw': GOLD_RECT.w, '--gh': GOLD_RECT.h, ...tweaks } as React.CSSProperties}>
       {/* the clip (5 Dec): on the phone the picture is fixed and 6% larger than the screen each way, for the blur's edges;
           its overhang let the page drift sideways under a finger. The clip holds it to the screen there; on the desktop it
           is no box at all */}

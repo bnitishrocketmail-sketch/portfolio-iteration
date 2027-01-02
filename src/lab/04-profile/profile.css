@@ -947,6 +947,15 @@ button.sw4-hit { cursor: pointer; }
   .it04.it04 { background: none; min-height: 100vh; min-height: 100lvh; }
   body:has(.it04) { background: #141414 url(/bg-phone-dark.webp) top center / 100% 200vh repeat-y; background-size: 100% 200lvh; transition: none; }
   body:has(.it04.light) { background-color: #a6a6a9; background-image: url(/bg-phone-light.webp); }
+  /* a try (p534, ?grain=1|2|3): a fine grain laid over that picture, as the body's first background layer so it scrolls with the picture and runs under
+     Safari's bars as it does. The picture holds 48 greys (dark) / 39 (light), each flat for up to 40 px before it steps: bands, clearest where nothing
+     covers it (Workflow). The grain breaks the steps' edges up; it does not take the steps out. A tile is 150 px shown at 50, one grain a screen pixel at 3x */
+  body:has(.it04.grain4-1) { background-image: url(/grain/dark-1.png), url(/bg-phone-dark.webp); background-repeat: repeat, repeat-y; background-position: 0 0, top center; background-size: 50px 50px, 100% 200vh; background-size: 50px 50px, 100% 200lvh; }
+  body:has(.it04.light.grain4-1) { background-image: url(/grain/light-1.png), url(/bg-phone-light.webp); }
+  body:has(.it04.grain4-2) { background-image: url(/grain/dark-2.png), url(/bg-phone-dark.webp); background-repeat: repeat, repeat-y; background-position: 0 0, top center; background-size: 50px 50px, 100% 200vh; background-size: 50px 50px, 100% 200lvh; }
+  body:has(.it04.light.grain4-2) { background-image: url(/grain/light-2.png), url(/bg-phone-light.webp); }
+  body:has(.it04.grain4-3) { background-image: url(/grain/dark-3.png), url(/bg-phone-dark.webp); background-repeat: repeat, repeat-y; background-position: 0 0, top center; background-size: 50px 50px, 100% 200vh; background-size: 50px 50px, 100% 200lvh; }
+  body:has(.it04.light.grain4-3) { background-image: url(/grain/light-3.png), url(/bg-phone-light.webp); }
   .it04.light .bg4 { filter: blur(34px) brightness(1.02); opacity: .3; }
   /* the desktop's container and nav versions do not reach the phone (24 Oct, Nitish: "the nav bar still weirdly aligned,
      a big shape in the middle of the screen"): the signature version's padding had made the bar a tall pill mid-screen,

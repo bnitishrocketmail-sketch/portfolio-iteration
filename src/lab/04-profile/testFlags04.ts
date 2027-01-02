@@ -16,3 +16,11 @@
 export function deskTest(): boolean {
   try { const q = new URLSearchParams(location.search).get('desk'); if (q) sessionStorage.setItem('it04-desk', q); return (q ?? sessionStorage.getItem('it04-desk')) !== 'off'; } catch { return true; }
 }
+
+/* A try (p534, 2 Jan 2027): a fine grain over the phone's background picture, against its banding (Nitish, of the Workflow page on his phone: "Why am I
+   seeing gradient banding"; then "Show me how it will look like. The grain option."). ?grain=1 | 2 | 3 is the strength (2 is Claude's pick), kept for
+   the visit; ?grain=off ends it. Without it nothing changes and no grain file is fetched. The tiles: tools/phone-grain.py. The rules: profile.css, by
+   the phone's background. */
+export function grainTry(): '1' | '2' | '3' | null {
+  try { const q = new URLSearchParams(location.search).get('grain'); if (q) sessionStorage.setItem('it04-grain', q); const v = q ?? sessionStorage.getItem('it04-grain'); return v === '1' || v === '2' || v === '3' ? v : null; } catch { return null; }
+}
