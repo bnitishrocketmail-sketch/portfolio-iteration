@@ -557,3 +557,10 @@
 .cs4-ios-time { position: absolute; left: 17cqw; top: 7.5cqw; translate: -50% -50%; font: 600 4.3cqw/1 -apple-system, 'SF Pro Text', var(--f-copy); letter-spacing: -.01em; }
 .cs4-ios-ind { position: absolute; left: 83cqw; top: 7.5cqw; width: 17.3cqw; translate: -50% -50%; fill: currentColor; }
 .cs4-ios-home { position: absolute; left: 50%; bottom: 2cqw; width: 34.1cqw; height: 1.3cqw; translate: -50% 0; border-radius: 99px; background: #000; }
+
+/* ---- a live prototype in the hero (Vela's, p528; Live in Case04.tsx) ---- */
+.cs4-live iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; opacity: 0; transition: opacity .35s ease; }
+.cs4-live.ready iframe { opacity: 1; }
+.cs4-live .cs4-live-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cs4-live .cs4-live-open { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; z-index: 3; white-space: nowrap; } /* phone layout: the recording plays; this opens the page itself */
+@media (prefers-reduced-motion: reduce) { .cs4-live iframe { transition: none; } }

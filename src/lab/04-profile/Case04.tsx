@@ -899,6 +899,27 @@ function Proto({ b }: { b: Extract<Block, { k: 'proto' }> }) {
 
 /* a screen beside its words (28 Oct, Nitish on RideQuest: "screens on the right side, content on the left side"): the
    Proto's two columns, the words at the left and a recording in a phone at the right, its caption under it */
+/* Vela's live prototype in the hero (p528; Nitish, 2 Jan 2027: "for Vela, I think a live prototype makes more sense"). Her prototype is a page of its own
+   (velaprototype.vercel.app, his Vercel project; her source stays in its private repo). Desktop: that page in a frame, laid out at `w` × `h` of its own px
+   and scaled to the hero's width — it needs about 1,100 px to lay out its chips and header, and the hero is narrower — with the page's own dark margins
+   above and below cut off, so the hero shows her scene edge to edge. The recording's first picture shows until the page has loaded. Phone layout: the
+   recording plays, with a button that opens the page itself, which has its own phone layout. */
+function Live({ b }: { b: Extract<Block, { k: 'live' }> }) {
+  const box = useRef<HTMLDivElement>(null);
+  const on = useInView(box);
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && matchMedia('(max-width: 1024px)').matches);
+  useEffect(() => { const q = matchMedia('(max-width: 1024px)'), f = () => setPhone(q.matches); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []);
+  const [k, setK] = useState(0), [ready, setReady] = useState(false);
+  useEffect(() => { const el = box.current; if (!el || phone) return; const fit = () => setK(el.clientWidth / b.w); fit(); const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect(); }, [phone, b.w]);
+  return (
+    <div ref={box} className={`cs4-media wide filled cs4-live${ready ? ' ready' : ''}`} style={{ aspectRatio: `${b.w} / ${b.h - b.cut[0] - b.cut[1]}` }} role={phone ? 'img' : undefined} aria-label={phone ? b.label : undefined}>
+      {phone
+        ? <><Clip src={b.film} poster={b.poster} on={on} /><a className="cv4 cs4-talk-btn cs4-live-open" href={b.src} target="_blank" rel="noopener" aria-label={`${b.title} (opens in a new tab)`}>Open the live prototype <Arrow04 out /></a></>
+        : <><img className="cs4-live-poster" src={b.poster} alt="" decoding="async" />{k > 0 && <iframe src={b.src} title={b.title} onLoad={() => setReady(true)} style={{ width: b.w, height: b.h, transform: `translateY(${-b.cut[0] * k}px) scale(${k})` }} />}</>}
+    </div>
+  );
+}
+
 function Shot({ b }: { b: Extract<Block, { k: 'shot' }> }) {
   return (
     <div className="cs4-proto shot">
@@ -974,6 +995,7 @@ function Render({ b }: { b: Block }) {
     case 'coinmachine': return <CoinMachine map={b.map} />;
     case 'proto': return <Proto b={b} />;
     case 'shot': return <Shot b={b} />;
+    case 'live': return <Live b={b} />;
     case 'fintech': return <Fintech3D />;
     case 'launches': return <Launches3D />;
   }
@@ -1027,7 +1049,7 @@ export default function Case04({ id, back, onOpen, items = PROJECTS04, card = 'c
       <div className="cs4-main">
       <div className="cs4-body">
         {c?.lab ? <Suspense fallback={null}><LabStudy04 slug={c.id} slot={slot} onLab={back} onOpen={onOpen} /></Suspense> : c?.assign ? <Suspense fallback={null}><Assign04 k={c.assign} slot={slot} onProjects={back} /></Suspense> : c ? (<>
-          {c.hero && <div ref={heroRef} className={`cs4-hero${c.hero.k === 'media' ? '' : c.hero.k === 'fintech' || c.hero.k === 'launches' ? ' fill' : ' block'}`}>{c.hero.k === 'media' ? <Slot m={c.hero} /> : <Render b={c.hero} />}</div>}
+          {c.hero && <div ref={heroRef} className={`cs4-hero${c.hero.k === 'media' || c.hero.k === 'live' ? '' : c.hero.k === 'fintech' || c.hero.k === 'launches' ? ' fill' : ' block'}`}>{c.hero.k === 'media' ? <Slot m={c.hero} /> : <Render b={c.hero} />}</div>}
           {/* the information strip under the hero, as his page had it: the facts in a row (22 Oct: no tags — the facts say it) */}
           <dl className="cs4-strip">
             <div><dt>{c.clientAs ?? 'Client'}</dt><dd>{p.client} · {p.year}</dd></div>

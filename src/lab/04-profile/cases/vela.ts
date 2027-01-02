@@ -9,7 +9,7 @@ const scene = (id: string, label: string, cap: string): Media => ({ k: 'media', 
 /* Vela (p526; Nitish, 2 Jan 2027: "And same way we will add Vela also as a project in lab"). His fox-spirit assistant. Every line is something he
    decided while building her (memory: her two project files) — her character, what each state does, the rules he kept correcting the rig to (anchored
    body, eyes closing through a head turn, colours that hold, the hand-shaped tail), her scenes, and the Lottie state machine's hub design. The
-   wording is Claude's, in his plain register, his to change. The live prototype is not linked: whether its address is for visitors is his to say */
+   wording is Claude's, in his plain register, his to change. The hero is the live prototype (p528) */
 export const vela: Case = {
   id: 'vela',
   title: 'Vela',
@@ -20,7 +20,12 @@ export const vela: Case = {
     { k: 'Project type', v: 'Concept · animated AI assistant' },
     { k: 'Focus', v: 'Character, state machine, Lottie' },
   ],
-  hero: { k: 'media', shape: 'wide', ratio: '1440 / 791', label: 'Her prototype playing through its states: the introduction, then Listening, Thinking, Creating, Success and Responding, the camera following her', src: `${A}/film.mp4`, poster: `${A}/film-poster.webp` },
+  /* p528 (Nitish, 2 Jan 2027: "for Vela, I think a live prototype makes more sense"): the hero is her prototype itself, live — his own page at
+     velaprototype.vercel.app, framed (her source stays in its private repo; the portfolio's repo is public). It lays out at 1100 × 648 (its least
+     height; its frame is then 1100 × 560 with 44 px of page above and below, cut). The film recorded in p526 is what shows while it loads, and what
+     plays on the phone layout, where the button opens the page */
+  hero: { k: 'live', src: 'https://velaprototype.vercel.app/', title: 'Vela, the live prototype', w: 1100, h: 648, cut: [44, 44], poster: `${A}/film-poster.webp`, film: `${A}/film.mp4`,
+    label: 'Her prototype playing through its states: the introduction, then Listening, Thinking, Creating, Success and Responding, the camera following her' },
   sections: [
     {
       id: 'who', title: 'Who she is',

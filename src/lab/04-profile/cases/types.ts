@@ -83,6 +83,10 @@ export type Block =
   /* a screen beside its words (the RideQuest study, 28 Oct; Shot in Case04.tsx): the Proto's layout with a recording in a
      phone in the prototype's place — its number and name, the paragraphs, a labelled list (`ulh`) of how it behaves */
   | { k: 'shot'; n?: string; h?: string /* none when the section's title says it (one screen to a section) */; tag?: string; p: Rich[]; ul?: Rich[]; ulh?: string; m: Media }
+  /* a live prototype that is its own page on its own address, in the hero (Vela's, p528; Live in Case04.tsx): the page in a frame `w` × `h` px of its
+     own, scaled to the hero's width, its page margins (`cut`: px off its top and foot) out of sight; `poster` shows until it has loaded. On the phone
+     layout a page laid out for a wide window cannot be used at that size, so the recording (`film`) plays there with a link that opens the page */
+  | { k: 'live'; src: string; title: string; w: number; h: number; cut: [number, number]; poster: string; film: string; label: string }
   | { k: 'fintech' } | { k: 'launches' };
 export type Section = { id: string; title: string; blocks: Block[]; tone?: 'white' /* a white card, for a clip whose own background is white (the floating phone) */ };
 export type Case = {
