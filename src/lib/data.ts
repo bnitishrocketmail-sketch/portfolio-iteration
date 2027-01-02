@@ -104,6 +104,9 @@ export const LAB_TEST04: Project[] = [
     blurb: 'A fox-spirit AI assistant, animated state by state: she listens, thinks, conjures and answers.', tags: ['Concept', 'Character animation', 'State machine'],
     cover: { video: '/cases/vela/cover.mp4', poster: '/cases/vela/cover-poster.webp', at: '50% 72%' } },
 ];
+/* The Lab's order on test (p527; Nitish, 2 Jan 2027: "Bring mailbox" — Meal Box — "as a first project in the sequence of the lab projects page"):
+   Meal Box first, the Lab's four as they were, then Vela. An id not named here keeps its place after the named ones. */
+export const LAB_ORDER_TEST04 = ['meal-box', 'swiggy-nav', 'motion-system', 'coin-rig', 'ridequest', 'vela'];
 export const LAB_COVERS04: Record<string, Project['cover']> = {
   'swiggy-nav': { image: '/cases/lab/card-swiggy-nav.webp', bg: 'radial-gradient(circle at 95% 0%, #ffac53, transparent 62%), linear-gradient(120deg, #ff6d12, #fb4900 52%, #ec4000)', ink: '#fff8ed', fill: { x: .695, y: .52 } },
   'motion-system': { image: '/cases/lab/card-motion-system.webp', bg: 'radial-gradient(ellipse at 88% 85%, #32382c, transparent 35%), radial-gradient(ellipse at 56% 5%, #303238, transparent 48%), linear-gradient(140deg, #222328, #111216 75%)', ink: '#fafafa', fill: { x: .56, y: .52 } },

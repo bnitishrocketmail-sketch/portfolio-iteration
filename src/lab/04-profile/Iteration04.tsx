@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ASSIGNMENTS04, HOME04, LAB04, LAB_COVERS04, LAB_TEST04, LINKS, NAV04 as NAV, PROJECT_TABS04, PROJECTS04, type ViewName } from '../../lib/data';
+import { ASSIGNMENTS04, HOME04, LAB04, LAB_COVERS04, LAB_ORDER_TEST04, LAB_TEST04, LINKS, NAV04 as NAV, PROJECT_TABS04, PROJECTS04, type ViewName } from '../../lib/data';
 import { useTheme } from '../../lib/theme';
 import Island from '../../components/island/Island';
 import { PhotoStack } from '../../components/tiles/Tiles';
@@ -472,7 +472,12 @@ export default function Iteration04() {
   const picV = tweaks['--pic-v'] ?? 'illo-bw'; /* the drawing in black and white by default (28 Oct, his desktop settings, then his phone's) */
   const [deskTest] = useState(readDeskTest); /* the flag itself is read in testFlags04.ts (p510), where the other tries ask for it too */
   /* the Lab's list on the test version: the two studies in the Lab handoff's style show its covers' artwork (p522, LAB_COVERS04) */
-  const labItems = useMemo(() => (deskTest ? [...LAB04.map(p => (LAB_COVERS04[p.id] ? { ...p, cover: LAB_COVERS04[p.id] } : p)), ...LAB_TEST04 /* the new Lab projects (p523) */] : LAB04), [deskTest]);
+  const labItems = useMemo(() => {
+    if (!deskTest) return LAB04;
+    const all = [...LAB04.map(p => (LAB_COVERS04[p.id] ? { ...p, cover: LAB_COVERS04[p.id] } : p)), ...LAB_TEST04 /* the new Lab projects (p523) */];
+    const at = (id: string) => { const k = LAB_ORDER_TEST04.indexOf(id); return k < 0 ? LAB_ORDER_TEST04.length : k; }; /* his order (p527): Meal Box first */
+    return all.map((p, i) => ({ p, i })).sort((a, b) => at(a.p.id) - at(b.p.id) || a.i - b.i).map(x => x.p);
+  }, [deskTest]);
   /* p514 (Nitish, 1 Jan 2027: "we will remove these controls … including the older parallax effect and its assets … the idea is to keep the
      website as light as possible, since the new parallax that we've done is already lighter weight"): on the test version the spatial
      picture — the drawing warped by its depth map in WebGL, with the five files it fetches from /depth/ — never starts. On the desktop the
