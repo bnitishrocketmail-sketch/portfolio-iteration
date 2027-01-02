@@ -6,7 +6,13 @@
    "add our new workflow to the workflow slide. The hands meeting 3D portfolio concept version of the workflow. And
    also, I don't see the project pages subcategory in this version. I think you have included that in another version,
    so let's bring it here"): with ?desk=on, the other tries are on too unless their own flag says otherwise
-   (?workflow=off, ?assignments=off still end them). Without any flag the page is the live one, unchanged. */
+   (?workflow=off, ?assignments=off still end them). Until p530, without any flag the page was the earlier live one. */
+/* LIVE since p530 (2 Jan 2027, Nitish: "after all this, let's make this uh, portfolio replaced with the live one on the shared link everywhere. I mean,
+   the link that is shared on my resume and LinkedIn"): the test version is what the shared link shows. The flag's default is turned round — on unless
+   the address says ?desk=off, which still shows the portfolio as it was before (kept as the way back until he has looked the live one over; the old
+   parallax and its files go when he says). Everything that asked `deskTest()` now gets yes by default: the Night desk home, the two-hands Workflow,
+   the Projects pills and qualifying assignments, the taller Magic Scale clip, the Lab's new studies, thumbnails, Meal Box and Vela, the widget's
+   Meal Box page. The name stays `deskTest` so the places that ask it read as before. */
 export function deskTest(): boolean {
-  try { const q = new URLSearchParams(location.search).get('desk'); if (q) sessionStorage.setItem('it04-desk', q); return (q ?? sessionStorage.getItem('it04-desk')) === 'on'; } catch { return false; }
+  try { const q = new URLSearchParams(location.search).get('desk'); if (q) sessionStorage.setItem('it04-desk', q); return (q ?? sessionStorage.getItem('it04-desk')) !== 'off'; } catch { return true; }
 }
