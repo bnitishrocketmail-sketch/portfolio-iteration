@@ -514,7 +514,10 @@ export default function Iteration04() {
      the two-line name went with the switches). */
   const night = deskTest && wide;
   const at = (id: FloatId) => (night ? CARDS0[id] : null);
-  const cutTop = false, nameOne = night;
+  /* p533 (2 Jan 2027, Nitish, a day after the site went live with the one-line name): "I want to see the two-line version of the name break uh, on
+     homepage. I think that looked better. In case I'm not aligned, I will roll it back or change to something else. But let's move to that version for
+     now." So the name breaks after "Nitish" again, as everywhere before p501. To go back to one line: `nameOne = night`. */
+  const cutTop = false, nameOne = false && night;
   const [card] = useState<CardId | 'tiles' | null>(() => { try { const q = new URLSearchParams(location.search).get('card'); if (q) sessionStorage.setItem('it04-card', q); const v = q ?? sessionStorage.getItem('it04-card'); return v === 'tiles' ? 'tiles' : (CARD_LIST as readonly string[]).includes(v ?? '') ? (v as CardId) : null; } catch { return null; } });
   /* the two multi-purpose cards turn together (17 Dec): the stack widget keeps the clock and says when it has turned by itself; the card above turns on that, and asks it to wait while the pointer is on it */
   const [stackTick, setStackTick] = useState(0), [stackHold, setStackHold] = useState(false);
