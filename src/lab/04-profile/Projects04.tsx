@@ -40,7 +40,7 @@ function Visual({ p, on, mid = false }: { p: Project; on: boolean; mid?: boolean
   if (tall) return <video ref={ref} className="pp4-vid" src={tall.video} poster={tall.poster} muted loop playsInline preload="metadata" />;
   if (c && 'video' in c) return c.side
     ? <div className="pp4-vl" style={{ background: c.bg }}><video ref={ref} className={`pp4-vid side${c.film ? ' film' : ''}`} src={c.video} poster={c.poster} muted loop playsInline preload="metadata" style={c.size ? { '--vid-h': `${c.size * 100}%` } as React.CSSProperties : undefined} /></div>
-    : <video ref={ref} className="pp4-vid" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" />;
+    : <video ref={ref} className="pp4-vid" src={c.video} poster={c.poster} muted loop playsInline preload="metadata" style={c.at ? { objectPosition: c.at } : undefined} />;
   /* a still picture made for the card (the qualifying assignments' thumbnails, p494): the open card's visual, on its own ground —
      shown and faded as every project's visual is. The handoff's small picture on the folded card and its hover were taken out in p497 (Nitish:
      "Let's keep it the way that we have been handling till now with other projects. We'll keep the thumbnail image") */
