@@ -55,9 +55,12 @@ export const vela: Case = {
       ],
     },
     {
-      id: 'rules', title: 'One character in every state',
+      /* p532 (2 Jan 2027, Nitish): the point here is consistency, not "one character" — "that is itself the main thing, because the character doesn't change
+         and shouldn't change at the transitions … Consistency is more important here. That needs to be communicated rather than one character." Was
+         'One character in every state' / 'Most of the work was keeping her the same character while she moves.' The new words are Claude's. */
+      id: 'rules', title: 'Consistent in every state',
       blocks: [
-        { k: 'p', t: ['Most of the work was keeping her the same character while she moves.'] },
+        { k: 'p', t: ['Her style stays consistent in every state, and through every transition between them.'] },
         { k: 'ul', items: [
           ['Every change ', { b: 'starts from the pose she is in' }, '; colours, gradients and glow never jump'],
           ['Her body is ', { b: 'anchored at the ground' }, ': to rest, her upper body lowers; her legs never rise'],
